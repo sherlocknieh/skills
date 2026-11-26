@@ -185,7 +185,7 @@ fi
 ```
 
 - 占位符（`<项目名>`、`<一句话…>`、模板里的 `<...>` / `[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为了"完整"删掉。
-- 已有 `AGENTS.md` 混入项目细节时，本步不改正文；选中 `dev` 时第 8 步执行 `dev-init`，按「细节外移」搬到 `docs/`，并逐节对照模板补齐 `开发流程`、`调试约定` 等缺失章节。
+- 已有 `AGENTS.md` 时本步不改正文；选中 `dev` 时第 8 步执行 `dev-init`：先备份成 `docs/AGENTS-legacy.md`，再用模板替换，从备份剔掉已进新版的条目，最后询问用户自动合并还是手动合并。
 - 「自动提交」小节是项目的固定约定，不是可选章节：骨架与 dev 模板都自带；已有 `AGENTS.md` 缺它时追加到末尾，已有则跳过（`grep -q '^## 自动提交'`）。
 - `AGENTS.md` 是符号链接时，追加到它指向的文件，不要替换链接本身。
 - `.github/copilot-instructions.md` 是 Copilot 项目指令的优先注入入口；用相对符号链接让它指向 `AGENTS.md`，避免重复维护指令正文。用户问起这个文件是什么时，再说明它是 Copilot 用来优先读取项目指令的入口，以及链接到 `AGENTS.md` 的作用。
@@ -201,7 +201,7 @@ fi
 
 | 触发条件 | init 技能 | 作用 |
 | --- | --- | --- |
-| 选中 `dev` | `dev-init` | 复制 `AGENTS-example.md` 为 `AGENTS.md`（占位符保留），已有文件补齐缺失章节 |
+| 选中 `dev` | `dev-init` | 复制 `AGENTS-example.md` 为 `AGENTS.md`（占位符保留）；已有文件先备份到 `docs/AGENTS-legacy.md` 再替换，去重后询问合并方式 |
 | 选中 `dev` 且项目是前端项目 | `frontend-init` | 补齐前端工程默认配置（Vite `server.open`、scripts、目录、lint/format、测试） |
 | 选中 `dev` 且项目是用户脚本 | `userscript-dev` | 按用户脚本骨架检查目录分层、版本与发布、CSP 调试路径，不做前端工程默认值 |
 | 选中 `system` | `system-init` | 探测系统环境，写入或补齐 `AGENTS.md` 的系统环境章节 |
@@ -210,7 +210,7 @@ fi
 
 执行方式：读取该技能目录下的 `SKILL.md`，按其步骤继续执行；此时它的前置条件已经满足（技能已链接、仓库根已解析）。
 
-- `dev-init`：在项目根目录运行；把 `AGENTS-example.md` 原样复制为 `AGENTS.md`，占位符保留给后续会话弹窗自迭代；已有文件则补齐缺失章节并把项目细节搬到 `docs/`；Copilot 链接由 `dev-init` 自己建，不要重写。
+- `dev-init`：在项目根目录运行；把 `AGENTS-example.md` 原样复制为 `AGENTS.md`，占位符保留给后续会话弹窗自迭代；已有文件先备份到 `docs/AGENTS-legacy.md`，用模板替换并从备份剔掉新版已有条目，再问用户自动合并还是手动合并；Copilot 链接由 `dev-init` 自己建，不要重写。
 - `frontend-init`：在 `dev-init` 之后运行，只补缺失的工程配置（含 `vite.config` 的 `server.open: true`）；已有工具链不替换，用户脚本项目交给 `userscript-dev`。
 - `system-init`：同样只补缺失章节；与 `dev-init` 同时执行时先跑 `dev-init` 建基础结构，再由 `system-init` 补「系统环境」等章节，不要重写已有内容。
 - `opencode-init`：属于全局配置，动手前先备份 `~/.config/opencode`（备份放本机，不进技能目录）。全局规则 `AGENTS.md` 由 `agents-init` 技能以软链安装，只维护仓库真源，不要在任何技能里另存正文副本。
