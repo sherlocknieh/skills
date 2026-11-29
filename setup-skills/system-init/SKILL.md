@@ -7,6 +7,8 @@ description: 为系统管理项目初始化 AI 协作基线：探测本机发行
 
 目标是让后续会话在动手改系统前，先知道这台机器的发行版、桌面环境、硬件与约束。没有这份记录，每个会话都要重新探测，还可能把上一台机器的结论套过来。
 
+本技能非常驻，位于 `setup-skills/system-init/`，由 `project-init` 在 system 场景接续调用。
+
 前置：`system` 场景的技能已链接；需要 root 时按 `opencode-askpass` 处理密码弹框；改任何配置前先备份。
 
 ## 1. 探测事实
@@ -34,7 +36,7 @@ hostnamectl 2>/dev/null | sed -n '1,12p'
 - 没有 `AGENTS.md`：新建，写一句话介绍 + 下面的系统章节；不要另起一套与 `dev-init` 模板冲突的标题结构。
 - 已有：只补「系统环境」「约束」「系统操作约定」「验证」，不动其他章节；文件已有 `记忆落点`（dev 模板自带）时不要重复追加。动手前列出要加的条目。
 
-模板只写这几个章节，标题层级与 `dev-init/AGENTS-example.md` 保持一致：
+模板只写这几个章节，标题层级与 `setup-skills/dev-init/AGENTS-example.md` 保持一致：
 
 ```markdown
 ## 系统环境

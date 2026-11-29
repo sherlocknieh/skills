@@ -81,4 +81,4 @@ Agent 是否已安装只看配置目录是否存在，不看可执行文件在�
 
 - **Copilot**：用 `~/.copilot/copilot-instructions.md`；不要写 `~/.copilot/instructions/*.instructions.md`，那是模块化指令，会重复注入。
 - **其他 Agent**：不在内置表，走 `--target`；注意个例——Windsurf 的 `global_rules.md` 上限 6000 字符，超长被截断；Kiro 是目录式（`~/.kiro/steering/` 下 `*.md` 全部常驻）；dsh 还会读 `~/.agents/AGENTS.md`（那里是技能目录，不要放正文）；Pi 同目录的 `AGENTS.override.md` 优先。
-- 只管全局路径：项目级 `<project>/.github/copilot-instructions.md` 由 `project-init` 建，`dev-init` / `system-init` 兜底，不要代建。
+- 只管全局路径：项目级 `<project>/.github/copilot-instructions.md` 由 `setup-skills/project-init` 建，`dev-init` / `system-init` 兜底，不要代建。

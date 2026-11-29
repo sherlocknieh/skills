@@ -5,6 +5,8 @@ description: 前端项目工程基线初始化：探测框架、包管理器与�
 
 # frontend-init
 
+本技能非常驻，位于 `setup-skills/frontend-init/`，由 `project-init` 在 dev 场景接续调用。
+
 目标：让一个不了解项目的前端仓库跑一遍就能按同一套默认值开发。只补缺口，不推倒已有工具链；工程配置归本技能，`AGENTS.md` 与 `docs/` 归 `dev-init`。
 
 ## 1. 探测现状
@@ -38,7 +40,7 @@ description: 前端项目工程基线初始化：探测框架、包管理器与�
 
 ## 3. 文档衔接
 
-- 项目还没有 `AGENTS.md`：收尾时接续执行 `dev-init`，由它复制 AGENTS 模板（占位符保留）并建 `.github/copilot-instructions.md`。
+- 项目还没有 `AGENTS.md`：收尾时接续执行 `dev-init`（读取 `$REPO_ROOT/setup-skills/dev-init/SKILL.md`），由它复制 AGENTS 模板（占位符保留）并建 `.github/copilot-instructions.md`。
 - 已有 `AGENTS.md`：不改它的结构，只把开发命令、默认值例外登记到 `docs/development.md`，指针由 `dev-init` 维护。
 
 ## 4. 校验

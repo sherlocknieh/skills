@@ -1,13 +1,43 @@
 ---
 name: skills-init
-description: 为系统/项目/会话安装技能；首次出现开发、系统管理、学习或创作任务时识别工作类型，项目缺少对应技能则提议临时加载、链接或复制安装。关键词：skills-init、全局技能、按需加载、临时加载、链接安装、复制安装、工作类型、修输入法、蓝牙、GNOME、调试、学习、做视频。
+description: 全局唯一入口：安装全局技能、初始化项目（项目技能 + AGENTS.md + Copilot 链接）、安装/修复全局 AGENTS.md，并按会话任务提议加载对口技能。关键词：skills-init、初始化、初始化项目、新项目、提交、全局技能、全局 AGENTS.md、修链、按需加载、临时加载、链接安装、复制安装、工作类型、修输入法、蓝牙、GNOME、调试、学习、做视频。
 ---
 
 # skills-init
 
-职责：管理本仓库技能的安装；根据用户对话里的真实需求识别工作类型，只在该项目缺少对应技能时提议一次加载方式。
+职责：本仓库唯一常驻的技能。所有安装与初始化都从这里进入；再根据对话里的真实需求识别工作类型，只在该项目缺少对应技能时提议一次加载方式。
 
-分工：全局常驻技能的安装，以及会话中的技能按需加载由本技能负责；`project-init` 负责项目提示词初始化，并在项目安装流程中调用本技能的安装脚本。
+## 初始化路由
+
+一次性技能都放在 `<仓库>/setup-skills/`，不常驻、不装进 `~/.agents/skills`。需要时读取对应的 `SKILL.md` 按步骤执行，只读当前任务要用的那一个：
+
+| 用户要做的事 | 读哪个 | 说明 |
+| --- | --- | --- |
+| 安装 / 修复 / 卸载全局 `AGENTS.md`；某个 Agent 读不到全局规则 | `setup-skills/agents-init` | 一次性，通常只跑脚本 |
+| 初始化项目：项目技能 + 项目 `AGENTS.md` + Copilot 链接；切换项目类型；重建项目链接 | `setup-skills/project-init` | 项目初始化的总编排 |
+| dev 场景建项目 `AGENTS.md` | `setup-skills/dev-init` | 一般由 `project-init` 第 8 节接续调用 |
+| 前端工程配置补全 | `setup-skills/frontend-init` | 由 `project-init` 在 dev 场景调用 |
+| 系统管理项目补「系统环境」章节 | `setup-skills/system-init` | 由 `project-init` 在 system 场景调用 |
+| OpenCode 用户设置与 MCP | `setup-skills/opencode-init` | 由 `project-init` 在需要时调用 |
+
+后四个是 `project-init` 的子步骤：用户没有单独点名时，按 `project-init` 的编排走，不要跳过它直接改项目文件。
+
+## 用户只说「提交」
+
+当前仓库就是本 skills 仓库（根目录同时存在 `AGENTS.md` 与 `global-skills/skills-init/`）时，只提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
+
+在其他项目里，手动说「提交」说明项目可能还没初始化自动提交约定。先确认：
+
+```bash
+grep -q '^## 自动提交' AGENTS.md && echo rules-ok
+test -d .agents/skills && echo skills-ok
+```
+
+两条都命中时不要重复初始化，直接按既有约定提交。未命中时弹窗，标题写「检测到「提交」，触发 skills-init 技能:」，正文两句话：
+
+> 本项目还未初始化，所以没有自动提交规则。要现在初始化吗？
+
+选项：「现在初始化（project）」/「跳过」。选前者转到 `setup-skills/project-init` 按它的流程执行；选跳过就只做本次提交，不要补任何文件。
 
 ## 安装全局常驻技能
 
@@ -20,7 +50,7 @@ SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/
 
 `--scenario global` 只产出这一条目录链接，等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`，顺带清掉旧版留下的逐技能散链接。仓库换路径后重跑该命令即可恢复，不要逐个修链接。
 
-仓库根目录需要同时包含 `AGENTS.md` 与 `global-skills/skills-init/`。全局只暴露 `global-skills` 这一层，所以该目录只放常驻技能，领域技能按需安装到项目，不要把整个技能仓库链入全局目录。
+仓库根目录需要同时包含 `AGENTS.md` 与 `global-skills/skills-init/`。全局只暴露 `global-skills` 这一层，所以该目录只放常驻技能（当前只有本技能）；初始化技能在 `setup-skills/`，领域技能按需安装到项目，不要把整个技能仓库链入全局目录。
 
 ## 全局提示词
 
@@ -34,7 +64,8 @@ SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/
 
 - 会话开头用户直接给出具体任务，例如「修一下输入法」「这个 bug 帮忙看下」「讲讲 Transformer」
 - 会话中途首次出现明确的领域任务，且此前没有判断过
-- 用户明确要求查找或安装全局常驻技能
+- 用户明确要求查找或安装技能
+- 用户提到初始化、新项目接入、提交约定
 
 纯闲聊、只问一句事实、或用户已明确要求直接动手且不需要专项技能时跳过。不要在每个问题上都判断。
 
@@ -114,6 +145,6 @@ cat "$REPO_ROOT/system-skills/fedora-ibus-rime-ice/SKILL.md"
 
 ## 安装后
 
-- 链接/复制安装完成后，按 `project-init` 第 8 节接续执行对应 init 技能（`dev-init` / `system-init` / `opencode-init`），不要只装链接就结束
+- 链接/复制安装完成后，按 `setup-skills/project-init` 第 8 节的编排接续执行对应 init 技能（`setup-skills/dev-init` / `system-init` / `opencode-init`），不要只装链接就结束
 - 临时加载不需要 init 技能，直接按技能步骤做
 - 只报告本次实际发生的事：场景、加载了哪些技能、用了哪种方式、哪些跳过

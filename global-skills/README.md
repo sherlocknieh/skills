@@ -2,7 +2,7 @@
 
 常驻技能。整个目录链接到 `~/.agents/skills/global-skills`，每个项目会话都会加载它们的 name 和 description。
 
-全局 `AGENTS.md` 的安装脚本已下沉到 [`setup-skills/agents-init`](../setup-skills/agents-init/)：它属于一次性引导（新机器、新装 Agent、仓库搬家），不需要每个会话都看见，因此不常驻。全局规则不由 `project-init` 安装。
+只有一个成员：`skills-init`。它是全局唯一入口——安装全局技能、初始化项目、安装/修复全局 `AGENTS.md`、按需加载领域技能都由它判断，再临时读取 [`setup-skills/`](../setup-skills/) 里对应的一次性技能。所有初始化技能（`agents-init`、`project-init`、`dev-init`、`frontend-init`、`system-init`、`opencode-init`）都不常驻。
 
 在仓库根目录运行：
 
@@ -12,7 +12,7 @@ global-skills/skills-init/link-skills.sh --scenario global
 
 只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`）。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。
 
-链入后新开一个 Agent 会话：项目里说「初始化项目」由 `project-init` 接管项目级技能与提示词；出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）时，`skills-init` 会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
+链入后新开一个 Agent 会话：说「初始化项目」或「提交」时由 `skills-init` 判断并转到 `setup-skills/project-init`；出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）时，`skills-init` 会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
 
 ## 准入判据
 
@@ -22,16 +22,15 @@ global-skills/skills-init/link-skills.sh --scenario global
 2. **缺失会让行为明显变差**——不是「有时更方便」，而是没有它就会漏步骤或走错路；
 3. **常驻成本可接受**——description 精简，全部加起来控制在 3KB 以内。
 
-领域专用技能（`dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
+初始化类技能虽然也跨项目，但频率低（一次性或每项目一次），放 `setup-skills/`，由入口按需读取；领域专用技能（`dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
 
 ## 当前成员
 
 | 技能 | 为什么常驻 |
 | --- | --- |
-| `project-init` | 项目初始化入口；负责项目技能与项目提示词 |
-| `skills-init` | 全局技能安装入口与会话技能路由；缺了就无法安装常驻技能，也不会主动提示加载对口技能 |
+| `skills-init` | 全局唯一入口：全局技能安装、项目初始化路由、全局提示词安装、会话技能按需加载 |
 
-两个常驻技能保持精简，description 合计控制在 3KB 以内。
+`skills-init` 的 description 要覆盖所有入口关键词，保持精简；其余技能不得再加入本目录。
 
 ## 拆分记录
 
@@ -40,6 +39,11 @@ global-skills/skills-init/link-skills.sh --scenario global
 | 技能 | 去处 | 为什么不再常驻 |
 | --- | --- | --- |
 | `agents-init` | `setup-skills/` | 一次性引导：装新 Agent、换机器、仓库搬家或修链才用 |
+| `project-init` | `setup-skills/` | 每项目一次，且只在用户要求初始化时用 |
+| `dev-init` | `setup-skills/` | `project-init` 的 dev 子步骤 |
+| `frontend-init` | `setup-skills/` | `project-init` 的 dev 子步骤 |
+| `system-init` | `setup-skills/` | `project-init` 的 system 子步骤 |
+| `opencode-init` | `setup-skills/` | `project-init` 的一次性子步骤 |
 | `handoff` | `dev-skills/` | 项目收尾才用，不是每会话都发生 |
 | `wizard` | `dev-skills/` | 一次性配置、迁移与凭据设置 |
 | `diagnosing-bugs` | `dev-skills/` | 只在报错、变慢时启动，行为侵入性强 |

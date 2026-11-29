@@ -45,7 +45,7 @@ usage() {
   -h, --help       显示帮助
 
 技能:
-  可传技能目录名（如 dev-init）或仓库内相对路径（如 dev-skills/dev-init），
+  可传技能目录名（如 diagnosing-bugs）或仓库内相对路径（如 dev-skills/diagnosing-bugs），
   用于场景之外的单点补充。同名技能只会链接一次。
 
 说明:
@@ -89,14 +89,11 @@ normalize_scenario() {
 scenario_skills() {
   case "$1" in
     global) cat <<'EOF'
-global-skills/project-init
 global-skills/skills-init
 EOF
       ;;
     dev) cat <<'EOF'
 dev-skills/code-conventions
-dev-skills/dev-init
-dev-skills/frontend-init
 dev-skills/userscript-dev
 dev-skills/retro
 dev-skills/diagnosing-bugs
@@ -119,11 +116,9 @@ system-skills/keyboard-lock-clean
 system-skills/linux-bluetooth-force-a2dp
 system-skills/linux-wifi-hotspot-concurrent
 system-skills/opencode-askpass
-system-skills/opencode-init
 system-skills/opencode-rules
 system-skills/opencode-service
 system-skills/rime-privacy-memory
-system-skills/system-init
 system-skills/xdg-user-dirs-english
 dev-skills/diagnosing-bugs
 learning-skills/research
@@ -202,7 +197,7 @@ done
 [[ -d $SOURCE_ROOT ]] || die "源目录不存在: $SOURCE_ROOT"
 SOURCE_ROOT=$(cd -- "$SOURCE_ROOT" && pwd -P)
 [[ -f $SOURCE_ROOT/global-skills/skills-init/link-skills.sh ]] \
-  || die "源目录不像 skills 仓库: $SOURCE_ROOT（缺少 global-skills/project-init/）"
+  || die "源目录不像 skills 仓库: $SOURCE_ROOT（缺少 global-skills/skills-init/）"
 
 if ((LIST_ONLY)); then
   printf '可用场景：\n'
@@ -373,7 +368,7 @@ if ((GLOBAL_SELECTED)); then
         printf '  - %s（已移除旧版逐技能链接）\n' "$_name"
       fi
       ((migrated += 1))
-    done < <(scenario_skills global)
+    done < <(printf '%s\n' agents-init project-init skills-init)
   fi
 
   if ((!DRY_RUN)) && [[ ! -f $GLOBAL_LINK/skills-init/SKILL.md ]]; then

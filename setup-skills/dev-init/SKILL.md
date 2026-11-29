@@ -5,6 +5,8 @@ description: 为项目初始化 AI 协作基线：把 AGENTS-example.md 原样�
 
 # dev-init
 
+本技能非常驻，位于 `setup-skills/dev-init/`，通常由 `project-init` 在 dev 场景接续调用。
+
 目标是让一个完全不了解项目的会话，只靠仓库内的 `AGENTS.md` 就知道先读什么、改完写哪里、怎么验证、能不能自己开浏览器。没有这份文件，每个会话都要重新摸索，重要结论也留不下来。
 
 ## 1. 摸清现状
@@ -36,11 +38,10 @@ description: 为项目初始化 AI 协作基线：把 AGENTS-example.md 原样�
 
 ## 3. 写 AGENTS.md
 
-以 `AGENTS-example.md` 为唯一模板，原样复制，不要凭记忆另写一份精简版。先解析模板的真实路径，不要照抄占位符路径：
+以 `AGENTS-example.md` 为唯一模板，原样复制，不要凭记忆另写一份精简版。模板与技能同目录（`<仓库>/setup-skills/dev-init/`），用当前会话加载到的 `SKILL.md` 路径取同目录：
 
 ```bash
-# 项目内安装优先；dev-init 不装到全局，缺了就按 skills-init 的 dev 场景链接安装
-DEV_INIT_DIR=$(dirname "$(readlink -f .agents/skills/dev-init/SKILL.md 2>/dev/null)")
+DEV_INIT_DIR=$(dirname "$(readlink -f <本技能 SKILL.md 的实际路径>)")
 test -f "$DEV_INIT_DIR/AGENTS-example.md"
 cp "$DEV_INIT_DIR/AGENTS-example.md" AGENTS.md
 ```
