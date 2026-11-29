@@ -5,16 +5,12 @@
 ## 验证
 
 ```bash
-bash global-skills/doc-rules/scripts/check-docs.sh "$PWD"
-bash -n global-skills/auto-init/scripts/install-agents.sh
-bash -n global-skills/auto-init/scripts/selfcheck.sh
-bash -n global-skills/project-init/scripts/ensure-copilot-link.sh
-bash global-skills/auto-init/scripts/install-agents.sh --list
-bash global-skills/auto-init/scripts/selfcheck.sh
-bash global-skills/project-init/link-skills.sh --list
+bash global-skills/doc-rules/scripts/check-docs.sh "$PWD"   # 文档规范，要求 0 错误
+git ls-files '*.sh' | xargs -r -n1 bash -n                  # 全部脚本语法
+bash global-skills/auto-init/scripts/selfcheck.sh           # 全局链接与 Agent 状态
 ```
 
-`check-docs.sh` 要求 0 错误；改软链或安装逻辑后用 `--list` 或 `readlink -f` 确认仍指向本仓库。
+`check-docs.sh` 只要求 0 错误，警告逐条判断；改软链或安装逻辑后看 `selfcheck.sh` 的「全局技能链接」段，或用 `readlink -f ~/.agents/skills/global-skills` 确认指向本仓库。
 
 ## 自动提交
 
