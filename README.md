@@ -75,7 +75,3 @@
 > - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；
 > - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
 > - 如果你不使用 Copilot, 可以自行删除此文件, 不影响其他 Agent 使用。
-
-## 4. 技能编写规范
-
-新增、精简或评审技能时，按 [SKILL-AUTHORING.md](SKILL-AUTHORING.md) 的约定执行。

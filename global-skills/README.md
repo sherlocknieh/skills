@@ -17,7 +17,7 @@
 
 - `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety`
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
-- `docs-rules/`、`comment-rules/`：无 references，正文即规范
+- `docs-rules/references/`：`skill-authoring`；`comment-rules/` 无 references
 - 共用脚本：`project-init/link-skills.sh`
 
 在仓库根目录运行：

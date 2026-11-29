@@ -1,6 +1,6 @@
 # 技能编写规范
 
-本仓库 `SKILL.md` 的编写约定，来源是实际维护 `auto-init` / `project-init` 的经验。公开规范对照见文末。
+本仓库与下游项目的 `SKILL.md` 编写约定，来源是实际维护 `auto-init` / `project-init` 的经验。公开规范对照见文末。
 
 ## 1. 目录与文件
 

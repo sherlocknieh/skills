@@ -36,10 +36,10 @@ description: 编写或修改项目文档或技能文档时使用；同一信息�
 
 - 入口只放路由、共用前置与边界，流程进 `references/`。
 - 一次只读一个 reference；引用保持一层深度。
-- 仓库根有 `SKILL-AUTHORING.md` 时按它执行。
+- 新增或评审技能时读 [`references/skill-authoring.md`](references/skill-authoring.md)。
 
 ## 完成标准
 
 - 新增或修改的命令能跑通。
 - 相对链接存在，名称与路径和代码一致。
-- 改了技能时，按仓库根 `SKILL-AUTHORING.md` 第 6 节自检。
+- 改了技能时，按 [`references/skill-authoring.md`](references/skill-authoring.md) 第 6 节自检。
