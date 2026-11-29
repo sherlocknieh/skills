@@ -32,11 +32,13 @@ usage() {
       install-agents.sh --detect
 
 内置 Agent 与全局指令路径:
+  copilot   ~/.copilot/copilot-instructions.md（显示为 vscode copilot，CLI 同路径）
   opencode  ~/.config/opencode/AGENTS.md
   claude    ~/.claude/CLAUDE.md
   codex     ~/.codex/AGENTS.md
-  copilot   ~/.copilot/copilot-instructions.md
   gemini    ~/.gemini/GEMINI.md
+  pi        ~/.pi/agent/AGENTS.md
+  dsh       ~/.dsh/AGENTS.md
   all       以上全部
 
 其他 Agent 不内置：先用 --detect 识别，再查该 Agent 官方文档拿到路径，用 --target 安装。
@@ -46,9 +48,9 @@ usage() {
   --target <路径>  直接指定全局指令路径，可多次指定
   --source <目录>  技能仓库根目录（默认：本脚本的上两级）
   --uninstall      移除链接（默认是安装；只删指向本技能源的链接）
-  --force          安装：未安装的 Agent 也建链接；卸载：指向别处的链接也删
+  --force          安装：未装该 Agent 也建目录和链接（不能替代安装）；卸载：指向别处的链接也删
   --dry-run        只打印动作，不写入
-  --list           列出 Agent、安装状态、链接状态，并标出当前会话用的 Agent（*）
+  --list           分「本机已装 / 其它常见 Agent」列出，已装的报链接状态，* 标出当前会话用的 Agent
   --detect         只识别当前会话用的 Agent，不读写任何文件
   -h, --help       显示帮助
 
@@ -78,6 +80,8 @@ AGENT_DB=(
   "codex|$HOME/.codex|$HOME/.codex/AGENTS.md|CODEX_HOME,CODEX_SANDBOX|codex"
   "copilot|$HOME/.copilot|$HOME/.copilot/copilot-instructions.md|COPILOT_CLI,COPILOT_HOME|copilot"
   "gemini|$HOME/.gemini|$HOME/.gemini/GEMINI.md|GEMINI_CLI|gemini"
+  "pi|$HOME/.pi/agent|$HOME/.pi/agent/AGENTS.md|PI_CODING_AGENT|pi"
+  "dsh|$HOME/.dsh|$HOME/.dsh/AGENTS.md|DSH_HOME,DSH_PROFILE|dsh"
 )
 
 ALL_AGENTS=()
@@ -86,6 +90,16 @@ for _entry in "${AGENT_DB[@]}"; do
   ALL_AGENTS+=("$_name")
 done
 unset _entry _name
+
+# 列表展示顺序：vscode copilot 优先，其余保持 AGENT_DB 顺序（检测优先级仍按 AGENT_DB）。
+LIST_AGENTS=()
+for _name in "${ALL_AGENTS[@]}"; do
+  [[ $_name == copilot ]] && LIST_AGENTS+=("$_name")
+done
+for _name in "${ALL_AGENTS[@]}"; do
+  [[ $_name == copilot ]] || LIST_AGENTS+=("$_name")
+done
+unset _name
 
 # 把某个 Agent 的字段读进 DB_NAME/DB_HOME/DB_PATH/DB_ENV/DB_PROC
 db_load() {
@@ -113,13 +127,29 @@ normalize_agent() {
   _raw=${_raw//[[:space:]]/-}
   case "$_raw" in
     claude-code) _raw=claude ;;
-    github-copilot|copilot-cli) _raw=copilot ;;
+    github-copilot|copilot-cli|vscode-copilot) _raw=copilot ;;
     gemini-cli) _raw=gemini ;;
+    pi-coding-agent) _raw=pi ;;
+    deepseek-harness) _raw=dsh ;;
   esac
   for _name in "${ALL_AGENTS[@]}"; do
     [[ $_name == "$_raw" ]] && { printf '%s\n' "$_raw"; return 0; }
   done
   return 1
+}
+
+# 显示名：键名保持短名供 --agent 使用，列表里写清是哪个 Copilot，避免与网站版混淆。
+agent_label() {
+  case "$1" in
+    copilot) printf 'vscode copilot' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+agent_labels() {
+  local _a _out=()
+  for _a in "${LIST_AGENTS[@]}"; do _out+=("$(agent_label "$_a")"); done
+  printf '%s\n' "${_out[*]}"
 }
 
 link_state() {
@@ -133,7 +163,7 @@ link_state() {
   elif [[ -e $_p ]]; then
     printf '实体文件'
   else
-    printf '无链接'
+    printf '未建链接'
   fi
 }
 
@@ -186,8 +216,11 @@ detect_current() {
   fi
 
   if [[ -n ${AI_AGENT:-} ]]; then
+    # 按词匹配，避免 copilot 里的 pi 把 pi 误判出来
+    _ai_hint=" ${AI_AGENT,,} "
+    _ai_hint=${_ai_hint//[^a-z0-9]/ }
     for _name in "${ALL_AGENTS[@]}"; do
-      if [[ ${AI_AGENT,,} == *"$_name"* ]]; then
+      if [[ $_ai_hint == *" $_name "* ]]; then
         DETECT_NAME=$_name
         DETECT_EVIDENCE="环境变量 AI_AGENT=$AI_AGENT"
         return 0
@@ -256,7 +289,7 @@ expand_agents() {
       continue
     fi
     normalized=$(normalize_agent "$part") \
-      || die "未知 Agent: $part（内置：${ALL_AGENTS[*]}；其他 Agent 用 --target <路径>）"
+      || die "未知 Agent: $part（内置：$(agent_labels)；其他 Agent 用 --target <路径>）"
     AGENTS+=("$normalized")
   done
 }
@@ -320,30 +353,37 @@ print_agent_row() {
   local _a=$1 _p _mark=' '
   [[ -n ${DETECT_NAME:-} && $_a == "$DETECT_NAME" ]] && _mark='*'
   _p=$(agent_path "$_a")
-  printf '  %s %-9s %-5s %s\n' "$_mark" "$_a" "$(link_state "$_p")" "$(short_home "$_p")"
+  printf '  %s %-14s %-5s %s\n' "$_mark" "$(agent_label "$_a")" "$(link_state "$_p")" "$(short_home "$_p")"
+}
+
+# 未装 Agent 只报配置目录，不报链接状态：否则「未装 + 未建链接」会被读成「已装但没链接」。
+print_missing_row() {
+  local _a=$1 _mark=' '
+  [[ -n ${DETECT_NAME:-} && $_a == "$DETECT_NAME" ]] && _mark='*'
+  printf '  %s %-14s %-5s %s\n' "$_mark" "$(agent_label "$_a")" '未装' "$(short_home "$(agent_home "$_a")")"
 }
 
 if ((DETECT_ONLY)); then
   if detect_current; then
     _p=$(agent_path "$DETECT_NAME")
-    printf '当前 Agent：%s\n' "$DETECT_NAME"
+    printf '当前 Agent：%s\n' "$(agent_label "$DETECT_NAME")"
     printf '依据：%s\n' "$DETECT_EVIDENCE"
     printf '状态：内置\n'
     if agent_installed "$DETECT_NAME"; then
-      printf '配置目录：%s（已安装）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
+      printf '配置目录：%s（存在，已装）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
     else
-      printf '配置目录：%s（未安装）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
+      printf '配置目录：%s（不存在，未装该 Agent）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
     fi
     printf '全局指令：%s（%s）\n' "$(short_home "$_p")" "$(link_state "$_p")"
     exit 0
   fi
   if [[ -n $DETECT_NAME ]]; then
-    printf '当前 Agent：%s\n依据：%s\n状态：不在内置表\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
-    printf '内置：%s\n' "${ALL_AGENTS[*]}"
+    printf '当前 Agent：%s\n依据：%s\n状态：不在内置表\n' "$(agent_label "$DETECT_NAME")" "$DETECT_EVIDENCE"
+    printf '内置：%s\n' "$(agent_labels)"
     printf '下一步：查该 Agent 官方文档的全局指令路径，问过用户后 --target 安装\n'
   else
     printf '当前 Agent：未识别\n依据：没有可用的环境变量或进程线索\n'
-    printf '内置：%s\n' "${ALL_AGENTS[*]}"
+    printf '内置：%s\n' "$(agent_labels)"
     printf '下一步：问用户用的是哪个 Agent，或让用户直接给路径，用 --target 安装\n'
   fi
   exit 3
@@ -351,28 +391,33 @@ fi
 
 if ((LIST_ONLY)); then
   if detect_current; then
-    printf '当前会话：%s（%s，内置）\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
+    printf '当前会话：%s（%s，内置）\n' "$(agent_label "$DETECT_NAME")" "$DETECT_EVIDENCE"
   elif [[ -n $DETECT_NAME ]]; then
-    printf '当前会话：%s（%s，不在内置表，用 --target <路径>）\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
+    printf '当前会话：%s（%s，不在内置表，用 --target <路径>）\n' "$(agent_label "$DETECT_NAME")" "$DETECT_EVIDENCE"
   else
     printf '当前会话：未识别\n'
   fi
   _installed=()
   _missing=()
-  for _agent in "${ALL_AGENTS[@]}"; do
+  for _agent in "${LIST_AGENTS[@]}"; do
     if agent_installed "$_agent"; then
       _installed+=("$_agent")
     else
       _missing+=("$_agent")
     fi
   done
-  printf '已安装（%d）：\n' "${#_installed[@]}"
   if (( ${#_installed[@]} )); then
+    printf '本机已装 %d 个 Agent (配置目录存在视为已装):\n' "${#_installed[@]}"
     for _agent in "${_installed[@]}"; do print_agent_row "$_agent"; done
+  else
+    printf '本机已装 0 个 Agent (配置目录存在视为已装):\n  无\n'
   fi
-  printf '未安装（%d）：\n' "${#_missing[@]}"
   if (( ${#_missing[@]} )); then
-    for _agent in "${_missing[@]}"; do print_agent_row "$_agent"; done
+    printf '其它常见 Agent:\n'
+    for _agent in "${_missing[@]}"; do print_missing_row "$_agent"; done
+    printf '提示：自动检测目前仅支持上述几个 Agent，如有缺漏，请使用 agents-init 技能进行智能化安装。\n'
+  else
+    printf '其它常见 Agent:\n  无\n'
   fi
   printf '源：%s\n' "$SOURCE"
   exit 0
@@ -393,7 +438,7 @@ add_target() {
 
 for _agent in "${AGENTS[@]}"; do
   if (( ! FORCE )) && ! agent_installed "$_agent"; then
-    printf '  - %s（未安装，跳过）\n' "$_agent"
+    printf '  - %s（未装该 Agent，跳过）\n' "$(agent_label "$_agent")"
     continue
   fi
   add_target "$(agent_path "$_agent")"
@@ -404,9 +449,9 @@ done
 
 if (( ${#ORDER[@]} == 0 )); then
   if ((UNINSTALL)); then
-    printf '\n没有需要处理的 Agent：指定的 Agent 都未安装，没有可移除的链接。\n'
+    printf '\n没有需要处理的 Agent：指定的 Agent 都未装，没有可移除的链接。\n'
   else
-    printf '\n没有需要处理的 Agent：指定的 Agent 都未安装，用 --force 可强制安装。\n'
+    printf '\n没有需要处理的 Agent：指定的 Agent 都未装；--force 只建配置目录和链接，不能替代安装该 Agent。\n'
   fi
   exit 0
 fi
@@ -439,7 +484,7 @@ if ((UNINSTALL)); then
       printf '  = %s（实体文件或目录，不是本技能建的链接，跳过）\n' "$label"
       ((skipped += 1))
     else
-      printf '  = %s（无链接）\n' "$label"
+      printf '  = %s（未建链接）\n' "$label"
       ((skipped += 1))
     fi
   done
