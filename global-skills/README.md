@@ -12,7 +12,7 @@ global-skills/skills-init/link-skills.sh --scenario global
 
 只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`）。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。
 
-链入后新开一个 Agent 会话，说「你好」「测试」「初始化」或「安装全局 AGENTS.md」即可触发 `agents-init`：它先用 `--list` 检测本机已安装哪些 Agent，再弹窗只列已安装的那些让你勾选，并选择安装/修复还是卸载（已装好且只是打声招呼时只回一句已就绪）；也可手动运行 `~/.agents/skills/global-skills/agents-init/install-agents.sh --agent opencode` 或 `--agent opencode --uninstall`。
+链入后新开一个 Agent 会话，说「你好」「测试」「初始化」或「安装全局 AGENTS.md」即可触发 `agents-init`：它先用 `--list` 检测本机已安装哪些 Agent（`*` 标出当前会话用的那个，`--detect` 可单独查），再弹窗只列已安装的那些让你勾选，并选择安装/修复还是卸载（已装好且只是打声招呼时只回一句已就绪）；内置 opencode/claude/codex/copilot/gemini 五个，其他 Agent 由 `--detect` 识别后查官方文档，再用 `--target` 装。也可手动运行 `~/.agents/skills/global-skills/agents-init/install-agents.sh --agent opencode` 或 `--agent opencode --uninstall`。
 
 会话中出现明确任务（如「修一下输入法」）时，`skills-init` 会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
 

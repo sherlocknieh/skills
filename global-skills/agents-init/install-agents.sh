@@ -13,6 +13,7 @@ SOURCE_ROOT=$(dirname -- "$(dirname -- "$SCRIPT_DIR")")
 SOURCE="$SOURCE_ROOT/AGENTS.md"
 DRY_RUN=0
 LIST_ONLY=0
+DETECT_ONLY=0
 FORCE=0
 UNINSTALL=0
 AGENTS=()
@@ -27,22 +28,18 @@ usage() {
   cat <<'EOF'
 用法: install-agents.sh --agent <名字> [选项]
       install-agents.sh --target <路径> [选项]
+      install-agents.sh --list
+      install-agents.sh --detect
 
-Agent 与全局指令路径:
+内置 Agent 与全局指令路径:
   opencode  ~/.config/opencode/AGENTS.md
   claude    ~/.claude/CLAUDE.md
   codex     ~/.codex/AGENTS.md
   copilot   ~/.copilot/copilot-instructions.md
   gemini    ~/.gemini/GEMINI.md
-  qwen      ~/.qwen/QWEN.md
-  iflow     ~/.iflow/IFLOW.md
-  droid     ~/.factory/AGENTS.md
-  crush     ~/.config/crush/CRUSH.md
-  windsurf  ~/.codeium/windsurf/memories/global_rules.md
-  kiro      ~/.kiro/steering/AGENTS.md
-  dsh       ~/.dsh/AGENTS.md
-  pi        ~/.pi/agent/AGENTS.md
   all       以上全部
+
+其他 Agent 不内置：先用 --detect 识别，再查该 Agent 官方文档拿到路径，用 --target 安装。
 
 选项:
   --agent <名字>   目标 Agent，可多次指定或用逗号分隔
@@ -51,8 +48,16 @@ Agent 与全局指令路径:
   --uninstall      移除链接（默认是安装；只删指向本技能源的链接）
   --force          安装：未安装的 Agent 也建链接；卸载：指向别处的链接也删
   --dry-run        只打印动作，不写入
-  --list           列出 Agent、安装状态、链接状态
+  --list           列出 Agent、安装状态、链接状态，并标出当前会话用的 Agent（*）
+  --detect         只识别当前会话用的 Agent，不读写任何文件
   -h, --help       显示帮助
+
+退出码:
+  0  成功；--detect 命中内置表
+  3  --detect 识别出 Agent 但不在内置表，或完全没识别出来
+
+环境变量:
+  AGENTS_INIT_AGENT=<名字>  强制指定当前 Agent，跳过自动识别
 
 示例:
   install-agents.sh --agent opencode
@@ -64,71 +69,181 @@ Agent 与全局指令路径:
 EOF
 }
 
-# 已知 Agent 的全局指令路径。新增条目时先查该 Agent 官方文档，不要猜路径。
-ALL_AGENTS=(opencode claude codex copilot gemini qwen iflow droid crush windsurf kiro dsh pi)
+# 内置 Agent 表：名字|配置目录|全局指令路径|环境变量线索|进程名
+# 线索写法：VAR（已设置即命中）或 VAR=值前缀。新增条目先查官方文档确认路径，不要猜。
+# 不在表内的 Agent 由 --detect 报出名字，再查官方文档后用 --target 安装。
+AGENT_DB=(
+  "opencode|$HOME/.config/opencode|$HOME/.config/opencode/AGENTS.md|OPENCODE|opencode"
+  "claude|$HOME/.claude|$HOME/.claude/CLAUDE.md|CLAUDECODE,CLAUDE_CODE_ENTRYPOINT|claude"
+  "codex|$HOME/.codex|$HOME/.codex/AGENTS.md|CODEX_HOME,CODEX_SANDBOX|codex"
+  "copilot|$HOME/.copilot|$HOME/.copilot/copilot-instructions.md|COPILOT_CLI,COPILOT_HOME|copilot"
+  "gemini|$HOME/.gemini|$HOME/.gemini/GEMINI.md|GEMINI_CLI|gemini"
+)
 
-agent_path() {
-  case "$1" in
-    opencode) printf '%s\n' "$HOME/.config/opencode/AGENTS.md" ;;
-    claude) printf '%s\n' "$HOME/.claude/CLAUDE.md" ;;
-    codex) printf '%s\n' "$HOME/.codex/AGENTS.md" ;;
-    copilot) printf '%s\n' "$HOME/.copilot/copilot-instructions.md" ;;
-    gemini) printf '%s\n' "$HOME/.gemini/GEMINI.md" ;;
-    qwen) printf '%s\n' "$HOME/.qwen/QWEN.md" ;;
-    iflow) printf '%s\n' "$HOME/.iflow/IFLOW.md" ;;
-    droid) printf '%s\n' "$HOME/.factory/AGENTS.md" ;;
-    crush) printf '%s\n' "$HOME/.config/crush/CRUSH.md" ;;
-    windsurf) printf '%s\n' "$HOME/.codeium/windsurf/memories/global_rules.md" ;;
-    kiro) printf '%s\n' "$HOME/.kiro/steering/AGENTS.md" ;;
-    dsh) printf '%s\n' "${DSH_HOME:-$HOME/.dsh}/AGENTS.md" ;;
-    pi) printf '%s\n' "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/AGENTS.md" ;;
-    *) return 1 ;;
-  esac
+ALL_AGENTS=()
+for _entry in "${AGENT_DB[@]}"; do
+  IFS='|' read -r _name _ <<< "$_entry"
+  ALL_AGENTS+=("$_name")
+done
+unset _entry _name
+
+# 把某个 Agent 的字段读进 DB_NAME/DB_HOME/DB_PATH/DB_ENV/DB_PROC
+db_load() {
+  local _row
+  for _row in "${AGENT_DB[@]}"; do
+    IFS='|' read -r DB_NAME DB_HOME DB_PATH DB_ENV DB_PROC <<< "$_row"
+    [[ $DB_NAME == "$1" ]] && return 0
+  done
+  return 1
 }
+
+agent_path() { db_load "$1" && printf '%s\n' "$DB_PATH"; }
 
 # Agent 的配置目录：存在才算装了该 Agent，避免给没装的 Agent 建空目录和链接。
-agent_home() {
-  case "$1" in
-    opencode) printf '%s\n' "$HOME/.config/opencode" ;;
-    claude) printf '%s\n' "$HOME/.claude" ;;
-    codex) printf '%s\n' "$HOME/.codex" ;;
-    copilot) printf '%s\n' "$HOME/.copilot" ;;
-    gemini) printf '%s\n' "$HOME/.gemini" ;;
-    qwen) printf '%s\n' "$HOME/.qwen" ;;
-    iflow) printf '%s\n' "$HOME/.iflow" ;;
-    droid) printf '%s\n' "$HOME/.factory" ;;
-    crush) printf '%s\n' "$HOME/.config/crush" ;;
-    windsurf) printf '%s\n' "$HOME/.codeium/windsurf" ;;
-    kiro) printf '%s\n' "$HOME/.kiro" ;;
-    dsh) printf '%s\n' "${DSH_HOME:-$HOME/.dsh}" ;;
-    pi) printf '%s\n' "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" ;;
-    *) return 1 ;;
-  esac
-}
+agent_home() { db_load "$1" && printf '%s\n' "$DB_HOME"; }
 
 agent_installed() {
-  local home
-  home=$(agent_home "$1") || return 1
-  [[ -d $home ]]
+  local _home
+  _home=$(agent_home "$1") || return 1
+  [[ -d $_home ]]
 }
 
 normalize_agent() {
-  case "$1" in
-    opencode|OpenCode) printf 'opencode' ;;
-    claude|claude-code|Claude\ Code|Claude) printf 'claude' ;;
-    codex|Codex) printf 'codex' ;;
-    copilot|Copilot|github-copilot) printf 'copilot' ;;
-    gemini|gemini-cli|Gemini) printf 'gemini' ;;
-    qwen|qwen-code|Qwen) printf 'qwen' ;;
-    iflow|iFlow|iflow-cli) printf 'iflow' ;;
-    droid|factory|Factory) printf 'droid' ;;
-    crush|Crush) printf 'crush' ;;
-    windsurf|Windsurf|cascade) printf 'windsurf' ;;
-    kiro|Kiro) printf 'kiro' ;;
-    dsh|deepseek|DeepSeek) printf 'dsh' ;;
-    pi|Pi) printf 'pi' ;;
-    *) return 1 ;;
+  local _raw=${1,,} _name
+  _raw=${_raw//[[:space:]]/-}
+  case "$_raw" in
+    claude-code) _raw=claude ;;
+    github-copilot|copilot-cli) _raw=copilot ;;
+    gemini-cli) _raw=gemini ;;
   esac
+  for _name in "${ALL_AGENTS[@]}"; do
+    [[ $_name == "$_raw" ]] && { printf '%s\n' "$_raw"; return 0; }
+  done
+  return 1
+}
+
+link_state() {
+  local _p=$1
+  if [[ -L $_p ]]; then
+    if [[ $(readlink -f -- "$_p" || true) == "$SOURCE" ]]; then
+      printf '已链接'
+    else
+      printf '指向别处'
+    fi
+  elif [[ -e $_p ]]; then
+    printf '实体文件'
+  else
+    printf '无链接'
+  fi
+}
+
+short_home() { printf '%s\n' "${1/#"$HOME"/\~}"; }
+
+# 进程链里这些是壳或终端，不能当作 Agent 候选
+is_shell_proc() {
+  case "$1" in
+    bash|zsh|sh|dash|fish|ash|ksh|env|sudo|su|doas|nohup|script|setsid|timeout|node|bun|\
+    deno|python|python3|uv|run|code|code-insiders|codium|gnome-shell|gnome-terminal-*|\
+    konsole|xterm*|tmux*|screen|sshd|systemd|init|login|dbus-daemon|dbus-broker|\
+    gnome-session-binary|xdg-open) return 0 ;;
+  esac
+  return 1
+}
+
+proc_chain() {
+  local _pid=$$ _comm _ppid _i
+  for ((_i = 0; _i < 10; _i++)); do
+    _comm=$(ps -o comm= -p "$_pid" 2>/dev/null | tr -d ' ') || break
+    [[ -z $_comm ]] && break
+    printf '%s\n' "$_comm"
+    _ppid=$(ps -o ppid= -p "$_pid" 2>/dev/null | tr -d ' ')
+    [[ -z $_ppid || $_ppid == 0 || $_ppid == "$_pid" ]] && break
+    _pid=$_ppid
+  done
+}
+
+# copilot 命中 copilot / copilot-runtime / copilot-language-server
+proc_matches() {
+  local _c=${1,,} _a=${2,,}
+  [[ $_c == "$_a" || $_c == "$_a"-* || $_c == *-"$_a" || $_c == *-"$_a"-* ]]
+}
+
+# 识别当前会话用的 Agent：AGENTS_INIT_AGENT > AI_AGENT > 环境变量线索 > 进程链。
+# 命中内置表返回 0；识别出但不在表内返回 1，名字留在 DETECT_NAME。
+detect_current() {
+  DETECT_NAME=
+  DETECT_EVIDENCE=
+  local _row _name _env _clue _var _val _comm _c _procs_raw _candidate= _ai_hint=
+  local -a _clues _procs
+
+  if [[ -n ${AGENTS_INIT_AGENT:-} ]]; then
+    DETECT_EVIDENCE="环境变量 AGENTS_INIT_AGENT"
+    if DETECT_NAME=$(normalize_agent "$AGENTS_INIT_AGENT"); then
+      return 0
+    fi
+    DETECT_NAME=${AGENTS_INIT_AGENT,,}
+    return 1
+  fi
+
+  if [[ -n ${AI_AGENT:-} ]]; then
+    for _name in "${ALL_AGENTS[@]}"; do
+      if [[ ${AI_AGENT,,} == *"$_name"* ]]; then
+        DETECT_NAME=$_name
+        DETECT_EVIDENCE="环境变量 AI_AGENT=$AI_AGENT"
+        return 0
+      fi
+    done
+    # AI_AGENT 是显式声明，压过环境变量线索和进程链；去掉常见的 _agent/-agent 后缀便于查文档
+    _ai_hint=${AI_AGENT,,}
+    _ai_hint=${_ai_hint%_agent}
+    _ai_hint=${_ai_hint%-agent}
+    DETECT_NAME=${_ai_hint:-${AI_AGENT,,}}
+    DETECT_EVIDENCE="环境变量 AI_AGENT=$AI_AGENT"
+    return 1
+  fi
+
+  for _row in "${AGENT_DB[@]}"; do
+    IFS='|' read -r _name _ _ _env _ <<< "$_row"
+    IFS=',' read -r -a _clues <<< "$_env"
+    for _clue in "${_clues[@]}"; do
+      _var=${_clue%%=*}
+      if [[ $_clue == *=* ]]; then
+        _val=${_clue#*=}
+        if [[ ${!_var:-} == "$_val"* ]]; then
+          DETECT_NAME=$_name
+          DETECT_EVIDENCE="环境变量 $_clue"
+          return 0
+        fi
+      elif [[ -n ${!_var:-} ]]; then
+        DETECT_NAME=$_name
+        DETECT_EVIDENCE="环境变量 $_var"
+        return 0
+      fi
+    done
+  done
+
+  while read -r _comm; do
+    for _row in "${AGENT_DB[@]}"; do
+      IFS='|' read -r _name _ _ _ _procs_raw <<< "$_row"
+      IFS=',' read -r -a _procs <<< "$_procs_raw"
+      for _c in "${_procs[@]}"; do
+        if proc_matches "$_comm" "$_c"; then
+          DETECT_NAME=$_name
+          DETECT_EVIDENCE="进程 $_comm"
+          return 0
+        fi
+      done
+    done
+    if [[ -z $_candidate ]] && ! is_shell_proc "$_comm"; then
+      _candidate=$_comm
+    fi
+  done < <(proc_chain)
+
+  if [[ -n $_candidate ]]; then
+    DETECT_NAME=${_candidate,,}
+    DETECT_EVIDENCE="进程 $_candidate"
+  fi
+  return 1
 }
 
 expand_agents() {
@@ -141,7 +256,7 @@ expand_agents() {
       continue
     fi
     normalized=$(normalize_agent "$part") \
-      || die "未知 Agent: $part（可选 opencode/claude/codex/copilot/gemini/qwen/iflow/droid/crush/windsurf/kiro/dsh/pi/all）"
+      || die "未知 Agent: $part（内置：${ALL_AGENTS[*]}；其他 Agent 用 --target <路径>）"
     AGENTS+=("$normalized")
   done
 }
@@ -179,6 +294,10 @@ while (($#)); do
       LIST_ONLY=1
       shift
       ;;
+    --detect|--current)
+      DETECT_ONLY=1
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -198,23 +317,46 @@ SOURCE="$SOURCE_ROOT/AGENTS.md"
 [[ -f $SOURCE ]] || die "源目录缺少 AGENTS.md: $SOURCE"
 
 print_agent_row() {
-  local _a=$1 _p _link
+  local _a=$1 _p _mark=' '
+  [[ -n ${DETECT_NAME:-} && $_a == "$DETECT_NAME" ]] && _mark='*'
   _p=$(agent_path "$_a")
-  if [[ -L $_p ]]; then
-    if [[ $(readlink -f -- "$_p" || true) == "$SOURCE" ]]; then
-      _link=已链接
-    else
-      _link=指向别处
-    fi
-  elif [[ -e $_p ]]; then
-    _link=实体文件
-  else
-    _link=无链接
-  fi
-  printf '  %-9s %-5s %s\n' "$_a" "$_link" "${_p/#"$HOME"/\~}"
+  printf '  %s %-9s %-5s %s\n' "$_mark" "$_a" "$(link_state "$_p")" "$(short_home "$_p")"
 }
 
+if ((DETECT_ONLY)); then
+  if detect_current; then
+    _p=$(agent_path "$DETECT_NAME")
+    printf '当前 Agent：%s\n' "$DETECT_NAME"
+    printf '依据：%s\n' "$DETECT_EVIDENCE"
+    printf '状态：内置\n'
+    if agent_installed "$DETECT_NAME"; then
+      printf '配置目录：%s（已安装）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
+    else
+      printf '配置目录：%s（未安装）\n' "$(short_home "$(agent_home "$DETECT_NAME")")"
+    fi
+    printf '全局指令：%s（%s）\n' "$(short_home "$_p")" "$(link_state "$_p")"
+    exit 0
+  fi
+  if [[ -n $DETECT_NAME ]]; then
+    printf '当前 Agent：%s\n依据：%s\n状态：不在内置表\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
+    printf '内置：%s\n' "${ALL_AGENTS[*]}"
+    printf '下一步：查该 Agent 官方文档的全局指令路径，问过用户后 --target 安装\n'
+  else
+    printf '当前 Agent：未识别\n依据：没有可用的环境变量或进程线索\n'
+    printf '内置：%s\n' "${ALL_AGENTS[*]}"
+    printf '下一步：问用户用的是哪个 Agent，或让用户直接给路径，用 --target 安装\n'
+  fi
+  exit 3
+fi
+
 if ((LIST_ONLY)); then
+  if detect_current; then
+    printf '当前会话：%s（%s，内置）\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
+  elif [[ -n $DETECT_NAME ]]; then
+    printf '当前会话：%s（%s，不在内置表，用 --target <路径>）\n' "$DETECT_NAME" "$DETECT_EVIDENCE"
+  else
+    printf '当前会话：未识别\n'
+  fi
   _installed=()
   _missing=()
   for _agent in "${ALL_AGENTS[@]}"; do

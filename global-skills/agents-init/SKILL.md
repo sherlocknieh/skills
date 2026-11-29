@@ -1,25 +1,49 @@
 ---
 name: agents-init
-description: 安装/修复/卸载全局提示词：把唯一全局 AGENTS.md 以符号链接方式装到常见 Agent 支持的全局提示词路径下。触发关键词：你好、hi、hello、测试、初始化、agents-init、全局 AGENTS.md、全局提示词、全局规则。
+description: 安装/修复全局提示词：把唯一全局 AGENTS.md 以符号链接方式装到常见 Agent 支持的全局提示词路径下。触发关键词：你好、hi、hello、测试、初始化、agents-init、全局 AGENTS.md、全局提示词、全局规则。
 ---
 
+## 0. 触发场景
 
-## 1. 检测用户安装了哪些 Agent
+- 用户从 github 下载了本仓库, 手动触发此技能, 为已存在的 Agent 安装全局提示词。
+- 用户安装了新的 Agent, 首次使用该 Agent 进行会话时，自动触发此技能, 为该 Agent 安装全局提示词。
 
-调用本 `SKILL.md` 文档同一目录下的 `install-agents.sh` 脚本进行检测。
+
+## 1. 检测
+
+调用本 `SKILL.md` 同一目录下的 `install-agents.sh`：
 
 ```bash
-./install-agents.sh --list
+./install-agents.sh --list      # 已安装的 Agent 与链接状态，* 标出当前会话用的那个
+./install-agents.sh --detect    # 只识别当前会话用的 Agent
 ```
 
-列出所有已安装的 Agent 的全局指令路径与链接状态（`已链接` / `指向别处` / `实体文件` / `无链接`）。
-Agent 是否已安装只看配置目录是否存在（`dsh` 认 `DSH_HOME`，`pi` 认 `PI_CODING_AGENT_DIR`），不看可执行文件在不在 PATH。路径以这条输出为准，不要凭记忆填。
+下文 `$AGENT_INIT` 指本技能目录（`SKILL.md` 所在目录）；在别处执行就换成绝对路径。
 
-`--agent` 可选：opencode、claude、codex、copilot、gemini、qwen、iflow、droid、crush、windsurf、kiro、dsh、pi、all。
+内置 5 个：opencode、claude、codex、copilot、gemini。链接状态分 `已链接` / `指向别处` / `实体文件` / `无链接`。
+
+识别当前 Agent 的顺序：`AGENTS_INIT_AGENT` → `AI_AGENT` → 各 Agent 的环境变量 → 父进程链。识别不出会直接说「未识别」，不要自己编一个。`--detect` 退出码：0 命中内置，3 不在内置表或未识别。
+
+Agent 是否已安装只看配置目录是否存在，不看可执行文件在不在 PATH。路径以脚本输出为准，不要凭记忆填。
+
+## 2. 当前 Agent 不在内置表
+
+`--detect` 报「不在内置表」时（如 cursor、aider、windsurf），按顺序做：
+
+1. 查该 Agent 官方文档，确认全局指令 / global rules / user-level memory 文件的实际路径。必须来自官方文档，不要猜、不要照抄别的 Agent 的目录结构。
+2. 把查到的路径和出处告诉用户，问是否按该路径安装。
+3. 同意后 `--target` 安装；不同意就只汇报结果。
+
+```bash
+"$AGENT_INIT/install-agents.sh" --target <路径> --dry-run   # 先预演
+"$AGENT_INIT/install-agents.sh" --target <路径>             # 确认后执行
+```
+
+官方文档没写清、只有图形界面开关、或查到的路径与本地实际不符：停下来问用户要路径，不要硬写。
 
 ## 3. 询问
 
-用当前 Agent 的提问工具连问两次，选项只取「已安装」组：
+用当前 Agent 的提问工具连问两次，选项只取「已安装」组，默认勾上 `*` 标出的当前 Agent：
 
 1. 选要处理的 Agent（多选）：标注链接状态，默认勾上非 `已链接` 的。
 2. 选动作（单选）：`安装 / 修复` 或 `卸载`。
@@ -42,16 +66,14 @@ Agent 是否已安装只看配置目录是否存在（`dsh` 认 `DSH_HOME`，`pi
 - 安装：无链接就建（缺目录会创建）；已链接跳过；指向别处改指过来；实体文件内容相同改成链接，不同则备份为 `<目标>.bak.<日期>` 再改。
 - 卸载：只删指向本源的链接；实体文件始终不删；指向别处的链接加 `--force` 才删。
 - 未安装的 Agent 默认跳过，`--force` 才建目录并链接；`all` 默认也只处理已安装的。
+- `--agent` 只认内置名；不在表内的 Agent 用 `--target`，别硬塞进 `--agent`。
 
 ## 5. 汇报
 
-只讲本次真实发生的事：新建、改指向、替换（附备份路径）、移除、跳过。复核用 `diff -q "$REPO_ROOT/AGENTS.md" <目标>`，无输出即通过；卸载后确认目标已不存在。给未安装的 Agent 加了 `--force` 时，补一句「装好该 Agent 后才会读取」。
+只讲本次真实发生的事：新建、改指向、替换（附备份路径）、移除、跳过。复核用 `diff -q <仓库>/AGENTS.md <目标>`，无输出即通过；卸载后确认目标已不存在。给未安装的 Agent 加了 `--force` 时，补一句「装好该 Agent 后才会读取」。
 
 ## Agent 差异
 
 - **Copilot**：用 `~/.copilot/copilot-instructions.md`；不要写 `~/.copilot/instructions/*.instructions.md`，那是模块化指令，会重复注入。
-- **Kiro**：目录式，链接放 `~/.kiro/steering/`，该目录下 `*.md` 全部常驻。
-- **Windsurf**：`global_rules.md` 上限 6000 字符，超长被截断；接近上限时先提醒。
-- **dsh**：还会读 `~/.agents/AGENTS.md`；只链 `$DSH_HOME/AGENTS.md`，`~/.agents/` 是技能目录，不要放正文。
-- **Pi**：同目录的 `CLAUDE.md` 与 `AGENTS.override.md`（优先）也生效；只链 `AGENTS.md`，用户留了 override 就以它为准。
+- **其他 Agent**：不在内置表，走 `--target`；注意个例——Windsurf 的 `global_rules.md` 上限 6000 字符，超长被截断；Kiro 是目录式（`~/.kiro/steering/` 下 `*.md` 全部常驻）；dsh 还会读 `~/.agents/AGENTS.md`（那里是技能目录，不要放正文）；Pi 同目录的 `AGENTS.override.md` 优先。
 - 只管全局路径：项目级 `<project>/.github/copilot-instructions.md` 由 `project-init` 建，`dev-init` / `system-init` 兜底，不要代建。
