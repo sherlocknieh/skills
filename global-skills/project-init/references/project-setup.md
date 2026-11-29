@@ -1,6 +1,6 @@
 # 项目初始化编排
 
-本文件是 `project-init` 的详细流程，用户手动触发，或 Copilot 会话缺项目指令链接时由 `auto-init` 调用本技能补建；只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
+本文件是 `project-init` 的详细流程，用户手动触发；Copilot 会话缺项目指令链接时由 `auto-init` 直接运行 `scripts/ensure-copilot-link.sh`，不读本文件；只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
 
 职责：初始化项目范围内的技能与提示词。
 
@@ -11,7 +11,7 @@
 
 全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `GLOBAL-AGENTS.md` 由 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 管理。本流程只处理项目级技能与 `AGENTS.md`。
 
-分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测；唯 Copilot 会话缺 `.github/copilot-instructions.md` 时由 `auto-init` 调用本技能，只执行第 7 步的链接补建。
+分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测；唯 Copilot 会话缺 `.github/copilot-instructions.md` 时由 `auto-init` 运行 `scripts/ensure-copilot-link.sh`，不进本流程。
 
 ## 何时执行
 
@@ -19,7 +19,7 @@
 - 项目类型变化，需要增删项目技能
 - 全局 `GLOBAL-AGENTS.md` 缺失或链接失效时，先转 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md)，不要用本流程补装
 - 项目缺少 `AGENTS.md` 或 `.github/copilot-instructions.md`
-- Copilot 会话检测到 `.github/copilot-instructions.md` 缺失或指向错误（由 `auto-init` 弹窗确认后调用本技能）
+- Copilot 会话检测到 `.github/copilot-instructions.md` 缺失或指向错误（由 `auto-init` 弹窗确认后运行 `scripts/ensure-copilot-link.sh`）
 - 项目里 `.agents/skills/` 缺失、链接失效或指向旧路径
 - 用户说「提交」且项目未初始化时，先由 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md) 判断并弹窗确认
 
@@ -177,30 +177,19 @@ if [[ -e AGENTS.md ]] && ! grep -q '^## 自动提交' AGENTS.md; then
   printf '\n## 自动提交\n\n- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。\n- 每轮改动完成后弹窗询问是否提交。\n- 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。\n- 仓库有发布脚本时走发布脚本，不先单独 `git commit`。\n' >> AGENTS.md
 fi
 
-# 文件已存在才建链接，避免 dev 场景留下悬空链接
-if [[ -e AGENTS.md || -L AGENTS.md ]]; then
-  mkdir -p .github
-  ln -sfn ../AGENTS.md .github/copilot-instructions.md
-  readlink .github/copilot-instructions.md   # 应为 ../AGENTS.md
-  if ! grep -qxF '.github/copilot-instructions.md' .gitignore 2>/dev/null; then
-    [[ -s .gitignore ]] && printf '\n' >> .gitignore
-    printf '# Copilot 本地链接，不入库\n.github/copilot-instructions.md\n' >> .gitignore
-  fi
-  if git rev-parse --git-dir >/dev/null 2>&1; then
-    git rm --cached --ignore-unmatch .github/copilot-instructions.md >/dev/null
-  fi
-fi
+# AGENTS.md 就绪后再补 Copilot 链接；脚本幂等，缺失 AGENTS.md 会拒绝
+[[ -e AGENTS.md || -L AGENTS.md ]] && "$PROJECT_INIT/scripts/ensure-copilot-link.sh" "$TARGET"
 ```
 
 - 占位符（`<项目名>`、`<一句话…>`、模板里的 `<...>` / `[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为了"完整"删掉。
 - 已有 `AGENTS.md` 时本步不改正文；选中 `dev` 时第 8 步执行 `dev-init`：先备份成 `docs/AGENTS-legacy.md`，再用模板替换，从备份剔掉已进新版的条目，最后询问用户自动合并还是手动合并。
 - 「自动提交」小节是项目的固定约定，不是可选章节：骨架与 dev 模板都自带；已有 `AGENTS.md` 缺它时追加到末尾，已有则跳过（`grep -q '^## 自动提交'`）。
 - `AGENTS.md` 是符号链接时，追加到它指向的文件，不要替换链接本身。
-- `.github/copilot-instructions.md` 是 Copilot 项目指令的优先注入入口；用相对符号链接让它指向 `AGENTS.md`，避免重复维护指令正文。用户问起这个文件是什么时，再说明它是 Copilot 用来优先读取项目指令的入口，以及链接到 `AGENTS.md` 的作用。
-- 链接不入库：`.gitignore` 加该路径，已入库的用 `git rm --cached` 移出；仅 VS Code Copilot 会话按 [`copilot-link.md`](../../../setup-skills/references/copilot-link.md) 自检恢复，其他 Agent 跳过。
+- `.github/copilot-instructions.md` 是 Copilot 项目指令的优先注入入口；脚本用相对符号链接指向 `AGENTS.md`，避免重复维护指令正文。
+- 链接不入库，细节（`.gitignore`、`git rm --cached`、备份、校验）都在 `ensure-copilot-link.sh`；仅 VS Code Copilot 会话按 [`copilot-link.md`](../../../setup-skills/references/copilot-link.md) 自检恢复，其他 Agent 跳过。
 - dev 场景的链接由 `dev-init` 建；若用户跳过 `dev-init`，本步结束时 `AGENTS.md` 与链接都未创建，报告里要写明。
-- 已有指向 `AGENTS.md` 的链接：跳过。`auto-init` 转入本技能时只做本节链接补建；`AGENTS.md` 缺失则停下说明项目尚未初始化，不自行选场景。
-- 已有实体文件：内容与 `AGENTS.md` 相同就替换成链接；不同则先 `cp` 到 `.github/copilot-instructions.md.bak.<日期>` 再替换，并在报告里写出备份路径。
+- 已有正确链接时脚本报「已就位」直接结束。`auto-init` 转入时只跑这一条脚本；`AGENTS.md` 缺失则停下说明项目尚未初始化，不自行选场景。
+- 已有实体文件时脚本先备份成 `.bak.<日期>` 再替换，报告里转述备份路径。
 - 只处理 `.github/copilot-instructions.md`，不要动 `*.instructions.md` 等模块化指令。
 - 用户明确说只要「装技能链接」时跳过本节，并在报告里写明跳过。
 

@@ -2,16 +2,14 @@
 
 适用：用户说「提交」或「commit」。只判断项目有没有初始化，不代做初始化；唯一例外是 Copilot 会话缺 `.github/copilot-instructions.md` 时确认后补建。
 
-1. 手动说「提交」说明项目可能还没初始化自动提交约定，先确认三项：
+1. 手动说「提交」说明项目可能还没初始化自动提交约定，先跑自检看「## 项目」段的三项：
 
 ```bash
-grep -q '^## 自动提交' AGENTS.md && echo rules-ok
-test -d .agents/skills && echo skills-ok
-[[ -L .github/copilot-instructions.md && $(readlink .github/copilot-instructions.md) == ../AGENTS.md ]] && echo copilot-ok
+~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh
 ```
 
-- 三项都命中：不要重复初始化，直接按既有约定提交。`copilot-ok` 只在 Copilot 会话（`install-agents.sh --detect` 报 `vscode copilot`）下要求，其他 Agent 不看这一项。
-- Copilot 会话只有 `copilot-ok` 缺失：弹窗确认后调用 `project-init` 技能补建 `.github/copilot-instructions.md`，补完继续提交。
+- 三项都是「是」：不要重复初始化，直接按既有约定提交。`copilot-ok` 只在 Copilot 会话（`install-agents.sh --detect` 报 `vscode copilot`）下要求，其他 Agent 不看这一项。
+- Copilot 会话只有 `copilot-ok` 缺失：弹窗确认后运行 `project-init/scripts/ensure-copilot-link.sh`，补完继续提交。
 - 其余缺失即视为未初始化：弹窗，标题写「检测到「提交」，正在触发 auto-init 技能：检查项目是否已初始化」，正文写：
 
 > 本项目还未初始化（缺少自动提交规则 / 项目技能 / Copilot 指令链接），要现在初始化吗？

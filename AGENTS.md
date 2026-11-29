@@ -27,14 +27,17 @@
 
 仅当会话是 VS Code Copilot（`AI_AGENT` 同时含 `copilot` 与 `vscode`）时执行；其他 Agent 跳过。
 
-- `.github/copilot-instructions.md` 是本地链接，已忽略、不入库；缺失或指向错误时，Copilot 会话（`AI_AGENT` 同时含 `copilot` 与 `vscode`）弹窗确认后调用 `project-init` 技能补建；其他 Agent 只提示、不自动创建。
+- `.github/copilot-instructions.md` 是本地链接，已忽略、不入库；缺失或指向错误时，Copilot 会话（`AI_AGENT` 同时含 `copilot` 与 `vscode`）弹窗确认后运行 `global-skills/project-init/scripts/ensure-copilot-link.sh` 补建；其他 Agent 只提示、不自动创建。
 
 ## 验证
 
 ```bash
 bash global-skills/doc-rules/scripts/check-docs.sh "$PWD"
 bash -n global-skills/auto-init/scripts/install-agents.sh
+bash -n global-skills/auto-init/scripts/selfcheck.sh
+bash -n global-skills/project-init/scripts/ensure-copilot-link.sh
 bash global-skills/auto-init/scripts/install-agents.sh --list
+bash global-skills/auto-init/scripts/selfcheck.sh
 ```
 
 - `check-docs.sh` 要求 0 错误；告警逐条判断，不新增。

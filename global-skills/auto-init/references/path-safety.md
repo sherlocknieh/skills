@@ -13,7 +13,7 @@
 
 `~/.agents/skills` 是全局技能安装点：只允许 `link-skills.sh --scenario global` 写 `global-skills` 一条链接。`~/.config/opencode` 等是 Agent 配置目录：全局提示词只按 [`install-global.md`](install-global.md) 写，其余配置由 `opencode-init` 写。
 
-Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内按 1.2 弹窗确认后调用 `project-init` 技能补建；特殊目录与系统目录仍只提示、不初始化。
+Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内按 1.2 弹窗确认后运行 `project-init/scripts/ensure-copilot-link.sh`；特殊目录与系统目录仍只提示、不初始化。
 
 ## 判定顺序
 

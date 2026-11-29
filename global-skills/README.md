@@ -7,15 +7,16 @@
 | 技能 | 定位 | 负责 |
 | --- | --- | --- |
 | `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件；安装/修复/卸载全局提示词 |
-| `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 确认后调用） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局常驻技能 |
+| `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 确认后运行其 `scripts/ensure-copilot-link.sh`） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局常驻技能 |
 | `doc-rules` | 通用规范，常驻 | 写项目文档、技能文档时提供统一的写作与同步规则 |
 
-`auto-init` 只检测、提议、临时加载，并执行用户确认后的全局提示词安装；发现需要项目初始化时只弹窗确认，用户同意后才调用 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时，弹窗确认后调用 `project-init` 技能补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
+`auto-init` 只检测、提议、临时加载，并执行用户确认后的全局提示词安装；发现需要项目初始化时只弹窗确认，用户同意后才调用 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时，弹窗确认后直接运行 `project-init/scripts/ensure-copilot-link.sh` 补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
 
 三个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
 
 - `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety` / `install-global`
-- `auto-init/scripts/`：`install-agents.sh`（全局提示词安装/检测）
+- `auto-init/scripts/`：`install-agents.sh`（全局提示词安装/检测）、`selfcheck.sh`（问候/测试一次性自检）
+- `project-init/scripts/`：`ensure-copilot-link.sh`（幂等补建项目 Copilot 指令链接）
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
 - `doc-rules/references/`：`skill-authoring`
 - 共用脚本：`project-init/link-skills.sh`
