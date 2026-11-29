@@ -16,8 +16,9 @@ usage() {
   --strict          警告也返回失败，适合 CI
   -h, --help        显示帮助
 
-不指定根目录时检查当前目录下的所有 .md（跳过 .git）。
-模板/示例文件可写 <!-- doc-rules: ignore-links --> 跳过链接检查。
+不指定根目录时检查当前目录下的所有 .md（跳过 .git），查四类问题：相对链接、单节行数、技能入口行数、变更注记。
+模板/示例文件可写 <!-- doc-rules: ignore-links --> 跳过链接检查，
+<!-- doc-rules: ignore-change-notes --> 跳过变更注记检查。
 EOF
 }
 
@@ -108,6 +109,27 @@ while IFS= read -r -d '' file; do
     warn_items+=("WARN $file ${lines} 行（入口上限 ${MAX_ENTRY}，细节建议移入 references/）")
   fi
 done < <(find "$ROOT" -name .git -prune -o -name 'SKILL.md' -type f -print0)
+
+# 4. 变更注记：文档只写现状，不写与旧版的差异（代码块不查）
+CHANGE_PAT='不需要先|已改为|不再是|现在改为|实现只有一处|本次改动|本次变更|改为调用'
+while IFS= read -r line; do
+  [[ -n $line ]] && warn_items+=("$line")
+done < <(
+  find "$ROOT" -name .git -prune -o -name '*.md' -type f -print0 |
+    while IFS= read -r -d '' file; do
+      grep -q 'doc-rules: ignore-change-notes' -- "$file" && continue
+      awk -v file="$file" -v pat="$CHANGE_PAT" '
+        /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
+        fence { next }
+        {
+          rest = $0
+          while (match(rest, pat)) {
+            printf "WARN %s:%d 变更注记「%s」-> 改写为现状\n", file, NR, substr(rest, RSTART, RLENGTH)
+            rest = substr(rest, RSTART + RLENGTH)
+          }
+        }' "$file"
+    done
+)
 
 ((${#warn_items[@]})) && printf '%s\n' "${warn_items[@]}"
 
