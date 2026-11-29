@@ -36,7 +36,7 @@ test -f "$REPO_ROOT/global-skills/project-init/link-skills.sh" && echo "$REPO_RO
 
 | 角色 | 判定 | 处理 |
 | --- | --- | --- |
-| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 只维护、提交 |
+| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能与项目级 `AGENTS.md`、提交 |
 | 项目仓库 | `git rev-parse --show-toplevel` 成功 | 可提议链接安装；建 `AGENTS.md` 时转 `project-init` |
 | 用户特殊目录 | `$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 只临时加载，不写文件 |
 | 系统目录 | `/etc`、`/usr`、`/opt` 等 | 按系统技能，最小改动 |

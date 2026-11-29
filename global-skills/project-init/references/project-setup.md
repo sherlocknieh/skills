@@ -61,7 +61,7 @@ fi
 printf '目标项目根: %s\n' "$TARGET"
 ```
 
-- 技能源仓库（含 `global-skills/project-init/link-skills.sh`）→ 停，只维护/提交，不建 `.agents/skills/`、不改根 `GLOBAL-AGENTS.md`。
+- 技能源仓库（含 `global-skills/project-init/link-skills.sh`）→ 只维护/提交，可建自身项目级 `AGENTS.md`；不建 `.agents/skills/`、不改根 `GLOBAL-AGENTS.md`。
 - `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录、`/etc`、`/usr`、`/opt` → 停，建议改用临时加载；不写任何项目文件。
 - 从子目录启动 → 用上面解析出的 `$TARGET`，项目文件写仓库根，不写到 `$PWD`。
 - 都不是 → 按非项目目录处理，不建 `.agents/`，只能临时加载。

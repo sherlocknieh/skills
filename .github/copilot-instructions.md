@@ -1,1 +1,1 @@
-../GLOBAL-AGENTS.md
+../AGENTS.md

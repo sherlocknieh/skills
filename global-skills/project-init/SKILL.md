@@ -34,7 +34,7 @@ test -f "$REPO_ROOT/global-skills/project-init/link-skills.sh" && echo "$REPO_RO
 
 | 角色 | 判定 | 处理 |
 | --- | --- | --- |
-| 技能源仓库 | 有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 只维护、提交 |
+| 技能源仓库 | 有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能与项目级 `AGENTS.md`、提交 |
 | 项目仓库 | `git rev-parse --show-toplevel` 成功 | 正常初始化 |
 | 特殊/系统目录 | `$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG、`/etc`、`/usr`、`/opt` 等 | 不初始化，临时加载或按系统技能处理 |
 
