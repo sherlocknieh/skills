@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: 全局唯一入口（常驻）：按当前项目初始化技能与提示词、安装全局技能、安装/修复全局 AGENTS.md，并按会话任务提议加载对口技能。用户只打招呼或说「测试」时顺带自检当前 Agent 的全局提示词是否已装好。关键词：project-init、你好、hi、hello、测试、初始化、初始化项目、新项目、提交、项目技能、全局技能、全局 AGENTS.md、全局提示词、修链、按需加载、临时加载、链接安装、复制安装、工作类型、修输入法、蓝牙、GNOME、调试、学习、做视频。
+description: 全局唯一入口（常驻）：按当前项目初始化技能与提示词、安装全局技能、安装/修复全局 AGENTS.md，并按会话任务提议加载对口技能。用户只打招呼或说「测试」时顺带自检当前 Agent 的全局提示词是否已装好。关键词：project-init、你好、hi、hello、测试、初始化、初始化项目、新项目、提交、项目技能、全局技能、全局 AGENTS.md、全局提示词、修链、特殊目录、家目录、目录判定、按需加载、临时加载、链接安装、复制安装、工作类型、修输入法、蓝牙、GNOME、调试、学习、做视频。
 ---
 
 # project-init
@@ -13,6 +13,7 @@ description: 全局唯一入口（常驻）：按当前项目初始化技能与�
 
 | 用户在做的事 | 读哪个 |
 | --- | --- |
+| 判断当前目录能不能初始化、要不要临时加载 | [`references/path-safety.md`](references/path-safety.md) |
 | 只打招呼、说「测试」、问全局提示词装好没 | [`references/greeting-check.md`](references/greeting-check.md) |
 | 初始化项目、切换项目类型、重建项目链接 | [`references/project-setup.md`](references/project-setup.md) |
 | 说「提交」，或要判断项目是否已初始化 | [`references/init-routing.md`](references/init-routing.md) |
@@ -33,6 +34,19 @@ test -f "$REPO_ROOT/global-skills/project-init/link-skills.sh" && echo "$REPO_RO
 ```
 
 路径对不上时问用户仓库位置，不要猜；定位不到就跳过依赖仓库的操作。
+
+## 共用前置：目录角色
+
+先判启动目录，再走路由；特殊目录不做项目初始化：
+
+| 角色 | 判定 | 处理 |
+| --- | --- | --- |
+| 技能源仓库 | 同时有 `AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 只维护/提交，不初始化 |
+| 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功 | 正常初始化 |
+| 用户特殊目录 | `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 改用临时加载 |
+| 系统目录 | `/etc`、`/usr`、`/opt` 等 | 不初始化，按系统技能处理 |
+
+从子目录启动时先上溯到 git 根。判定不了或准备初始化时读 [`references/path-safety.md`](references/path-safety.md)；`link-skills.sh` 会拒写特殊目录，不要用 `--force` 绕过用户未明确要求的限制。
 
 ## 边界
 

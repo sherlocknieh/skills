@@ -13,6 +13,8 @@
 | 系统管理项目补「系统环境」章节 | `setup-skills/system-init` | 项目初始化编排的子步骤 |
 | OpenCode 用户设置与 MCP | `setup-skills/opencode-init` | 项目初始化编排的子步骤 |
 
+初始化项目前先按 [`path-safety.md`](path-safety.md) 判定目录角色；命中特殊目录时不进入 [`project-setup.md`](project-setup.md)，也不弹初始化选项。
+
 `dev-init` / `frontend-init` / `system-init` / `opencode-init` 是项目初始化编排的子步骤：用户没有单独点名时，按 [`project-setup.md`](project-setup.md) 的编排走，不要跳过它直接改项目文件。
 
 ## 全局提示词

@@ -13,6 +13,7 @@ SOURCE_ROOT=$(dirname -- "$(dirname -- "$SCRIPT_DIR")")
 DEST_ROOT=""
 MODE=link
 DRY_RUN=0
+FORCE=0
 LIST_ONLY=0
 SCENARIOS=()
 EXPLICIT=()
@@ -21,6 +22,51 @@ GLOBAL_SELECTED=0
 die() {
   printf '错误: %s\n' "$1" >&2
   exit 1
+}
+
+resolve_path() {
+  realpath -m -- "$1" 2>/dev/null || printf '%s\n' "$1"
+}
+
+system_dest_forbidden() {
+  case "$1" in
+    /|/etc|/etc/*|/usr|/usr/*|/opt|/opt/*|/boot|/boot/*|/sys|/sys/*|/proc|/proc/*|/dev|/dev/*|/run|/run/*)
+      return 0 ;;
+  esac
+  return 1
+}
+
+# HOME 本身、XDG 配置/数据目录、桌面等用户目录都不应作为项目目标。
+user_special_dest() {
+  local dest=$1 dir xdg home_real
+  home_real=$(resolve_path "${HOME:-/nonexistent}")
+
+  [[ $dest == "$home_real" ]] && return 0
+
+  for dir in .config .local .cache .agents; do
+    case "$dest" in
+      "$home_real/$dir"|"$home_real/$dir/"*) return 0 ;;
+    esac
+  done
+
+  if command -v xdg-user-dir >/dev/null 2>&1; then
+    for dir in DESKTOP DOCUMENTS DOWNLOAD MUSIC PICTURES VIDEOS PUBLICDIR TEMPLATES; do
+      xdg=$(xdg-user-dir "$dir" 2>/dev/null || true)
+      [[ -n $xdg && $xdg != "$home_real" ]] || continue
+      xdg=$(resolve_path "$xdg")
+      case "$dest" in
+        "$xdg"|"$xdg/"*) return 0 ;;
+      esac
+    done
+  fi
+
+  for dir in Desktop Documents Downloads Music Pictures Videos Public Templates; do
+    case "$dest" in
+      "$home_real/$dir"|"$home_real/$dir/"*) return 0 ;;
+    esac
+  done
+
+  return 1
 }
 
 usage() {
@@ -41,6 +87,8 @@ usage() {
                    只选 global 场景时为 ~/.agents/skills）
   --copy           复制技能内容而不是建符号链接；目标已存在时跳过，不覆盖
   --dry-run        只打印动作，不写文件
+  --force          允许写入用户特殊目录（家目录、XDG 用户目录等）；
+                   系统目录与技能源仓库内部始终拒绝
   --list           列出场景及对应技能
   -h, --help       显示帮助
 
@@ -176,6 +224,10 @@ while (($#)); do
       DRY_RUN=1
       shift
       ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
     --list)
       LIST_ONLY=1
       shift
@@ -282,20 +334,63 @@ done
 (( ${#ORDER[@]} + GLOBAL_SELECTED > 0 )) \
   || die "未选中任何技能：other 场景不装默认技能，请附具体技能名（如 --scenario other diagnosing-bugs）"
 
-if [[ -z $DEST_ROOT ]]; then
-  _only_global=0
-  if (( ${#SCENARIOS[@]} > 0 )); then
-    _only_global=1
-    for _scenario in "${SCENARIOS[@]}"; do
-      [[ $_scenario == global ]] || _only_global=0
-    done
+ONLY_GLOBAL=0
+if (( ${#SCENARIOS[@]} > 0 )); then
+  ONLY_GLOBAL=1
+  for _scenario in "${SCENARIOS[@]}"; do
+    [[ $_scenario == global ]] || ONLY_GLOBAL=0
+  done
+fi
+
+if ((GLOBAL_SELECTED)); then
+  _mixed=0
+  for _scenario in "${SCENARIOS[@]}"; do
+    [[ $_scenario == global ]] || _mixed=1
+  done
+  if (( ${#EXPLICIT[@]} > 0 )); then
+    _mixed=1
   fi
-  if ((_only_global)); then
-    DEST_ROOT=$HOME/.agents/skills
+  if ((_mixed)); then
+    die "global 场景只能单独使用，不能与其他场景或技能混用"
+  fi
+fi
+
+if [[ -z $DEST_ROOT ]]; then
+  if ((ONLY_GLOBAL)); then
+    DEST_ROOT=${HOME:-/nonexistent}/.agents/skills
   else
     DEST_ROOT=$PWD/.agents/skills
   fi
 fi
+
+DEST_REAL=$(resolve_path "$DEST_ROOT")
+GLOBAL_HOME_DEST=$(resolve_path "${HOME:-/nonexistent}/.agents/skills")
+
+if system_dest_forbidden "$DEST_REAL"; then
+  die "目标位于系统目录，拒绝写入: $DEST_ROOT"
+fi
+
+case "$DEST_REAL" in
+  "$SOURCE_ROOT"|"$SOURCE_ROOT"/*)
+    die "目标不能位于技能源仓库内: $DEST_ROOT（请换一个项目目录）" ;;
+esac
+
+if ! ((ONLY_GLOBAL)); then
+  case "$DEST_REAL" in
+    "$GLOBAL_HOME_DEST"|"$GLOBAL_HOME_DEST"/*)
+      die "项目技能不能装进全局技能目录: $DEST_ROOT（请用 --scenario global）" ;;
+  esac
+fi
+
+if ((FORCE)); then
+  :
+elif ((ONLY_GLOBAL)) && { [[ $DEST_REAL == "$GLOBAL_HOME_DEST" ]] || [[ $DEST_REAL == "$GLOBAL_HOME_DEST"/* ]]; }; then
+  :
+elif user_special_dest "$DEST_REAL"; then
+  die "目标位于用户特殊目录，拒绝作为项目目标: $DEST_ROOT
+  改用临时加载，或换到项目目录；确认要写入时加 --force"
+fi
+
 if ((DRY_RUN)); then
   printf '目标目录: %s（dry-run，不写入）\n\n' "$DEST_ROOT"
 else

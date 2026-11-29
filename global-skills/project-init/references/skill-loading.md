@@ -46,6 +46,8 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 在项目仓库内默认推荐「链接安装」；在桌面等非项目目录开的一次性会话，默认推荐「临时加载」，避免往 `$HOME/Desktop` 写 `.agents/`。
 
+目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`path-safety.md`](path-safety.md)。
+
 ## 三种加载
 
 按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT` 后再执行。

@@ -71,3 +71,20 @@
 > [!NOTE] Copilot 特例
 > - `project-init` 后为什么会多一个 `<project>/.github/copilot-instructions.md` 文件？
 > - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
+
+
+## 四、目录约定
+
+Agent 在哪个目录启动，决定它能做什么。`project-init` 先判定目录角色，再决定链接安装、临时加载，还是只做全局操作：
+
+| 启动目录 | 典型工作 | 处理 |
+| --- | --- | --- |
+| 本仓库 | 维护技能、更新文档、提交 | 只改仓库文件，不做项目初始化 |
+| 项目仓库根 | 开发、学习、创作 | 链接安装对应场景技能，建项目 `AGENTS.md` |
+| 项目子目录 | 同上 | 先上溯 git 根，文件写到根目录 |
+| 桌面、家目录、下载 | 排障、一次性任务 | 临时加载，不写 `.agents/` |
+| `~/.config/*` | 改 Agent 或应用配置 | 全局安装/配置技能，先备份 |
+| `~/.agents/skills` | 安装/修复全局技能 | 只跑 `--scenario global`，保留一条目录链接 |
+| `/etc`、`/usr`、`/opt` | 系统配置 | 系统技能 + `sudo -A`，最小改动 |
+
+`link-skills.sh` 默认拒绝把项目技能写进特殊目录；确需在用户目录（家目录、XDG 用户目录）初始化时加 `--force`。系统目录与技能源仓库内部始终拒绝。判定细节见 [`global-skills/project-init/references/path-safety.md`](./global-skills/project-init/references/path-safety.md)。

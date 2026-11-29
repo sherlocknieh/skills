@@ -4,6 +4,8 @@
 
 入口是常驻的 [`global-skills/project-init`](../global-skills/project-init/)：用户说「你好」「测试」时它先自检当前 Agent 的全局提示词，没装好才转到这里；说「初始化项目」「安装全局 AGENTS.md」「提交」时同样由它判断后临时读取下面对应的 `SKILL.md`。也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
 
+这些初始化技能只在项目目录执行；`$HOME`、`~/.config`、`~/.agents/skills`、`/etc`、`/usr` 等特殊目录由 `project-init` 先按 [`path-safety.md`](../global-skills/project-init/references/path-safety.md) 拦下，改用临时加载。
+
 | 技能 | 用途 | 何时用 |
 | --- | --- | --- |
 | `agents-init` | 把仓库根目录的 `AGENTS.md` 以符号链接装到各 Agent 的全局提示词路径，或卸载 | 换机器、装新 Agent、仓库搬家、修链 |
