@@ -31,7 +31,7 @@ readlink -f ~/.agents/skills/global-skills 2>/dev/null
 | 解析到 `$REPO_ROOT/global-skills` | 链接已就位，不提议安装 |
 | 解析到别处，或为空 | 补一句「全局技能链接指向 <路径> / 未建链接」，问是否重建；选执行就转 `project-init` 的全局安装流程（`link-skills.sh --scenario global`），本技能不自己动手 |
 
-5. 再按 [`../SKILL.md`](../SKILL.md)「共用前置：目录角色」判一次启动目录（从子目录启动先上溯到 git 根），只补一句结论，不展开理由：
+5. 再按 [`../SKILL.md`](../SKILL.md)「目录角色」判一次启动目录（从子目录启动先上溯到 git 根），只补一句结论，不展开理由：
    - 技能源仓库 → 「当前目录是技能源仓库，只做维护和提交，所以本次没做项目初始化，也没重装全局技能链接；需要时走 `project-init`」
    - 项目仓库 → 「当前目录是项目仓库，需要项目级 `AGENTS.md` 时说一声就走 `project-init`」
    - 用户特殊目录 → 「当前目录是用户特殊目录，只临时加载技能，不写任何文件」
