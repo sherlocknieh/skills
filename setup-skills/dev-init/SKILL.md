@@ -74,7 +74,7 @@ cp "$DEV_INIT_DIR/AGENTS-example.md" AGENTS.md
 | 原内容 | 新落点 |
 | --- | --- |
 | 逐文件职责、入口生命周期、站点或模块清单 | `docs/architecture.md` |
-| 编码约定：handler 写法、清理函数、选择器契约、动态 DOM | `docs/conventions.md` |
+| 编码约定：handler 写法、清理函数、选择器契约、动态 DOM | `docs/rules.md` |
 | 站点改版、选择器失效、环境坑 | `docs/known-issues.md` |
 | 开发环境、命令、版本号与发布机制 | 已有 `README-dev.md` 等文档就只留指针，不复制正文 |
 | 新功能与机制来龙去脉 | 按第 2 步的记忆落点 |

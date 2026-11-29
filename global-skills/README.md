@@ -2,21 +2,22 @@
 
 常驻技能。整个目录链接到 `~/.agents/skills/global-skills`，每个项目会话都会加载它们的 name 和 description。
 
-三个成员，按「自动」「手动」与「通用规范」分工：
+四个成员，按「自动」「手动」与「通用规范」分工：
 
 | 技能 | 定位 | 负责 |
 | --- | --- | --- |
 | `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件 |
 | `project-init` | 用户手动触发的入口 | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局技能、安装/修复全局 `AGENTS.md` |
-| `docs-conventions` | 通用规范，常驻 | 写项目文档、技能文档或代码注释时提供统一的写作与同步规则 |
+| `docs-rules` | 通用规范，常驻 | 写项目文档、技能文档时提供统一的写作与同步规则 |
+| `comment-rules` | 通用规范，常驻 | 写或改代码注释、评审注释质量时提供统一规则 |
 
-`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。`project-init` 不主动探测、不代做按需加载。`docs-conventions` 只在用户写文档或注释时读取正文。
+`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。`project-init` 不主动探测、不代做按需加载。`docs-rules` 与 `comment-rules` 只在对应场景读取正文。
 
-三个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
+四个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
 
 - `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety`
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
-- `docs-conventions/`：无 references，正文即规范
+- `docs-rules/`、`comment-rules/`：无 references，正文即规范
 - 共用脚本：`project-init/link-skills.sh`
 
 在仓库根目录运行：
@@ -25,7 +26,7 @@
 global-skills/project-init/link-skills.sh --scenario global
 ```
 
-只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`），三个技能一起暴露。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录、系统目录与技能源仓库内部；`--force` 只对用户特殊目录生效，系统目录与源仓库始终拒绝。
+只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`），四个技能一起暴露。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录、系统目录与技能源仓库内部；`--force` 只对用户特殊目录生效，系统目录与源仓库始终拒绝。
 
 链入后新开一个 Agent 会话：
 
@@ -50,9 +51,10 @@ global-skills/project-init/link-skills.sh --scenario global
 | --- | --- |
 | `auto-init` | 自动检测入口：问候自检、工作类型识别、按需加载提议、提交前检查、目录判定 |
 | `project-init` | 手动初始化入口：项目初始化、全局技能安装、全局提示词安装 |
-| `docs-conventions` | 通用规范：项目文档、技能文档与代码注释的写作与同步 |
+| `docs-rules` | 通用规范：项目文档与技能文档的写作与同步 |
+| `comment-rules` | 通用规范：代码注释的目的、结构与失效维护 |
 
-三个技能的 description 要各自覆盖自己的触发场景、互不重叠，保持精简；其余技能不得再加入本目录。
+四个技能的 description 要各自覆盖自己的触发场景、互不重叠，保持精简；其余技能不得再加入本目录。
 
 ## 拆分记录
 

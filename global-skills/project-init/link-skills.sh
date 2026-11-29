@@ -139,11 +139,12 @@ scenario_skills() {
     global) cat <<'EOF'
 global-skills/auto-init
 global-skills/project-init
-global-skills/docs-conventions
+global-skills/docs-rules
+global-skills/comment-rules
 EOF
       ;;
     dev) cat <<'EOF'
-dev-skills/code-conventions
+dev-skills/code-rules
 dev-skills/userscript-dev
 dev-skills/retro
 dev-skills/diagnosing-bugs

@@ -35,4 +35,4 @@ grep -m1 NoNewPrivs /proc/self/status
 | opencode 后台服务（systemd）状态、端口、重启与「重启掐断会话」 | `opencode-service` |
 | OpenCode 配置初始化、用户设置的细则 | `setup-skills/opencode-init` |
 
-代码与注释规范不属于 OpenCode 自身，见 `code-conventions` 技能。
+代码与注释规范不属于 OpenCode 自身，见 `code-rules` 技能。
