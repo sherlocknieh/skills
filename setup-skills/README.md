@@ -36,6 +36,8 @@ flowchart LR
 
 `dev-init` / `frontend-init` / `system-init` / `opencode-init` 是项目初始化的子步骤，通常不单独触发；用户点名时可以单独读取。
 
+每个入口只放路由、共用前置与边界，流程在各自的 `references/`；Copilot 项目指令链接由 [`references/copilot-link.md`](references/copilot-link.md) 共用。
+
 脚本：
 
 ```bash

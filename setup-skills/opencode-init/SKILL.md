@@ -1,16 +1,16 @@
 ---
 name: opencode-init
-description: "OpenCode 初始化（非常驻）：修改用户设置、登记 MCP，并按需接续其他 OpenCode 技能。由常驻 auto-init 检测或用户手动触发的 project-init 按需读取。"
+description: 初始化用户级 OpenCode 配置：开启 TUI 图片预览、登记 MCP 服务器，并按需接续其他 OpenCode 技能。适用于新装 OpenCode、补 MCP 或调整用户设置时。关键词：opencode-init、OpenCode、cli.json、opencode.json、MCP、图片预览。
 ---
 
-本技能非常驻，位于 `setup-skills/opencode-init/`，由 `project-init` 在需要时接续调用；自动检测阶段由 `auto-init` 识别并提议。
+# opencode-init
 
+非常驻；只改 `~/.config/opencode` 的用户级配置，不动项目文件。动手前先备份该目录，`service.json` 除外：它含认证 token，不进仓库、不要备份。
 
+## 1. TUI 图片预览
 
-# 1. 初始化 OpenCode 配置文件
+在 `~/.config/opencode/cli.json` 中添加：
 
-## 1.1 OpenCode TUI 开启图片预览
-在 `~/.config/opencode/cli.json` 中添加以下内容：
 ```json
 {
   "$schema": "https://opencode.ai/v2/cli.json",
@@ -20,8 +20,9 @@ description: "OpenCode 初始化（非常驻）：修改用户设置、登记 MC
 }
 ```
 
-## 1.2 MCP 服务器
-在 `~/.config/opencode/opencode.json` 中登记 MCP：`dida365` 走远程 URL，`browse` 调用本机 `browse` 可执行文件的 MCP 模式。`browse` 需要先装好对应扩展，路径按实际位置调整：
+## 2. MCP 服务器
+
+在 `~/.config/opencode/opencode.json` 中登记：`dida365` 走远程 URL，`browse` 调用本机可执行文件的 MCP 模式。先装好对应扩展，路径按实际位置调整：
 
 ```json
 {
@@ -43,10 +44,8 @@ description: "OpenCode 初始化（非常驻）：修改用户设置、登记 MC
 }
 ```
 
-`~/.config/opencode/service.json` 由后台服务首次启动时自动生成，含本机认证 token，**不进仓库、不要备份**；丢失后重启服务会重建。
+`service.json` 由后台服务首次启动时自动生成，丢失后重启服务会重建。
 
----
+## 3. 可选技能
 
-# 2. 执行 OpenCode 初始技能(可选)
-
-让用户选择还要执行哪些 OpenCode 相关技能（如 `opencode-askpass`、`opencode-service`）
+问用户是否继续执行 OpenCode 相关技能（如 `opencode-askpass`、`opencode-service`），只读用户选中的那一个。
