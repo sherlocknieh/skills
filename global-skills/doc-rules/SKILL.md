@@ -53,3 +53,4 @@ description: 编写或修改项目文档或技能文档时使用；同一信息�
 - 新增或修改的命令能跑通。
 - 相对链接存在，名称与路径和代码一致。
 - 改了技能时，按 [`references/skill-authoring.md`](references/skill-authoring.md) 第 6 节自检。
+- 改完文档在技能目录运行 `scripts/check-docs.sh <仓库根>`；`--strict` 让警告也失败。
