@@ -5,7 +5,7 @@ description: 编写或修改项目文档或技能文档时使用；同一信息�
 
 # doc-rules
 
-适用于项目文档与技能文档；代码注释见 `comment-rules` 技能。
+适用于项目文档与技能文档；代码注释见 `comment-rules` 技能（dev 场景）。
 
 ## 写在哪里
 

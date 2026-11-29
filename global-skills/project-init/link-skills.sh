@@ -140,11 +140,11 @@ scenario_skills() {
 global-skills/auto-init
 global-skills/project-init
 global-skills/doc-rules
-global-skills/comment-rules
 EOF
       ;;
     dev) cat <<'EOF'
 dev-skills/coding-rules
+dev-skills/comment-rules
 dev-skills/userscript-dev
 dev-skills/retro
 dev-skills/diagnosing-bugs
