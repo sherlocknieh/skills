@@ -35,7 +35,7 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 ## 弹窗
 
-用提问工具，标题写「检测到<工作类型>任务，触发 skills-init 技能:」，正文说明推荐场景和将加载的技能，选项：
+用提问工具，标题写「检测到<工作类型>任务，触发 project-init 技能:」，正文说明推荐场景和将加载的技能，选项：
 
 | 选项 | 行为 |
 | --- | --- |
@@ -61,13 +61,13 @@ cat "$REPO_ROOT/system-skills/fedora-ibus-rime-ice/SKILL.md"
 ### 链接安装
 
 ```bash
-"$REPO_ROOT/global-skills/skills-init/link-skills.sh" --scenario system
+"$REPO_ROOT/global-skills/project-init/link-skills.sh" --scenario system
 ```
 
 ### 复制安装
 
 ```bash
-"$REPO_ROOT/global-skills/skills-init/link-skills.sh" --scenario system --copy
+"$REPO_ROOT/global-skills/project-init/link-skills.sh" --scenario system --copy
 ```
 
 - 复制只在目标不存在时进行；已有同名目录会跳过并报告，不覆盖
@@ -76,6 +76,6 @@ cat "$REPO_ROOT/system-skills/fedora-ibus-rime-ice/SKILL.md"
 
 ## 安装后
 
-- 链接/复制安装完成后，按 `setup-skills/project-init` 第 8 节的编排接续执行对应 init 技能（`setup-skills/dev-init` / `system-init` / `opencode-init`），不要只装链接就结束
+- 链接/复制安装完成后，按 [`project-setup.md`](project-setup.md) 第 8 节的编排接续执行对应 init 技能（`setup-skills/dev-init` / `system-init` / `opencode-init`），不要只装链接就结束
 - 临时加载不需要 init 技能，直接按技能步骤做
 - 只报告本次实际发生的事：场景、加载了哪些技能、用了哪种方式、哪些跳过

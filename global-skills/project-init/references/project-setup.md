@@ -1,81 +1,51 @@
----
-name: project-init
-description: 项目初始化总编排（非常驻）：按场景为项目安装技能，并初始化项目级 AGENTS.md 与 .github/copilot-instructions.md，再按需接续执行 dev-init / frontend-init / system-init / opencode-init。由 skills-init 在用户同意初始化时临时读取。关键词：project-init、项目初始化、初始化项目、新项目、项目技能、符号链接、复制安装、.agents/skills、AGENTS.md、copilot-instructions、接续执行 dev-init、frontend-init、system-init、opencode-init。
----
+# 项目初始化编排
 
-# project-init
+本文件是常驻 `project-init` 的详细流程，只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
 
 职责：初始化项目范围内的技能与提示词。
 
-- **项目技能**：按项目场景调用 `skills-init` 的安装脚本，把本仓库的技能链接或复制到 `<project>/.agents/skills/`。
+- **项目技能**：按项目场景调用本技能的 `link-skills.sh`，把本仓库的技能链接或复制到 `<project>/.agents/skills/`。
 - **项目提示词**：`<project>/AGENTS.md` 缺失时，`dev` 场景由 `dev-init` 原样复制 `AGENTS-example.md`（保留占位符作为弹窗入口），其他场景建最小骨架；已有则只补缺失的「自动提交」小节；并建 `.github/copilot-instructions.md` 指向它的符号链接。
 
-技能默认建链接，不复制内容；需要固定版本或在项目内修改技能时才用 `--copy` 复制。仓库更新后链接自动生效。项目 `AGENTS.md` 只在缺失时建一次，本技能不改已有正文，只补「自动提交」约定；`dev` 场景的正文由 `dev-init` 复制模板后逐步弹窗补齐。
+技能默认建链接，不复制内容；需要固定版本或在项目内修改技能时才用 `--copy` 复制。仓库更新后链接自动生效。项目 `AGENTS.md` 只在缺失时建一次，本流程不改已有正文，只补「自动提交」约定；`dev` 场景的正文由 `dev-init` 复制模板后逐步弹窗补齐。
 
-全局常驻技能由 `skills-init` 安装；全局 `AGENTS.md` 由一次性技能 `setup-skills/agents-init` 管理（不常驻，需要时临时加载）。本技能只处理项目级技能与 `AGENTS.md`。
+全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `AGENTS.md` 由一次性技能 `setup-skills/agents-init` 管理（不常驻，需要时临时加载）。本流程只处理项目级技能与 `AGENTS.md`。
 
-分工：显式初始化、切换场景、重建链接由 `skills-init` 转入本技能执行；会话中按需识别工作类型并提议加载仍由 `skills-init` 负责。本技能只在用户明确要初始化时执行，不代做按需探测。
+分工：显式初始化、切换场景、重建链接由常驻 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 [`skill-loading.md`](skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测。
 
 ## 何时执行
 
 - 新项目或首次接入 AI，需要决定项目应加载哪些技能
 - 项目类型变化，需要增删项目技能
-- 全局 `AGENTS.md` 缺失或链接失效时，先执行 `setup-skills/agents-init` 技能（临时加载即可，不要装成常驻），不要用本技能补装
+- 全局 `AGENTS.md` 缺失或链接失效时，先执行 `setup-skills/agents-init` 技能（临时加载即可，不要装成常驻），不要用本流程补装
 - 项目缺少 `AGENTS.md` 或 `.github/copilot-instructions.md`
 - 项目里 `.agents/skills/` 缺失、链接失效或指向旧路径
-- `skills-init` 因用户说「提交」而转入、且项目未初始化时，按下一节处理
+- 用户说「提交」且项目未初始化时，先由 [`init-routing.md`](init-routing.md) 判断并弹窗确认
 
-会话中首次出现领域任务的按需加载提议由 `skills-init` 负责，不要用本技能代做。
+会话中首次出现领域任务的按需加载提议由 [`skill-loading.md`](skill-loading.md) 负责，不要用本流程代做。
 
-已经能正常工作时不要执行，也不必每次会话都检查。本技能是幂等的，但没必要每次会话都跑。
+已经能正常工作时不要执行，也不必每次会话都检查。本流程是幂等的，但没必要每次会话都跑。
 
-## 用户手动说「提交」
+## 1. 前置条件
 
-「提交」这个触发词登记在常驻的 `skills-init` 里，由它先判断项目是否已初始化，同意后再转到本技能。本节保留给直接加载本技能时使用。
+「提交」的判断、弹窗与 skills 仓库特例都在 [`init-routing.md`](init-routing.md)；本流程只在用户同意初始化后接管。
 
-当当前仓库是本 skills 仓库（仓库根目录同时存在 `global-skills/` 与 `global-skills/skills-init/`）时，始终只提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
-
-手动说「提交」，说明项目还没有自动提交约定。先确认：
-
-```bash
-grep -q '^## 自动提交' AGENTS.md && echo rules-ok
-test -d .agents/skills && echo skills-ok
-```
-
-两条都命中时不要重复初始化，直接按既有约定提交。未命中时弹窗，标题写「检测到「提交」，触发 skills-init 技能:」，正文两句话：
-
-> 本项目还未初始化，所以没有自动提交规则。要现在初始化吗？
-
-选项：「现在初始化（project）」/「跳过」。选跳过就只做本次提交，不要补任何文件。
-
-## 1. 定位技能仓库
-
-本技能位于仓库的 `setup-skills/project-init/`（非常驻），由 `skills-init` 临时读取，通常它已经把仓库根解析好了。自己解析时用当前会话实际加载到的 `SKILL.md` 路径取上两级：
-
-```bash
-SETUP_DIR=$(dirname "$(readlink -f <本技能 SKILL.md 的实际路径>)")
-REPO_ROOT=$(dirname "$(dirname "$SETUP_DIR")")
-test -f "$REPO_ROOT/AGENTS.md" && test -f "$REPO_ROOT/global-skills/skills-init/link-skills.sh" && echo "$REPO_ROOT"
-```
-
-仍不确定就问用户仓库位置，不要猜。
-
-仓库根目录必须同时有 `AGENTS.md` 和 `global-skills/skills-init/link-skills.sh`。两者都对不上时停下，告诉用户把本仓库 clone 到任意固定目录（如 `~/Projects/skills`），再把 `global-skills` 整目录链到 `~/.agents/skills/global-skills`。
+仓库根目录必须同时有 `AGENTS.md` 和 `global-skills/project-init/link-skills.sh`。两者都对不上时停下，告诉用户把本仓库 clone 到任意固定目录（如 `~/Projects/skills`），再把 `global-skills` 整目录链到 `~/.agents/skills/global-skills`。
 
 ## 2. 项目范围与职责边界
 
-本技能只处理当前项目。用户要安装全局常驻技能时，交由 `skills-init`；需要安装或修复全局 `AGENTS.md` 时，交由 `setup-skills/agents-init`（一次性技能，用前临时加载）。不要在本技能里代做全局安装。
+本流程只处理当前项目。用户要安装全局常驻技能时，读 [`global-install.md`](global-install.md)；需要安装或修复全局 `AGENTS.md` 时，交由 `setup-skills/agents-init`（一次性技能，用前临时加载）。不要在本流程里代做全局安装。
 
 ## 3. 项目技能安装入口
 
-项目技能的场景选择与项目初始化由本技能编排；实际链接或复制通过 `skills-init` 的脚本完成：
+项目技能的场景选择与项目初始化由本流程编排；实际链接或复制通过本流程的脚本完成：
 
 ```bash
-SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/SKILL.md)")
-"$SKILLS_INIT/link-skills.sh" --scenario dev
+PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-init/SKILL.md)")
+"$PROJECT_INIT/link-skills.sh" --scenario dev
 ```
 
-目标默认为当前项目的 `.agents/skills`。全局场景与 `~/.agents/skills/global-skills` 由 `skills-init` 单独管理。
+目标默认为当前项目的 `.agents/skills`。全局场景与 `~/.agents/skills/global-skills` 由 [`global-install.md`](global-install.md) 单独管理。
 
 ## 4. 确认目标项目
 
@@ -99,8 +69,8 @@ SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/
 需要看每个场景包含哪些技能时，运行（命令自带源路径解析，不依赖上一条命令的变量）：
 
 ```bash
-SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/SKILL.md)")
-"$SKILLS_INIT/link-skills.sh" --list
+PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-init/SKILL.md)")
+"$PROJECT_INIT/link-skills.sh" --list
 ```
 
 用户拿不准时，按项目实际内容给一项推荐，说明理由，再让用户确认。用户选择「其他」时，只问要补哪些具体技能；没给技能名就说明 other 不装默认技能，让用户补。
@@ -110,8 +80,8 @@ SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/
 ## 6. 安装
 
 ```bash
-SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/SKILL.md)")
-"$SKILLS_INIT/link-skills.sh" --scenario dev
+PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-init/SKILL.md)")
+"$PROJECT_INIT/link-skills.sh" --scenario dev
 # 多选：--scenario dev --scenario learn
 # 复制安装（目标已有同名目录时跳过）：--scenario dev --copy
 # 场景外补充：--scenario other diagnosing-bugs
