@@ -12,7 +12,7 @@
 | 用户特殊目录 | `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |
 | 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、建 `.agents/` |
 
-`~/.agents/skills` 是全局技能安装点：只允许 `link-skills.sh --scenario global` 写 `global-skills` 一条链接。`~/.config/opencode` 等是 Agent 配置目录：只允许 `agents-init` / `opencode-init` 写全局提示词与配置。
+`~/.agents/skills` 是全局技能安装点：只允许 `link-skills.sh --scenario global` 写 `global-skills` 一条链接。`~/.config/opencode` 等是 Agent 配置目录：全局提示词只按 [`install-global.md`](install-global.md) 写，其余配置由 `opencode-init` 写。
 
 Copilot 会话缺 `.github/copilot-instructions.md` 时，技能源仓库与项目仓库内可自动转 `project-init` 补建；特殊目录与系统目录仍只提示、不初始化。
 

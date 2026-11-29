@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# agents-init: 把仓库根目录的 GLOBAL-AGENTS.md 符号链接到 Agent 的全局指令路径，或用 --uninstall 移除
-# 一次性引导脚本，放在 setup-skills/（不常驻）；装/卸哪些 Agent 由 SKILL.md 里的弹窗询问用户。
+# auto-init: 把仓库根目录的 GLOBAL-AGENTS.md 符号链接到 Agent 的全局指令路径，或用 --uninstall 移除
+# 全局提示词安装脚本；装/卸哪些 Agent 由 references/install-global.md 里的弹窗询问用户。
 set -euo pipefail
 
 if ((BASH_VERSINFO[0] < 4)); then
@@ -9,7 +9,7 @@ if ((BASH_VERSINFO[0] < 4)); then
 fi
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
-SOURCE_ROOT=$(dirname -- "$(dirname -- "$SCRIPT_DIR")")
+SOURCE_ROOT=$(dirname -- "$(dirname -- "$(dirname -- "$SCRIPT_DIR")")")
 SOURCE="$SOURCE_ROOT/GLOBAL-AGENTS.md"
 DRY_RUN=0
 LIST_ONLY=0
@@ -46,7 +46,7 @@ usage() {
 选项:
   --agent <名字>   目标 Agent，可多次指定或用逗号分隔
   --target <路径>  直接指定全局指令路径，可多次指定
-  --source <目录>  技能仓库根目录（默认：本脚本的上两级）
+  --source <目录>  技能仓库根目录（默认：本脚本的上三级）
   --uninstall      移除链接（默认是安装；只删指向本技能源的链接）
   --force          安装：未装该 Agent 也建目录和链接（不能替代安装）；卸载：指向别处的链接也删
   --dry-run        只打印动作，不写入
@@ -415,7 +415,7 @@ if ((LIST_ONLY)); then
   if (( ${#_missing[@]} )); then
     printf '其它常见 Agent:\n'
     for _agent in "${_missing[@]}"; do print_missing_row "$_agent"; done
-    printf '提示：自动检测目前仅支持上述几个 Agent，如有缺漏，请使用 agents-init 技能进行智能化安装。\n'
+    printf '提示：自动检测目前仅支持上述几个 Agent，如有缺漏，请按 references/install-global.md 的「不在内置表」用 --target 安装。\n'
   else
     printf '其它常见 Agent:\n  无\n'
   fi

@@ -1,12 +1,10 @@
-# 初始化路由与全局提示词
-
-## 初始化路由
+# 初始化路由
 
 一次性技能都放在 `<仓库>/setup-skills/`，不常驻、不装进 `~/.agents/skills`。需要时读取对应的 `SKILL.md` 按步骤执行，只读当前任务要用的那一个：
 
 | 用户要做的事 | 读哪个 | 说明 |
 | --- | --- | --- |
-| 安装 / 修复 / 卸载全局 `GLOBAL-AGENTS.md`；某个 Agent 读不到全局规则 | `setup-skills/agents-init` | 一次性，通常只跑脚本 |
+| 安装 / 修复 / 卸载全局 `GLOBAL-AGENTS.md`；某个 Agent 读不到全局规则 | [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) | 由 `auto-init` 处理，不在本流程执行 |
 | 初始化项目：项目技能 + 项目 `AGENTS.md` + Copilot 链接；切换项目类型；重建项目链接 | [`project-setup.md`](project-setup.md) | 项目初始化的总编排 |
 | dev 场景建项目 `AGENTS.md` | `setup-skills/dev-init` | 项目初始化编排的子步骤 |
 | 前端工程配置补全 | `setup-skills/frontend-init` | 项目初始化编排的子步骤 |
@@ -21,11 +19,7 @@
 
 ## 全局提示词
 
-全局 `GLOBAL-AGENTS.md` 由一次性技能 `setup-skills/agents-init` 负责，它**不常驻**，也不要装进 `~/.agents/skills`。用户要安装、修复或卸载全局提示词，或发现某 Agent 读不到全局规则时：
-
-1. 按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT`；
-2. 临时读取 `$REPO_ROOT/setup-skills/agents-init/SKILL.md`，按它的步骤执行（不建链接）；
-3. 只想快速动手时，直接跑 `$REPO_ROOT/setup-skills/agents-init/install-agents.sh --list` 查看状态。
+全局 `GLOBAL-AGENTS.md` 的安装、修复、卸载由常驻 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 负责；用户点名或本流程遇到时直接转过去，不在这里重复步骤。只想看状态时跑 `$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh --list`。
 
 ## 提交前检查
 

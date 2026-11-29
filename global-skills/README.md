@@ -6,15 +6,16 @@
 
 | 技能 | 定位 | 负责 |
 | --- | --- | --- |
-| `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件 |
-| `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 自动转入） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局技能、安装/修复全局 `GLOBAL-AGENTS.md` |
+| `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件；安装/修复/卸载全局提示词 |
+| `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 自动转入） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局常驻技能 |
 | `doc-rules` | 通用规范，常驻 | 写项目文档、技能文档时提供统一的写作与同步规则 |
 
-`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时自动转 `project-init` 补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
+`auto-init` 只检测、提议、临时加载，并执行用户确认后的全局提示词安装；发现需要项目初始化时只弹窗确认，用户同意后才转 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时自动转 `project-init` 补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
 
 三个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
 
-- `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety`
+- `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety` / `install-global`
+- `auto-init/scripts/`：`install-agents.sh`（全局提示词安装/检测）
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
 - `doc-rules/references/`：`skill-authoring`
 - 共用脚本：`project-init/link-skills.sh`
@@ -42,13 +43,13 @@ global-skills/project-init/link-skills.sh --scenario global
 2. **缺失会让行为明显变差**——不是「有时更方便」，而是没有它就会漏步骤或走错路；
 3. **常驻成本可接受**——description 精简，全部加起来控制在 3KB 以内。
 
-初始化类技能虽然也跨项目，但频率低（一次性或每项目一次），放 `setup-skills/` 或入口的 `references/`，按需读取；领域专用技能（`dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
+初始化类技能虽然也跨项目，但频率低（一次性或每项目一次），放 `setup-skills/` 或入口的 `references/`（如 `auto-init` 的全局提示词安装），按需读取；领域专用技能（`dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
 
 ## 当前成员
 
 | 技能 | 为什么常驻 |
 | --- | --- |
-| `auto-init` | 自动检测入口：问候自检、工作类型识别、按需加载提议、提交前检查、目录判定 |
+| `auto-init` | 自动检测入口：问候自检、工作类型识别、按需加载提议、提交前检查、目录判定、全局提示词安装 |
 | `project-init` | 初始化入口：手动触发；Copilot 缺项目指令链接时由 `auto-init` 自动转入 |
 | `doc-rules` | 通用规范：项目文档与技能文档的写作与同步 |
 
@@ -60,7 +61,6 @@ global-skills/project-init/link-skills.sh --scenario global
 
 | 技能 | 去处 | 为什么不再常驻 |
 | --- | --- | --- |
-| `agents-init` | `setup-skills/` | 一次性引导：装新 Agent、换机器、仓库搬家或修链才用 |
 | `dev-init` | `setup-skills/` | 项目初始化的 dev 子步骤 |
 | `frontend-init` | `setup-skills/` | 项目初始化的 dev 子步骤 |
 | `system-init` | `setup-skills/` | 项目初始化的 system 子步骤 |

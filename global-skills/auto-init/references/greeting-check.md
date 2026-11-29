@@ -2,21 +2,21 @@
 
 适用：用户开场只说「你好」「hi」「hello」「测试」，或问「全局提示词装好了吗」「全局技能装好了吗」。
 
-这是原 `agents-init` 的自动触发机制，现在由常驻的 `auto-init` 承接。每个会话最多一次；用户选过「跳过」就不再问。
+全局提示词检测与安装都在本技能内，检测直接跑脚本，用户确认后按 [`install-global.md`](install-global.md) 执行。每个会话最多一次；用户选过「跳过」就不再问。
 
 1. 按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT`；定位不到就只回问候，不要追问仓库位置。
 2. 只查当前 Agent，不要列举全部：
 
 ```bash
-"$REPO_ROOT/setup-skills/agents-init/install-agents.sh" --detect
+"$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh" --detect
 ```
 
 3. 按输出处理：
 
 | `--detect` 结果 | 动作 |
 | --- | --- |
-| 退出码 0，全局指令「已链接」 | 只回一句「全局提示词已就绪（<agent>）」，不弹窗、不读 `agents-init` 正文，继续用户的事 |
-| 退出码 0，状态为「指向别处」「实体文件」「未建链接」 | 弹窗说明该 Agent 还没装好全局提示词，选项「安装/修复」/「跳过」；选执行就读取 `setup-skills/agents-init/SKILL.md` 走它的安装流程，选跳过就保持原样 |
+| 退出码 0，全局指令「已链接」 | 只回一句「全局提示词已就绪（<agent>）」，不弹窗、不读安装流程，继续用户的事 |
+| 退出码 0，状态为「指向别处」「实体文件」「未建链接」 | 弹窗说明该 Agent 还没装好全局提示词，选项「安装/修复」/「跳过」；选执行就按 [`install-global.md`](install-global.md) 处理，选跳过就保持原样 |
 | 退出码 0，但配置目录「不存在，未装该 Agent」 | 本机没有这个 Agent，不要提议装全局提示词；说明一句即可，等用户装了该 Agent 再处理 |
 | 退出码 3（不在内置表或未识别） | 不要猜路径；说明识别结果，问用户是哪个 Agent 或直接给全局指令路径；用户不想处理就跳过 |
 
@@ -59,4 +59,4 @@ grep -q '^## 自动提交' "$TARGET/AGENTS.md" 2>/dev/null && echo rules-ok
 
 `copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化。Copilot 会话检测到未初始化时，按 [`project-setup.md`](../../project-init/references/project-setup.md) 第 7 步自动转 `project-init` 补建，不弹窗；其他 Agent 跳过这一项，只提示不补建。
 
-7. 纯问候不必长篇汇报，全局提示词、技能链接、目录角色、项目情况各一句即可；一旦执行安装，按 `agents-init` 第 5 节只讲实际发生的事。
+7. 纯问候不必长篇汇报，全局提示词、技能链接、目录角色、项目情况各一句即可；一旦执行安装，按 [`install-global.md`](install-global.md) 的「汇报」只讲实际发生的事。

@@ -1,12 +1,19 @@
-# 安装全局提示词
+# 全局提示词安装与修链
 
-`$AGENT_INIT` 在 [`../SKILL.md`](../SKILL.md) 的「共用前置」中定义；以下命令都在该目录执行。
+适用：换机器、装新 Agent、仓库搬家、链接失效，或用户点名 `agents-init` / 要安装、修复、卸载全局 `GLOBAL-AGENTS.md`。
+
+仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，脚本位置固定：
+
+```bash
+INSTALL_SH="$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh"
+test -f "$INSTALL_SH"
+```
 
 ## 检测
 
 ```bash
-"$AGENT_INIT/install-agents.sh" --list      # 已装 / 其它常见 Agent + 链接状态，* 标出当前会话
-"$AGENT_INIT/install-agents.sh" --detect    # 只识别当前会话用的 Agent
+"$INSTALL_SH" --list      # 已装 / 其它常见 Agent + 链接状态，* 标出当前会话
+"$INSTALL_SH" --detect    # 只识别当前会话用的 Agent
 ```
 
 内置 7 个：`copilot`、`opencode`、`claude`、`codex`、`gemini`、`pi`、`dsh`。`--list` 分两组：
@@ -27,8 +34,8 @@
 3. 同意后预演并安装；不同意就只汇报。
 
 ```bash
-"$AGENT_INIT/install-agents.sh" --target <路径> --dry-run
-"$AGENT_INIT/install-agents.sh" --target <路径>
+"$INSTALL_SH" --target <路径> --dry-run
+"$INSTALL_SH" --target <路径>
 ```
 
 官方文档没写清、只有图形界面开关、或路径与本地实际不符：停下来问用户要路径，不要硬写。
@@ -48,10 +55,10 @@
 ## 执行
 
 ```bash
-"$AGENT_INIT/install-agents.sh" --agent opencode --agent copilot       # 安装
-"$AGENT_INIT/install-agents.sh" --agent opencode --uninstall           # 卸载
-"$AGENT_INIT/install-agents.sh" --target ~/.config/myagent/RULES.md    # 自定义路径
-"$AGENT_INIT/install-agents.sh" --agent all --dry-run                  # 预演
+"$INSTALL_SH" --agent opencode --agent copilot       # 安装
+"$INSTALL_SH" --agent opencode --uninstall           # 卸载
+"$INSTALL_SH" --target ~/.config/myagent/RULES.md    # 自定义路径
+"$INSTALL_SH" --agent all --dry-run                  # 预演
 ```
 
 脚本幂等，直接跑，不用先探测：
@@ -77,3 +84,9 @@ diff -q <仓库>/GLOBAL-AGENTS.md <目标>   # 无输出即通过
 - **Pi**：`~/.pi/agent/AGENTS.md`；`AGENTS.override.md` 优先，`PI_CODING_AGENT_DIR` 会改变路径。
 - **DeepSeek Harness（dsh）**：`~/.dsh/AGENTS.md`（`DSH_HOME` 默认 `~/.dsh`）；`~/.agents/AGENTS.md` 是技能目录，不要放正文。
 - **其他**：走 `--target`。Windsurf `global_rules.md` 上限 6000 字符；Kiro 是目录式（`~/.kiro/steering/*.md` 全部常驻）。
+
+## 边界
+
+- 只改各 Agent 全局指令路径，不写项目 `AGENTS.md`、`.github/copilot-instructions.md` 或 `.agents/skills/`。
+- 不猜 Agent 路径；官方文档查不到就问用户。
+- 用户未明确要求时不用 `--force`。

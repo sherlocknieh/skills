@@ -43,7 +43,7 @@
 
 > [!TIP] 自动安装
 > - 如果已完成全局技能的安装, 在新会话里说「你好」触发自检时就会弹出全局提示词的安装提示;
-> - 如果未完成全局技能的安装, 用任意 Agent 打开本仓库，让它执行 `agents-init` 技能，可自动检测安装情况并完成安装。
+> - 如果未完成全局技能的安装, 用任意 Agent 打开本仓库并说要「安装全局提示词」(或直接跑下面脚本)，可自动检测安装情况并完成安装。
 
 > [!NOTE] 手动安装
 > - 手动创建符号链接 (以 OpenCode 为例)：
@@ -52,7 +52,7 @@
 >   ```
 > - 也可以直接跑脚本 (为常见 Agent 批量安装)：
 >   ```bash
->   setup-skills/agents-init/install-agents.sh --list
+>   global-skills/auto-init/scripts/install-agents.sh --list
 >   ```
 
 

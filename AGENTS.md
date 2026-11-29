@@ -33,8 +33,8 @@
 
 ```bash
 bash global-skills/doc-rules/scripts/check-docs.sh "$PWD"
-bash -n setup-skills/agents-init/install-agents.sh
-bash setup-skills/agents-init/install-agents.sh --list
+bash -n global-skills/auto-init/scripts/install-agents.sh
+bash global-skills/auto-init/scripts/install-agents.sh --list
 ```
 
 - `check-docs.sh` 要求 0 错误；告警逐条判断，不新增。
