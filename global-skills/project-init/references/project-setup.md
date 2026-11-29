@@ -165,13 +165,16 @@ if [[ ! -e AGENTS.md && ! -L AGENTS.md ]] && [[ " $SCENARIOS " != *" dev "* ]]; 
 
 ## 自动提交
 
-每轮对话后自行提交（除非只有单处微小细节改动）；仓库有发布脚本时走发布脚本，不先单独 `git commit`；发现会话外改动先弹框问用户如何提交。
+- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。
+- 每轮改动完成后弹窗询问是否提交。
+- 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。
+- 仓库有发布脚本时走发布脚本，不先单独 `git commit`。
 EOF
 fi
 
 # 已有 AGENTS.md：只补缺失的「自动提交」小节（dev 模板自带该章节）
 if [[ -e AGENTS.md ]] && ! grep -q '^## 自动提交' AGENTS.md; then
-  printf '\n## 自动提交\n\n每轮对话后自行提交（除非只有单处微小细节改动）；仓库有发布脚本时走发布脚本，不先单独 `git commit`；发现会话外改动先弹框问用户如何提交。\n' >> AGENTS.md
+  printf '\n## 自动提交\n\n- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。\n- 每轮改动完成后弹窗询问是否提交。\n- 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。\n- 仓库有发布脚本时走发布脚本，不先单独 `git commit`。\n' >> AGENTS.md
 fi
 
 # 文件已存在才建链接，避免 dev 场景留下悬空链接
@@ -230,8 +233,8 @@ readlink .github/copilot-instructions.md   # 应为 ../AGENTS.md
 readlink -f .github/copilot-instructions.md # 应等于项目根目录下的 AGENTS.md
 ```
 
-项目 `AGENTS.md`、其中的「自动提交」小节与 Copilot 链接由第 7 步处理；`dev` 场景跳过第 7 步，由第 8 步 `dev-init` 复制模板时一并建好。报告里写明是复制模板、新建骨架、补了「自动提交」还是都已存在（跳过）。跳过本节或用户只要链接时，写明未创建。
+项目 `AGENTS.md`、其中的「自动提交」小节与 Copilot 链接由第 7 步处理；`dev` 场景由第 8 步 `dev-init` 复制模板时一并建好。收尾必须校验：缺小节就按第 7 步的追加命令补上；缺文件（如跳过 `dev-init`）就按最小骨架补建，再建 Copilot 链接。
 
 ```bash
-grep -n '^## 自动提交' AGENTS.md   # 应能命中一行
+grep -n '^## 自动提交' AGENTS.md   # 必须命中一行
 ```

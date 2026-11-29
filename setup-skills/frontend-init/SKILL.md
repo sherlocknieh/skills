@@ -39,7 +39,7 @@ description: 前端项目工程基线初始化：探测框架、包管理器与�
 ## 3. 文档衔接
 
 - 没有 `AGENTS.md`：按 [`../dev-init/SKILL.md`](../dev-init/SKILL.md) 补齐，再登记本技能的工程事实。
-- 已有：不改结构，只把开发命令、默认值例外写进 `docs/development.md`。
+- 已有：不改结构，只把开发命令、默认值例外写进 `docs/development.md`；缺 `## 自动提交` 时按 [`../../global-skills/project-init/references/project-setup.md`](../../global-skills/project-init/references/project-setup.md) 第 7 步追加，其余结构不动。
 
 ## 4. 校验
 

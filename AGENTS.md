@@ -36,6 +36,7 @@ bash setup-skills/agents-init/install-agents.sh --list
 
 ## 自动提交
 
+- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。
 - 每轮改动完成后弹窗询问是否提交。
 - 提交前确认没有会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。
 - 仓库没有发布脚本，确认后直接 `git commit`。
