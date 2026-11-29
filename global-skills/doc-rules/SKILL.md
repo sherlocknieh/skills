@@ -32,7 +32,7 @@ description: 编写或修改项目文档或技能文档时使用；同一信息�
 | 内容 | 去处 |
 | --- | --- |
 | 安装、用法、限制 | `README.md` |
-| Agent 会话规则 | `AGENTS.md` 或全局提示词 |
+| Agent 会话规则 | 项目 `AGENTS.md` 或全局 `GLOBAL-AGENTS.md` |
 | 技能入口与流程 | `SKILL.md`；细节进 `references/` |
 | 当前状态与下一步 | `docs/status.md` 或项目约定文件 |
 | 设计说明、长流程 | `docs/` 或仓库约定目录 |

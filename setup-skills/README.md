@@ -7,7 +7,7 @@
 - 用户说「你好」「测试」：`auto-init` 先自检当前 Agent 的全局提示词，没装好才转到这里。
 - 用户说「提交」：`auto-init` 先判断项目是否已初始化，未初始化且用户确认后才转 `project-init`。
 - 用户说「初始化项目」或点名 `project-init`：由 `project-init` 判断后临时读取下面对应的 `SKILL.md`。
-- 用户明确要「安装全局 AGENTS.md」「修链」：`project-init` 或 `auto-init` 的问候自检把入口指到 `agents-init`。
+- 用户明确要「安装全局 GLOBAL-AGENTS.md」「修链」：`project-init` 或 `auto-init` 的问候自检把入口指到 `agents-init`。
 
 也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
 
@@ -15,7 +15,7 @@
 
 | 技能 | 用途 | 何时用 |
 | --- | --- | --- |
-| `agents-init` | 把仓库根目录的 `AGENTS.md` 以符号链接装到各 Agent 的全局提示词路径，或卸载 | 换机器、装新 Agent、仓库搬家、修链 |
+| `agents-init` | 把仓库根目录的 `GLOBAL-AGENTS.md` 以符号链接装到各 Agent 的全局提示词路径，或卸载 | 换机器、装新 Agent、仓库搬家、修链 |
 | `dev-init` | 复制 `AGENTS-example.md` 生成项目 `AGENTS.md` | 项目初始化的 dev 场景 |
 | `frontend-init` | 补齐前端工程默认配置 | 项目初始化的 dev 场景，前端项目 |
 | `system-init` | 补齐项目 `AGENTS.md` 的「系统环境」章节 | 项目初始化的 system 场景 |

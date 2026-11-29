@@ -6,7 +6,7 @@
 
 | 角色 | 判定 | 允许的动作 | 不允许 |
 | --- | --- | --- | --- |
-| 技能源仓库 | 同时有 `AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能、同步文档、提交 | 在仓库内建 `.agents/skills/`；把根 `AGENTS.md` 换成项目模板 |
+| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能、同步文档、提交 | 在仓库内建 `.agents/skills/`；把根 `GLOBAL-AGENTS.md` 换成项目模板 |
 | 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功，且不是源仓库 | 链接安装项目技能；建 `AGENTS.md` 与 Copilot 链接 | 写仓库外的用户配置 |
 | 非项目目录 | 既不是仓库，也不是特殊目录 | 临时加载；只产出本次任务文件 | 建 `.agents/skills/`、`AGENTS.md` |
 | 用户特殊目录 | `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |

@@ -2,7 +2,7 @@
 
 适用：用户说「提交」或「commit」。只判断项目有没有初始化，不代做初始化。
 
-1. 当前仓库是技能源仓库（根目录同时有 `AGENTS.md` 与 `global-skills/project-init/link-skills.sh`）时，直接提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
+1. 当前仓库是技能源仓库（根目录同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh`）时，直接提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
 2. 其他项目里，手动说「提交」说明项目可能还没初始化自动提交约定，先确认：
 
 ```bash

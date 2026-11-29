@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: 用户明确要求初始化/新建项目、切换项目类型、重建项目链接，或安装、修复全局技能、全局 AGENTS.md、修链时使用；不主动探测、不弹窗。
+description: 用户明确要求初始化/新建项目、切换项目类型、重建项目链接，或安装、修复全局技能、全局 GLOBAL-AGENTS.md、修链时使用；不主动探测、不弹窗。
 ---
 
 # project-init
@@ -10,7 +10,7 @@ description: 用户明确要求初始化/新建项目、切换项目类型、重
 | 用户要做的事 | 读哪个 |
 | --- | --- |
 | 初始化项目、切换项目类型、重建项目链接 | [`project-setup.md`](references/project-setup.md) |
-| 不确定先做哪一步；安装/修复/卸载全局 `AGENTS.md` | [`init-routing.md`](references/init-routing.md) |
+| 不确定先做哪一步；安装/修复/卸载全局 `GLOBAL-AGENTS.md` | [`init-routing.md`](references/init-routing.md) |
 | 安装/修复全局常驻技能（换机器、换 Agent、仓库搬家） | [`global-install.md`](references/global-install.md) |
 | 判断当前目录能不能初始化 | [`path-safety.md`](../auto-init/references/path-safety.md) |
 
@@ -34,7 +34,7 @@ test -f "$REPO_ROOT/global-skills/project-init/link-skills.sh" && echo "$REPO_RO
 
 | 角色 | 判定 | 处理 |
 | --- | --- | --- |
-| 技能源仓库 | 有 `AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 只维护、提交 |
+| 技能源仓库 | 有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 只维护、提交 |
 | 项目仓库 | `git rev-parse --show-toplevel` 成功 | 正常初始化 |
 | 特殊/系统目录 | `$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG、`/etc`、`/usr`、`/opt` 等 | 不初始化，临时加载或按系统技能处理 |
 

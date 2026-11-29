@@ -9,7 +9,7 @@
 
 技能默认建链接，不复制内容；需要固定版本或在项目内修改技能时才用 `--copy` 复制。仓库更新后链接自动生效。项目 `AGENTS.md` 只在缺失时建一次，本流程不改已有正文，只补「自动提交」约定；`dev` 场景的正文由 `dev-init` 复制模板后逐步弹窗补齐。
 
-全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `AGENTS.md` 由一次性技能 `setup-skills/agents-init` 管理（不常驻，需要时临时加载）。本流程只处理项目级技能与 `AGENTS.md`。
+全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `GLOBAL-AGENTS.md` 由一次性技能 `setup-skills/agents-init` 管理（不常驻，需要时临时加载）。本流程只处理项目级技能与 `AGENTS.md`。
 
 分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测。
 
@@ -17,7 +17,7 @@
 
 - 新项目或首次接入 AI，需要决定项目应加载哪些技能
 - 项目类型变化，需要增删项目技能
-- 全局 `AGENTS.md` 缺失或链接失效时，先执行 `setup-skills/agents-init` 技能（临时加载即可，不要装成常驻），不要用本流程补装
+- 全局 `GLOBAL-AGENTS.md` 缺失或链接失效时，先执行 `setup-skills/agents-init` 技能（临时加载即可，不要装成常驻），不要用本流程补装
 - 项目缺少 `AGENTS.md` 或 `.github/copilot-instructions.md`
 - 项目里 `.agents/skills/` 缺失、链接失效或指向旧路径
 - 用户说「提交」且项目未初始化时，先由 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md) 判断并弹窗确认
@@ -30,11 +30,11 @@
 
 「提交」的判断、弹窗与 skills 仓库特例都在 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md)；本流程只在用户同意初始化后接管。
 
-仓库根目录必须同时有 `AGENTS.md` 和 `global-skills/project-init/link-skills.sh`。两者都对不上时停下，告诉用户把本仓库 clone 到任意固定目录（如 `~/Projects/skills`），再把 `global-skills` 整目录链到 `~/.agents/skills/global-skills`。
+仓库根目录必须同时有 `GLOBAL-AGENTS.md` 和 `global-skills/project-init/link-skills.sh`。两者都对不上时停下，告诉用户把本仓库 clone 到任意固定目录（如 `~/Projects/skills`），再把 `global-skills` 整目录链到 `~/.agents/skills/global-skills`。
 
 ## 2. 项目范围与职责边界
 
-本流程只处理当前项目。用户要安装全局常驻技能时，读 [`global-install.md`](global-install.md)；需要安装或修复全局 `AGENTS.md` 时，交由 `setup-skills/agents-init`（一次性技能，用前临时加载）。不要在本流程里代做全局安装。
+本流程只处理当前项目。用户要安装全局常驻技能时，读 [`global-install.md`](global-install.md)；需要安装或修复全局 `GLOBAL-AGENTS.md` 时，交由 `setup-skills/agents-init`（一次性技能，用前临时加载）。不要在本流程里代做全局安装。
 
 ## 3. 项目技能安装入口
 
@@ -61,7 +61,7 @@ fi
 printf '目标项目根: %s\n' "$TARGET"
 ```
 
-- 技能源仓库（含 `global-skills/project-init/link-skills.sh`）→ 停，只维护/提交，不建 `.agents/skills/`、不改根 `AGENTS.md`。
+- 技能源仓库（含 `global-skills/project-init/link-skills.sh`）→ 停，只维护/提交，不建 `.agents/skills/`、不改根 `GLOBAL-AGENTS.md`。
 - `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录、`/etc`、`/usr`、`/opt` → 停，建议改用临时加载；不写任何项目文件。
 - 从子目录启动 → 用上面解析出的 `$TARGET`，项目文件写仓库根，不写到 `$PWD`。
 - 都不是 → 按非项目目录处理，不建 `.agents/`，只能临时加载。
@@ -211,7 +211,7 @@ fi
 - `dev-init`：在项目根目录运行；把 `AGENTS-example.md` 原样复制为 `AGENTS.md`，占位符保留给后续会话弹窗自迭代；已有文件先备份到 `docs/AGENTS-legacy.md`，用模板替换并从备份剔掉新版已有条目，再问用户自动合并还是手动合并；Copilot 链接由 `dev-init` 自己建，不要重写。
 - `frontend-init`：在 `dev-init` 之后运行，只补缺失的工程配置（含 `vite.config` 的 `server.open: true`）；已有工具链不替换，用户脚本项目交给 `userscript-dev`。
 - `system-init`：同样只补缺失章节；与 `dev-init` 同时执行时先跑 `dev-init` 建基础结构，再由 `system-init` 补「系统环境」等章节，不要重写已有内容。
-- `opencode-init`：属于全局配置，动手前先备份 `~/.config/opencode`（备份放本机，不进技能目录）。全局规则 `AGENTS.md` 由 `setup-skills/agents-init` 以软链安装（一次性，不常驻），只维护仓库真源，不要在任何技能里另存正文副本。
+- `opencode-init`：属于全局配置，动手前先备份 `~/.config/opencode`（备份放本机，不进技能目录）。全局规则 `GLOBAL-AGENTS.md` 由 `setup-skills/agents-init` 以软链安装（一次性，不常驻），只维护仓库真源，不要在任何技能里另存正文副本。
 - 用户明确说只要「装技能链接」时跳过本节，并在报告里写明跳过。
 - init 技能失败时不要回滚已建好的链接；报告失败原因与下一步。
 

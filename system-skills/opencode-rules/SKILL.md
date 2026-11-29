@@ -1,6 +1,6 @@
 ---
 name: opencode-rules
-description: "OpenCode 自身的常驻工作规则：改 OpenCode 配置只改真源、不另存副本；执行 root 命令前自检 NoNewPrivs，按 0/1 选 sudo -A 或 sudo-run；以及 opencode 各类任务该交给哪个 skill。适用于修改 ~/.config/opencode 下的配置或全局规则 AGENTS.md、需要提权/密码弹框、排查 opencode 后台服务、以及用户提到 opencode 配置、sudo、NoNewPrivs、service.json 时。关键词：opencode 配置、AGENTS.md、opencode-askpass、opencode-service、opencode-init、NoNewPrivs、sudo -A、sudo-run、提权。"
+description: "OpenCode 自身的常驻工作规则：改 OpenCode 配置只改真源、不另存副本；执行 root 命令前自检 NoNewPrivs，按 0/1 选 sudo -A 或 sudo-run；以及 opencode 各类任务该交给哪个 skill。适用于修改 ~/.config/opencode 下的配置或全局规则 GLOBAL-AGENTS.md、需要提权/密码弹框、排查 opencode 后台服务、以及用户提到 opencode 配置、sudo、NoNewPrivs、service.json 时。关键词：opencode 配置、GLOBAL-AGENTS.md、opencode-askpass、opencode-service、opencode-init、NoNewPrivs、sudo -A、sudo-run、提权。"
 ---
 
 # OpenCode 常驻规则
@@ -11,7 +11,7 @@ description: "OpenCode 自身的常驻工作规则：改 OpenCode 配置只改�
 
 - `~/.config/opencode/` 下的 `opencode.json`、`cli.json`、`plugins/`、askpass 脚本，按 `setup-skills/opencode-init` / `system-skills/opencode-askpass` 的说明直接改本机文件即可，不要在技能目录里另存配置副本。
 - 例外：`service.json` 含认证 token，不进版本控制，重启服务会自动重建。
-- 改的是全局规则 `AGENTS.md` 时，注意它是多处分身：真源是仓库根目录的 `AGENTS.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为软链，只改真源，不要在任何技能里另存正文副本。安装与修链用一次性技能 `setup-skills/agents-init`（`<仓库>/setup-skills/agents-init/install-agents.sh`，不常驻，用前临时加载或直接跑脚本），不要靠 `project-init` 的项目级流程来装全局提示词；自动检测与按需加载看常驻的 `auto-init`，显式初始化看手动触发的 `project-init`。
+- 改的是全局规则 `GLOBAL-AGENTS.md` 时，注意它是多处分身：真源是仓库根目录的 `GLOBAL-AGENTS.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为软链，只改真源，不要在任何技能里另存正文副本。安装与修链用一次性技能 `setup-skills/agents-init`（`<仓库>/setup-skills/agents-init/install-agents.sh`，不常驻，用前临时加载或直接跑脚本），不要靠 `project-init` 的项目级流程来装全局提示词；自动检测与按需加载看常驻的 `auto-init`，显式初始化看手动触发的 `project-init`。
 
 ## 2. 提权
 

@@ -1,6 +1,6 @@
 ---
 name: agents-init
-description: 一次性把仓库根 AGENTS.md 以符号链接安装到各 Agent 的全局提示词路径，或卸载、修链。只在换机器、装新 Agent、仓库搬家或链接失效时使用。关键词：agents-init、全局 AGENTS.md、全局提示词、安装全局规则、修链。
+description: 一次性把仓库根 GLOBAL-AGENTS.md 以符号链接安装到各 Agent 的全局提示词路径，或卸载、修链。只在换机器、装新 Agent、仓库搬家或链接失效时使用。关键词：agents-init、全局 GLOBAL-AGENTS.md、全局提示词、安装全局规则、修链。
 ---
 
 # agents-init

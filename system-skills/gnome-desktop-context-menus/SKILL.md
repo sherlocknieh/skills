@@ -15,7 +15,7 @@ description: 在 Fedora（44+，GNOME/Wayland）上定制桌面与文件管理�
 验证环境：Fedora 44 Workstation，GNOME Shell 50.5，Wayland，用户 `who`，`code` 位于 `/usr/bin/code`。
 最后验证：2026-11-01，DING v102（EGO 自动更新后重打补丁 + 重新生成翻译）。
 
-> 通用前提：`SUDO_ASKPASS` 已配置（见全局 AGENTS.md），提权命令用 `sudo --askpass ...`。
+> 通用前提：`SUDO_ASKPASS` 已配置（见全局 GLOBAL-AGENTS.md），提权命令用 `sudo --askpass ...`。
 > 所有改动基本都在用户目录，仅 DING 安装来自 EGO，nautilus-python 需 dnf 安装。
 
 ---
