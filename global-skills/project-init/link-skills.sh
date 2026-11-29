@@ -139,6 +139,7 @@ scenario_skills() {
     global) cat <<'EOF'
 global-skills/auto-init
 global-skills/project-init
+global-skills/docs-conventions
 EOF
       ;;
     dev) cat <<'EOF'

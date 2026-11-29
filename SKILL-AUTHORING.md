@@ -1,0 +1,85 @@
+# 技能编写规范
+
+本仓库 `SKILL.md` 的编写约定，来源是实际维护 `auto-init` / `project-init` 的经验。公开规范对照见文末。
+
+## 1. 目录与文件
+
+```text
+<skill>/
+  SKILL.md        # 入口：路由 + 共用前置 + 边界
+  references/     # 详细流程，按任务拆分，一次只读一个
+  scripts/        # 可执行脚本
+  agents/         # 各 Agent 的元数据
+```
+
+- `SKILL.md` 只放三类内容：意图路由、共用前置（定位仓库、目录角色）、硬边界。
+- 具体步骤写进 `references/`，入口只留指针，不复制流程。
+- 一个 reference 只解决一类任务，文件名用 kebab-case。
+
+## 2. frontmatter
+
+- 只保留 `name` 与 `description`。`name` 1–64 字符，仅小写字母/数字/连字符，且必须等于目录名；不一致时部分客户端会静默不加载。
+- `description` 上限 1024 字符，必须写清「做什么」与「何时用」；常驻技能控制在两句话以内。
+- 关键词有助匹配，但不要整段重复触发句；只收用户真实会说的话（「你好」「提交」「初始化项目」），不写内部术语（`按需加载`、`目录判定`）。
+
+## 3. 正文
+
+- 不写自我介绍。`description` 已说明用途，H1 之后直接进入路由。
+- 不写元描述（「正文只放路由」「一次只读一个」），除非它是可执行约束；能并进路由说明就并进去。
+- 同一约束只出现一次，不要同时写在 `description`、开头和边界。
+- 不描述兄弟技能的职责分工。用自述边界代替（「检测、按需加载不在本技能范围内」），避免两处同步。
+- 不写会过时的清单（「当前只有 X 与本技能」）。
+- 需要逐项判断时用表格；同类项合并成一行，避免超长单行文字。
+- 正文控制在 500 行内，超出拆到 `references/`；中文按字符估，超过 4000 字就拆。
+- 引用只保持一层：每个 reference 都由 `SKILL.md` 直接链接，reference 之间不互链。
+- 超过 100 行的 reference 在顶部加目录。
+
+## 4. 链接与路径
+
+- 同技能引用用相对路径 `references/...`，链接文本省掉 `references/` 前缀。
+- 跨技能引用用相对路径 `../other-skill/...`。
+- 仓库根统一用「定位源仓库」代码块解析，不在各处手拼路径。
+
+## 5. 必须写明的硬边界
+
+- 什么情况下不执行：特殊目录、系统目录、技能源仓库。
+- 允许写哪里、不允许写哪里。
+- 是否需要用户确认；不得用 `--force` 绕过用户未明确要求的限制。
+
+## 6. 提交前自检
+
+```bash
+# 1. frontmatter 可解析（需要 pyyaml）
+python3 -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8').read().split('---',2)[1]); print(d['name'], len(d['description']))" SKILL.md
+
+# 2. 相对链接都存在
+grep -oE '\]\(([^)#]+)\)' SKILL.md | sed -E 's/^\]\(//;s/\)$//' \
+  | while read -r p; do [ -e "$p" ] || echo "missing: $p"; done
+```
+
+含「定位源仓库」的入口，再跑一次该代码块确认能输出仓库根。
+
+## 7. 公开规范对照
+
+来源：
+
+- Agent Skills 开放规范：<https://agentskills.io/specification>
+- Anthropic 最佳实践：<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
+- VS Code Copilot 自定义技能：<https://code.visualstudio.com/docs/copilot/customization/agent-skills>
+
+| 公开规范 | 本仓库 |
+| --- | --- |
+| 目录内必需 `SKILL.md`，可选 `scripts/`、`references/`、`assets/` | 一致；另用 `agents/` 放各端元数据 |
+| `name` ≤64 字符，小写/数字/连字符，等于目录名 | 一致 |
+| `description` ≤1024 字符，写清做什么、何时用 | 一致，且更短（常驻技能 ≤100 字） |
+| description 用第三人称或祈使句，含具体关键词 | 中文统一「……时使用」；关键词保留但不与触发句重复 |
+| 正文 <500 行，超出拆 reference | 一致；中文按字符估，>4000 字即拆 |
+| 引用只保持一层深度 | **不一致**：reference 之间互链，跨技能还有 `../../` 深链 |
+| 超过 100 行的 reference 顶部加目录 | **待补**：`project-setup.md` 237 行，无目录 |
+| 路径统一用 `/` | 一致 |
+| 可用 `skills-ref validate` 参考实现校验（官方注明仅演示、非生产用途） | **未接入**，目前靠第 6 节自检 |
+
+两点需留意：
+
+- 全局安装把整个 `global-skills/` 链到 `~/.agents/skills/global-skills`，技能实际位于 `<skills-root>/global-skills/<skill>/SKILL.md`，比规范示例多一层。当前 VS Code 会话能发现，但只扫描一层的客户端可能漏载，换客户端后先验证。
+- 非标准 frontmatter 字段（如 `disable-model-invocation`、`argument-hint`）不会报错但可能被忽略；需要跨端时放进 `metadata`。
