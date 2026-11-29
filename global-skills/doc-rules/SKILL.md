@@ -1,9 +1,9 @@
 ---
-name: docs-rules
+name: doc-rules
 description: 编写或修改项目文档或技能文档时使用；同一信息只维护一处，写完验证命令与链接。
 ---
 
-# docs-rules
+# doc-rules
 
 适用于项目文档与技能文档；代码注释见 `comment-rules` 技能。
 
