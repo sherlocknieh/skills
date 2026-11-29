@@ -29,7 +29,7 @@ readlink -f ~/.agents/skills/global-skills 2>/dev/null
 | 结果 | 动作 |
 | --- | --- |
 | 解析到 `$REPO_ROOT/global-skills` | 链接已就位，不提议安装 |
-| 解析到别处，或为空 | 补一句「全局技能链接指向 <路径> / 未建链接」，问是否重建；选执行就转 `project-init` 的全局安装流程（`link-skills.sh --scenario global`），本技能不自己动手 |
+| 解析到别处，或为空 | 补一句「全局技能链接指向 <路径> / 未建链接」，问是否重建；选执行就调用 `project-init` 技能执行全局安装（`link-skills.sh --scenario global`） |
 
 5. 再按 [`../SKILL.md`](../SKILL.md)「目录角色」判一次启动目录（从子目录启动先上溯到 git 根），只补一句结论，不展开理由：
    - 项目仓库 → 「当前目录是项目仓库，需要项目级 `AGENTS.md` 时说一声就走 `project-init`」
@@ -37,7 +37,7 @@ readlink -f ~/.agents/skills/global-skills 2>/dev/null
    - 系统目录 → 「当前目录是系统目录，按最小改动处理」
    - 无法判定 → 这句省略，不要猜
 
-6. 启动目录是 git 仓库时，再只读地看一眼项目情况，不弹窗、不自动提交、不跑测试、不做 diff 分析：
+6. 启动目录是 git 仓库时，再只读地看一眼项目情况，不自动提交、不跑测试、不做 diff 分析：
 
 ```bash
 TARGET=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null)
@@ -53,8 +53,8 @@ grep -q '^## 自动提交' "$TARGET/AGENTS.md" 2>/dev/null && echo rules-ok
 | 工作区干净 | 不必单说，跟目录角色那句带过 |
 | 有未提交改动 | 「工作区有 N 处未提交改动」；最多点 3 个文件名，等用户说「提交」再走 [`submit-check.md`](submit-check.md) |
 | 项目仓库且 `skills-ok`、`rules-ok` 缺失，或非 Copilot 会话缺 `copilot-ok` | 「项目尚未初始化，需要时走 `project-init`」，问候场景只提示不弹窗 |
-| Copilot 会话只有 `copilot-ok` 缺失 | 自动转 `project-init` 补建 `.github/copilot-instructions.md`，补完只补一句「已自动补建 Copilot 指令链接」 |
+| Copilot 会话只有 `copilot-ok` 缺失 | 弹窗确认后调用 `project-init` 技能补建 `.github/copilot-instructions.md`，补完补一句「已补建 Copilot 指令链接」 |
 
-`copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化。Copilot 会话检测到未初始化时，按 [`project-setup.md`](../../project-init/references/project-setup.md) 第 7 步自动转 `project-init` 补建，不弹窗；其他 Agent 跳过这一项，只提示不补建。
+`copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化。Copilot 会话检测到未初始化时，按 1.2 弹窗确认后调用 `project-init` 技能补建（只做它的第 7 步链接补建），不直接读对方 reference 代跑；其他 Agent 跳过这一项，只提示不补建。
 
 7. 纯问候不必长篇汇报，全局提示词、技能链接、目录角色、项目情况各一句即可；一旦执行安装，按 [`install-global.md`](install-global.md) 的「汇报」只讲实际发生的事。

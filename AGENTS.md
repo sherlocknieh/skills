@@ -27,7 +27,7 @@
 
 仅当会话是 VS Code Copilot（`AI_AGENT` 同时含 `copilot` 与 `vscode`）时执行；其他 Agent 跳过。
 
-- `.github/copilot-instructions.md` 是本地链接，已忽略、不入库；缺失或指向错误时，Copilot 会话（`AI_AGENT` 同时含 `copilot` 与 `vscode`）自动转 `project-init` 补建，其他 Agent 只提示、不自动创建。
+- `.github/copilot-instructions.md` 是本地链接，已忽略、不入库；缺失或指向错误时，Copilot 会话（`AI_AGENT` 同时含 `copilot` 与 `vscode`）弹窗确认后调用 `project-init` 技能补建；其他 Agent 只提示、不自动创建。
 
 ## 验证
 

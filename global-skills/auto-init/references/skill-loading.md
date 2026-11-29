@@ -46,7 +46,7 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 在项目仓库内默认推荐「链接安装」；在桌面等非项目目录开的一次性会话，默认推荐「临时加载」，避免往 `$HOME/Desktop` 写 `.agents/`。
 
-目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`path-safety.md`](path-safety.md)。用户点名 `project-init` 或明确要初始化项目时，不在本技能里做，直接转它。
+目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`path-safety.md`](path-safety.md)。用户点名 `project-init` 或明确要初始化项目时，不在本技能里做，直接调用它（点名视为确认）。
 
 ## 三种加载
 
@@ -78,6 +78,6 @@ cat "$REPO_ROOT/system-skills/fedora-ibus-rime-ice/SKILL.md"
 
 ## 安装后
 
-- 链接/复制安装只装技能，不建项目 `AGENTS.md`、不跑 init 技能；需要完整初始化时，用户明确确认后转 [`../../project-init/references/project-setup.md`](../../project-init/references/project-setup.md)
+- 链接/复制安装只装技能，不建项目 `AGENTS.md`、不跑 init 技能；需要完整初始化时，用户明确确认后调用 `project-init` 技能
 - 临时加载不需要写文件，直接按技能步骤做
 - 只报告本次实际发生的事：场景、加载了哪些技能、用了哪种方式、哪些跳过

@@ -19,7 +19,7 @@
 
 ## 全局提示词
 
-全局 `GLOBAL-AGENTS.md` 的安装、修复、卸载由常驻 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 负责；用户点名或本流程遇到时直接转过去，不在这里重复步骤。只想看状态时跑 `$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh --list`。
+全局 `GLOBAL-AGENTS.md` 的安装、修复、卸载由常驻 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 负责；用户点名或本流程遇到时调用 `auto-init` 技能处理，不在这里重复步骤。只想看状态时跑 `$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh --list`。
 
 ## 提交前检查
 
