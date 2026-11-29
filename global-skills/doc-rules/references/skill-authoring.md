@@ -37,7 +37,7 @@ metadata:
 - 同一约束只出现一次，不要同时写在 `description`、开头和边界。
 - 不描述兄弟技能的职责分工。用自述边界代替（「检测、按需加载不在本技能范围内」），避免两处同步。
 - 不写会过时的清单（「当前只有 X 与本技能」）。
-- 需要逐项判断时用表格；同类项合并成一行，避免超长单行文字。
+- 逐项判断用「条件 → 动作」清单，不画表格（总则见 `../SKILL.md`）。
 - 正文控制在 500 行内，超出拆到 `references/`；中文按字符估，超过 4000 字就拆。
 - 引用只保持一层：每个 reference 都由 `SKILL.md` 直接链接，reference 之间不互链。
 - 超过 100 行的 reference 在顶部加目录。
@@ -75,17 +75,15 @@ grep -oE '\]\(([^)#]+)\)' SKILL.md | sed -E 's/^\]\(//;s/\)$//' \
 - Anthropic 最佳实践：<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
 - VS Code Copilot 自定义技能：<https://code.visualstudio.com/docs/copilot/customization/agent-skills>
 
-| 公开规范 | 本仓库 |
-| --- | --- |
-| 目录内必需 `SKILL.md`，可选 `scripts/`、`references/`、`assets/` | 一致；另用 `agents/` 放各端元数据 |
-| `name` ≤64 字符，小写/数字/连字符，等于目录名 | 一致 |
-| `description` ≤1024 字符，写清做什么、何时用 | 一致，且更短（常驻技能 ≤100 字） |
-| description 用第三人称或祈使句，含具体关键词 | 中文统一「……时使用」；关键词保留但不与触发句重复 |
-| 正文 <500 行，超出拆 reference | 一致；中文按字符估，>4000 字即拆 |
-| 引用只保持一层深度 | **不一致**：reference 之间互链，跨技能还有 `../../` 深链 |
-| 超过 100 行的 reference 顶部加目录 | **待补**：`project-setup.md` 237 行，无目录 |
-| 路径统一用 `/` | 一致 |
-| 可用 `skills-ref validate` 参考实现校验（官方注明仅演示、非生产用途） | **未接入**，目前靠第 6 节自检 |
+- 目录内必需 `SKILL.md`，可选 `scripts/`、`references/`、`assets/`：一致，另用 `agents/` 放各端元数据。
+- `name` ≤64 字符、小写/数字/连字符、等于目录名：一致。
+- `description` ≤1024 字符、写清做什么与何时用：一致，且更短（常驻技能 ≤100 字）。
+- description 用第三人称或祈使句、含具体关键词：中文统一「……时使用」，关键词不与触发句重复。
+- 正文 <500 行，超出拆 reference：一致；中文按字符估，>4000 字即拆。
+- 引用只保持一层深度：**不一致**，reference 之间互链，跨技能还有 `../../` 深链。
+- 超过 100 行的 reference 顶部加目录：**待补**，`project-setup.md` 237 行无目录。
+- 路径统一用 `/`：一致。
+- `skills-ref validate` 参考实现校验（官方注明仅演示）：**未接入**，靠第 6 节自检。
 
 两点需留意：
 

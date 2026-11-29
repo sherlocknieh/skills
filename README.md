@@ -85,9 +85,9 @@
 
 - [ ] 精简 skills 文档:
     - [ ] `AGENTS.md` 需要精简；
-    - [ ] `doc-rules` 和 `skill-authoring.md` 需要精简提炼；
 
 - [ ] 优化逻辑:
+    - [ ] `doc-rules` 和 `skill-authoring.md` 需要精简提炼；
     - [ ] 再优化 auto-init 和 project-init 职责划分，缩短 auto-init 执行链路:
         - [ ] 从一句 hello 到自检完成的步骤太多太长，尤其是 Copilot 会话；
 
