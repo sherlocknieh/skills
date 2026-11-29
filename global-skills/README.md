@@ -78,6 +78,6 @@ global-skills/project-init/link-skills.sh --scenario global
 ## 增删流程
 
 1. 用 `git mv` 把技能目录移入或移出本目录（保留历史）；
-2. 同步 `project-init/link-skills.sh` 里 `global` 场景的清单；
+2. 在 `SKILL.md` 的 `metadata.types` 写 `[global]`，`link-skills.sh --list` 会据此列出成员；
 3. 检查其他场景是否还引用旧路径（`--scenario <场景> --dry-run` 会报告缺失的 `SKILL.md`）；
 4. 本机重跑 `project-init/link-skills.sh --scenario global` 重建 `~/.agents/skills/global-skills`；仓库换路径后同样只需重跑这一条。

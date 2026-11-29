@@ -1,6 +1,8 @@
 ---
 name: diagnosing-bugs
 description: "疑难 bug 与性能回归的诊断循环。适用于用户说「诊断」「调试这个」，或报告某处损坏、抛错、失败、变慢时。"
+metadata:
+  types: [dev, system]
 ---
 
 # Diagnosing Bugs

@@ -1,6 +1,8 @@
 ---
 name: opencode-init
 description: 初始化用户级 OpenCode 配置：开启 TUI 图片预览、登记 MCP 服务器，并按需接续其他 OpenCode 技能。适用于新装 OpenCode、补 MCP 或调整用户设置时。关键词：opencode-init、OpenCode、cli.json、opencode.json、MCP、图片预览。
+metadata:
+  types: [setup]
 ---
 
 # opencode-init

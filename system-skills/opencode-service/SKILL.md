@@ -1,6 +1,8 @@
 ---
 name: opencode-service
 description: 排查、启停、换端口 OpenCode 后台服务（systemd 用户单元）。适用于服务连不上、端口被占、`active (exited)` 是否正常、需要重启或停服务、改端口、查服务进程与 NoNewPrivs 时。关键词：opencode service、systemd、opencode.service、49374、service.json、NoNewPrivs、重启服务、会话断开、端口占用。
+metadata:
+  types: [system]
 ---
 
 # OpenCode 后台服务（systemd）

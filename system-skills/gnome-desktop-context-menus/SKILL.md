@@ -1,6 +1,8 @@
 ---
 name: gnome-desktop-context-menus
 description: 在 Fedora（44+，GNOME/Wayland）上定制桌面与文件管理器的右键菜单：开启桌面图标(DING)、给 Nautilus 和桌面图标添加“用 VSCode 打开”、用系统模板添加“新建文本文件”。适用于用户要求“桌面显示文件/图标”、“文件夹右键用 VSCode 打开”、“给桌面图标加菜单”、“新建文本文件/新建文档”。关键词：桌面图标、DING、Desktop Icons NG、nautilus-python、右键菜单、用 VSCode 打开、新建文本文件、模板 Templates、extensions.gnome.org、GNOME 50、Fedora。
+metadata:
+  types: [system]
 ---
 
 # Fedora GNOME 桌面/右键菜单定制

@@ -1,6 +1,8 @@
 ---
 name: deepseek-video-maker
 description: "用最最简单, 最低成本, 省 token 的方式产出一个 10 分钟以内的视频"
+metadata:
+  types: [create]
 ---
 
 

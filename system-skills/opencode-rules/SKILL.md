@@ -1,6 +1,8 @@
 ---
 name: opencode-rules
 description: "OpenCode 自身的常驻工作规则：改 OpenCode 配置只改真源、不另存副本；执行 root 命令前自检 NoNewPrivs，按 0/1 选 sudo -A 或 sudo-run；以及 opencode 各类任务该交给哪个 skill。适用于修改 ~/.config/opencode 下的配置或全局规则 GLOBAL-AGENTS.md、需要提权/密码弹框、排查 opencode 后台服务、以及用户提到 opencode 配置、sudo、NoNewPrivs、service.json 时。关键词：opencode 配置、GLOBAL-AGENTS.md、opencode-askpass、opencode-service、opencode-init、NoNewPrivs、sudo -A、sudo-run、提权。"
+metadata:
+  types: [system]
 ---
 
 # OpenCode 常驻规则

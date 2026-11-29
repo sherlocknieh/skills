@@ -2,6 +2,8 @@
 name: retro
 description: "对一次编码会话进行复盘。"
 disable-model-invocation: true
+metadata:
+  types: [dev]
 ---
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.

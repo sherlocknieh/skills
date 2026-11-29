@@ -1,6 +1,8 @@
 ---
 name: project-init
 description: 用户明确要求初始化/新建项目、切换项目类型、重建项目链接，或安装、修复全局常驻技能时使用；不主动探测，由调用方按全局交互规则确认。
+metadata:
+  types: [global]
 ---
 
 # project-init

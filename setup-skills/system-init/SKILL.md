@@ -1,6 +1,8 @@
 ---
 name: system-init
 description: 为系统管理项目补齐 AGENTS.md 的「系统环境」章节：探测发行版、桌面、硬件与权限，写入环境表和约束。适用于 Linux/Fedora/GNOME 配置修复、缺少系统环境记录或换机器后更新事实时。关键词：system-init、系统环境、发行版、桌面环境、Wayland、硬件、双系统、权限。
+metadata:
+  types: [setup]
 ---
 
 # system-init

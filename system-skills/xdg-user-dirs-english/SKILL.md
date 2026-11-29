@@ -1,6 +1,8 @@
 ---
 name: xdg-user-dirs-english
 description: 把 Linux 中文桌面真实存在的中文用户目录（桌面/文档/下载/音乐/图片/视频/模板/公共/项目）迁移成英文实体名（Desktop/Documents/Downloads…），保留文件管理器侧栏的本地化标签，并修正改名前写死的中文绝对路径。适用于用户反馈 `cd ~/Documents` 不存在、想让主目录统一英文、换 locale 后目录分裂成两套、脚本或备份工具找不到 `~/Downloads`。关键词：XDG user dirs、user-dirs.dirs、user-dirs.conf、xdg-user-dirs-update、中文目录、桌面、文档、下载、项目、改回英文、英文实体名、locale 分裂、桌面图标目录。
+metadata:
+  types: [system]
 ---
 
 # XDG 用户目录改英文实体名

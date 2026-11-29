@@ -1,6 +1,8 @@
 ---
 name: fedora-ibus-rime-ice
 description: 在 Fedora（GNOME/Wayland）上安装、配置 ibus-rime + 雾凇拼音（rime-ice）。
+metadata:
+  types: [system]
 ---
 
 ## 安装 ibus-rime

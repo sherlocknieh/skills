@@ -81,6 +81,9 @@ usage() {
   create    内容创作
   other     其他（不装默认技能，需附具体技能名）
 
+场景成员来自各 SKILL.md 的 metadata.types，一个技能可标多个场景；
+global 只用于 global-skills/，setup 只用于 setup-skills/ 且不参与安装。
+
 选项:
   --source <目录>  技能仓库根目录（默认：本脚本的上两级）
   --dest <目录>    目标目录（默认：$PWD/.agents/skills；
@@ -134,66 +137,74 @@ normalize_scenario() {
   esac
 }
 
+# 技能的适用场景写在 SKILL.md 的 metadata.types；目录只决定存放位置。
+skill_types() {
+  awk -v SQ="'" '
+    NR == 1 { if ($0 ~ /^---[[:space:]]*$/) { fm = 1; next } else exit }
+    fm && /^---[[:space:]]*$/ { exit }
+    fm && /^metadata:[[:space:]]*$/ { meta = 1; next }
+    meta && /^[^[:space:]]/ { meta = 0 }
+    meta && /^[[:space:]]+types:[[:space:]]*\[/ {
+      line = $0
+      sub(/^[^[]*\[/, "", line)
+      sub(/\].*$/, "", line)
+      gsub(/[[:space:]]/, "", line)
+      gsub(/"/, "", line)
+      gsub(SQ, "", line)
+      n = split(line, a, ",")
+      out = ""
+      for (i = 1; i <= n; i++) {
+        if (a[i] == "") continue
+        out = (out == "" ? a[i] : out " " a[i])
+      }
+      print out
+      exit
+    }
+  ' "$1"
+}
+
+all_skills() {
+  local group file
+  for group in global-skills dev-skills learning-skills system-skills user-skills setup-skills; do
+    [[ -d $SOURCE_ROOT/$group ]] || continue
+    while IFS= read -r file; do
+      printf '%s\n' "${file#"$SOURCE_ROOT"/}"
+    done < <(find "$SOURCE_ROOT/$group" -mindepth 2 -maxdepth 2 -name SKILL.md -type f | LC_ALL=C sort)
+  done
+}
+
+validate_types() {
+  local rel types type
+  while IFS= read -r rel; do
+    types=$(skill_types "$SOURCE_ROOT/$rel")
+    [[ -n $types ]] || die "缺少 metadata.types: $rel"
+    for type in $types; do
+      case $type in
+        global|dev|system|learn|create|setup) ;;
+        *) die "未知技能类型: $rel -> $type（可选 global/dev/system/learn/create/setup）" ;;
+      esac
+    done
+    if [[ $rel == global-skills/* && $types != global ]]; then
+      die "global-skills/ 下的技能只能标 global: $rel（当前: $types）"
+    fi
+    if [[ $rel == setup-skills/* && $types != setup ]]; then
+      die "setup-skills/ 下的技能只能标 setup: $rel（当前: $types）"
+    fi
+  done < <(all_skills)
+}
+
 scenario_skills() {
-  case "$1" in
-    global) cat <<'EOF'
-global-skills/auto-init
-global-skills/project-init
-global-skills/doc-rules
-EOF
-      ;;
-    dev) cat <<'EOF'
-dev-skills/coding-rules
-dev-skills/comment-rules
-dev-skills/userscript-dev
-dev-skills/retro
-dev-skills/diagnosing-bugs
-dev-skills/wizard
-dev-skills/handoff
-learning-skills/research
-learning-skills/wait-what
-learning-skills/grilling
-EOF
-      ;;
-    system) cat <<'EOF'
-system-skills/bluetooth-dual-boot-problem
-system-skills/fedora-ibus-rime-ice
-system-skills/fedora-install-easyconnect
-system-skills/fedora-remote-desktop
-system-skills/gnome-clipboard-indicator-paste-fix
-system-skills/gnome-desktop-context-menus
-system-skills/inputactions-gnome-mouse-gesture-overlay
-system-skills/keyboard-lock-clean
-system-skills/linux-bluetooth-force-a2dp
-system-skills/linux-wifi-hotspot-concurrent
-system-skills/opencode-askpass
-system-skills/opencode-rules
-system-skills/opencode-service
-system-skills/rime-privacy-memory
-system-skills/xdg-user-dirs-english
-dev-skills/diagnosing-bugs
-learning-skills/research
-dev-skills/wizard
-learning-skills/wait-what
-EOF
-      ;;
-    learn) cat <<'EOF'
-learning-skills/teach
-learning-skills/research
-learning-skills/wait-what
-learning-skills/grilling
-EOF
-      ;;
-    create) cat <<'EOF'
-user-skills/deepseek-video-maker
-user-skills/pdf-toc-bookmarks
-learning-skills/research
-dev-skills/wizard
-EOF
-      ;;
-    other) : ;;
-    *) return 1 ;;
-  esac
+  local scenario=$1 rel types type
+  [[ $scenario == other ]] && return 0
+  while IFS= read -r rel; do
+    types=$(skill_types "$SOURCE_ROOT/$rel")
+    for type in $types; do
+      if [[ $type == "$scenario" ]]; then
+        printf '%s\n' "${rel%/SKILL.md}"
+        break
+      fi
+    done
+  done < <(all_skills)
 }
 
 while (($#)); do
@@ -253,6 +264,8 @@ done
 SOURCE_ROOT=$(cd -- "$SOURCE_ROOT" && pwd -P)
 [[ -f $SOURCE_ROOT/global-skills/project-init/link-skills.sh ]] \
   || die "源目录不像 skills 仓库: $SOURCE_ROOT（缺少 global-skills/project-init/）"
+
+validate_types
 
 if ((LIST_ONLY)); then
   printf '可用场景：\n'

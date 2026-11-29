@@ -1,6 +1,8 @@
 ---
 name: fedora-remote-desktop
 description: 维护 Fedora 44 / GNOME 50 (Wayland) 的远程桌面链路：GNOME RDP + 锁屏不断连扩展 + 路由器端口转发 + DuckDNS + Tailscale。适用于远程桌面连不上、锁屏后断连、连上黑屏、外网很慢、域名解析异常、公网 IP 变了、手机开热点后局域网地址每次重连都变，以及重建或回滚整套配置。关键词：远程桌面、RDP、3389、grdctl、gnome-remote-desktop、allowlockedremotedesktop、DuckDNS、端口转发、Tailscale、xfreerdp、锁屏断连、手机热点、局域网固定域名。
+metadata:
+  types: [system]
 ---
 
 # Fedora 远程桌面

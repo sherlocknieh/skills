@@ -1,6 +1,8 @@
 ---
 name: frontend-init
 description: 前端项目工程基线初始化：探测框架、包管理器与现有配置，补齐 Vite 开发默认值（server.open）、scripts、目录结构、lint/format 与测试脚手架，并衔接 dev-init 的 AGENTS.md 索引。适用于新建前端项目、项目接入 AI、缺少统一开发配置，或用户说「前端项目初始化」「按默认配置补全」。关键词：frontend-init、前端初始化、Vite、vite.config、server.open、自动打开浏览器、lint、prettier、eslint、biome、vitest、jest、测试脚手架、目录结构、工程模板。
+metadata:
+  types: [setup]
 ---
 
 # frontend-init

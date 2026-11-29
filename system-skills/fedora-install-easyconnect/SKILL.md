@@ -1,6 +1,8 @@
 ---
 name: fedora-install-easyconnect
 description: 在 Fedora（44+，GNOME/Wayland）上安装、修复、卸载深信服 EasyConnect SSLVPN 客户端。适用于 EasyConnect 一启动就段错误(SIGSEGV)、界面中文显示成"豆腐块"方框、dnf 安装 rpm 失败、需要重打二进制补丁或彻底卸载恢复系统。关键词：EasyConnect、深信服、SSLVPN、sangfor、rpm -ivh、gtk2、dbus-glib、harfbuzz、hb_ 符号、段错误、豆腐块、字体。
+metadata:
+  types: [system]
 ---
 
 # Fedora 安装/修复 EasyConnect

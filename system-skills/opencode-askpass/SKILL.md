@@ -1,6 +1,8 @@
 ---
 name: opencode-askpass
 description: 为 opencode 配置交互式密码对话框，并在 sudo/提权失败时决定走哪条路径。适用于需要弹框输入 sudo 或 ssh 密码、报「已设置 no new privileges 标志」、sudo-run 不可用、需要按固定格式报告 root 问题、或重新安装/卸载 askpass 时。关键词：askpass、zenity、sudo -A、sudo-run、NoNewPrivs、no new privileges、pkexec、提权失败、root 报告格式、SSH_ASKPASS。
+metadata:
+  types: [system]
 ---
 
 # OpenCode 密码交互设置

@@ -1,6 +1,8 @@
 ---
 name: comment-rules
 description: 写或改代码注释、评审注释质量时使用；解释目的与约束，不写步骤复述或变更史。
+metadata:
+  types: [dev]
 ---
 
 # comment-rules

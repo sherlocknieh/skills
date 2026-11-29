@@ -1,6 +1,8 @@
 ---
 name: linux-wifi-hotspot-concurrent
 description: 在 Linux 上让同一无线网卡同时连接 Wi-Fi 并提供热点（STA+AP 并发，hostapd + dnsmasq + nftables + NetworkManager），可选集成 GNOME 45+ 快速设置磁贴。适用于 Fedora、Debian、Ubuntu、Arch 等发行版；用于共享当前 Wi-Fi、热点脚本或 GNOME 磁贴。
+metadata:
+  types: [system]
 ---
 
 # Wi-Fi 与热点并发

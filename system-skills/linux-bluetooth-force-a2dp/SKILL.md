@@ -1,6 +1,8 @@
 ---
 name: linux-bluetooth-force-a2dp
 description: 修复蓝牙耳机默认连接成"免提/HFP"(音质差、单声道)而不是 A2DP 高保真的问题。适用于用户反馈某个蓝牙耳机(如 HUAWEI FreeBuds SE 3/SE 4)每次连接都走 headset-head-unit / HSP/HFP，或想让耳机永远只用 A2DP、彻底禁用免提与麦克风。关键词：蓝牙、免提、HFP、HSP、A2DP、WirePlumber、PipeWire、bluez5.roles。
+metadata:
+  types: [system]
 ---
 
 # 强制蓝牙耳机使用 A2DP

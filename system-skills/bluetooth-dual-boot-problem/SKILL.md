@@ -1,6 +1,8 @@
 ---
 name: bluetooth-dual-boot-problem
 description: 修复 Windows/Linux 多系统之间的蓝牙配对冲突。适用于用户反馈蓝牙耳机/手柄/鼠标等设备每次切换操作系统后都需要重新配对，或在 Windows 使用蓝牙后 Linux 无法连接/返回“Permission denied”/br-connection-canceled 的情况。覆盖经典蓝牙(BR/EDR, LinkKey)与低功耗蓝牙(BLE, LTK/IRK/EDIV/Rand)两类设备。关键词：蓝牙、双系统、配对、LinkKey、LTK、IRK、BLE、手柄、Xbox、耳机、bluetoothctl、btmon、BTHPORT。
+metadata:
+  types: [system]
 ---
 
 # 双系统蓝牙配对冲突修复

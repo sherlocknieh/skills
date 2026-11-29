@@ -1,6 +1,6 @@
 # setup-skills
 
-一次性初始化技能。只在环境变化或项目接入时用一次，不常驻，也不链入 `~/.agents/skills/global-skills`，所以它们的 name 和 description 不会出现在日常会话里。
+一次性初始化技能。只在环境变化或项目接入时用一次，不常驻，也不链入 `~/.agents/skills/global-skills`，所以它们的 name 和 description 不会出现在日常会话里。`SKILL.md` 的 `metadata.types` 标为 `setup`，`link-skills.sh` 不把它们装进项目。
 
 入口分两层：常驻的 [`global-skills/auto-init`](../global-skills/auto-init/) 负责自动检测、提议与全局提示词安装；常驻但平时只在用户手动触发时执行的 [`global-skills/project-init`](../global-skills/project-init/) 负责真正的项目初始化（Copilot 缺项目指令链接时由 `auto-init` 确认后调用补建）。
 

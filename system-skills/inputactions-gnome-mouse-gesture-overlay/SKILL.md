@@ -1,6 +1,8 @@
 ---
 name: inputactions-gnome-mouse-gesture-overlay
 description: 在 Fedora（GNOME/Wayland）上安装、配置、排查 InputActions 鼠标笔画手势，并用自建 GNOME Shell 扩展显示轨迹和实时动作名。适用于安装/重装、改手势或应用范围、手势不触发、overlay 不显示、托盘/服务异常、卸载等场景。关键词：InputActions、鼠标手势、stroke、overlay、GNOME、Mutter、Wayland、Easystroke、evdev、uinput、Fedora。
+metadata:
+  types: [system]
 ---
 
 # InputActions GNOME 手势

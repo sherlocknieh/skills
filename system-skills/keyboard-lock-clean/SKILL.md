@@ -1,6 +1,8 @@
 ---
 name: keyboard-lock-clean
 description: 在 Linux 桌面（含 Wayland）上临时锁定键盘，用于擦键盘/清灰时防止误触。提供 CLI（kbdlk）和 GTK4 图形界面（kbdlk-gui，应用列表里叫“键盘锁”），鼠标与触控板照常可用。也用于排查“锁定后某些键还有反应”（CapsLock、PrintScreen 截图、音量键漏锁、InputActions 抢占键盘）。适用于用户说“擦键盘时想锁住键盘”、“临时禁用键盘”、“键盘锁工具”、“有没有锁定键盘的小工具”、“键盘锁没覆盖所有按键”。关键词：擦键盘、锁定键盘、键盘锁、禁用键盘、锁键盘漏键、CapsLock、截图键、音量键、kbdlk、evdev、EVIOCGRAB、InputActions、input 组、Wayland、GTK4。
+metadata:
+  types: [system]
 ---
 
 # 临时锁定键盘（擦键盘用）

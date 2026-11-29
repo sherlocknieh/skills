@@ -1,6 +1,8 @@
 ---
 name: gnome-clipboard-indicator-paste-fix
 description: 修复 GNOME「Clipboard Indicator」扩展的两个独立问题：(1) 点条目粘贴不出来/粘出旧内容（必须手动删掉顶部条目才能继续粘贴，固定条目能粘、普通条目不能）；(2) 开着 open-at-cursor 用快捷键开菜单时，面板贴着光标却压在屏幕外（指针偏下时朝上开、底边对齐指针；指针居中时下半截被切掉）。适用于 paste-on-select 开启后无反应、条目能置顶但不粘贴、GTK4 应用里 Shift+Insert 无效、菜单超出屏幕/顶到屏幕外/朝上打开。关键词：Clipboard Indicator、clipboard-indicator@tudmotu.com、粘贴不出来、粘贴失败、删除顶部条目、置顶、paste-on-select、move-item-first、Shift+Insert、Ctrl+V、open-at-cursor、光标处打开菜单、菜单超出屏幕、BoxPointer、_reposition、Wayland、GNOME 51。
+metadata:
+  types: [system]
 ---
 
 # Clipboard Indicator 本地补丁

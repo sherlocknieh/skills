@@ -1,6 +1,8 @@
 ---
 name: rime-privacy-memory
 description: 管理本机 ibus-rime（雾凇拼音）的敏感词屏蔽与用户词典"记忆模型"：加删屏蔽词、临时显示、查看词频变化与使用模式、按临时/短期/长期分层衰减、开启或关闭权重写回、清空记忆。适用于用户说记忆清理、清理记忆、清词频、清空词库、屏蔽词、敏感词、权重变化、使用模式、记忆曲线、输入法老冒出某些词时。关键词：rime、ibus-rime、雾凇、词频、用户词典、记忆模型、记忆清理、屏蔽词、敏感词、权重变化、使用模式、rime-hide、rime-memory。
+metadata:
+  types: [system]
 ---
 
 # rime-privacy-memory

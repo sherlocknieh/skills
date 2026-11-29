@@ -3,6 +3,8 @@ name: teach
 description: "在当前工作区内教用户一项新技能或概念。"
 disable-model-invocation: true
 argument-hint: "What would you like to learn about?"
+metadata:
+  types: [learn]
 ---
 
 The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.

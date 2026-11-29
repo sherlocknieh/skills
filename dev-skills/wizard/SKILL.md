@@ -1,6 +1,8 @@
 ---
 name: wizard
 description: "生成一个交互式 bash 向导，引导用户完成只有他们本人才能执行的步骤。适用于配置基础设施、设置凭据或 CI 密钥、走查陌生的第三方控制台，或执行一次性迁移/切换时。不要用于代理自己就能完成的步骤。"
+metadata:
+  types: [dev, system, create]
 ---
 
 # Wizard

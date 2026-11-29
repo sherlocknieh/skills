@@ -18,8 +18,16 @@
 
 ## 2. frontmatter
 
-- 只保留 `name` 与 `description`。`name` 1–64 字符，仅小写字母/数字/连字符，且必须等于目录名；不一致时部分客户端会静默不加载。
+- 必备 `name` 与 `description`。`name` 1–64 字符，仅小写字母/数字/连字符，且必须等于目录名；不一致时部分客户端会静默不加载。
 - `description` 上限 1024 字符，必须写清「做什么」与「何时用」；常驻技能控制在两句话以内。
+- 用 `metadata.types` 声明适用场景，一个技能可标多个，`link-skills.sh` 据此生成场景清单：
+
+```yaml
+metadata:
+  types: [dev, system]
+```
+
+- 取值 `dev` / `system` / `learn` / `create`；`global` 只用于 `global-skills/`，`setup` 只用于 `setup-skills/`（不参与安装）。目录只决定存放位置，安装范围看类型。
 - 关键词有助匹配，但不要整段重复触发句；只收用户真实会说的话（「你好」「提交」「初始化项目」），不写内部术语（`按需加载`、`目录判定`）。
 
 ## 3. 正文
@@ -82,4 +90,4 @@ grep -oE '\]\(([^)#]+)\)' SKILL.md | sed -E 's/^\]\(//;s/\)$//' \
 两点需留意：
 
 - 全局安装把整个 `global-skills/` 链到 `~/.agents/skills/global-skills`，技能实际位于 `<skills-root>/global-skills/<skill>/SKILL.md`，比规范示例多一层。当前 VS Code 会话能发现，但只扫描一层的客户端可能漏载，换客户端后先验证。
-- 非标准 frontmatter 字段（如 `disable-model-invocation`、`argument-hint`）不会报错但可能被忽略；需要跨端时放进 `metadata`。
+- 非标准 frontmatter 字段（如 `disable-model-invocation`、`argument-hint`）不会报错但可能被忽略；自定义元数据统一放 `metadata`，本仓库用 `metadata.types` 标场景。

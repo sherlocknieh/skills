@@ -1,6 +1,8 @@
 ---
 name: dev-init
 description: 为项目建立 AI 协作基线：把 AGENTS-example.md 复制为项目 AGENTS.md（保留占位符），已有文件先备份、替换并合并旧内容。适用于新项目接入 AI、缺少 AGENTS.md 或文档约定与现状不符时。关键词：dev-init、AGENTS.md、项目初始化、AI 协作基线、合并。
+metadata:
+  types: [setup]
 ---
 
 # dev-init

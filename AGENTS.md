@@ -19,6 +19,7 @@
 
 - 先读目标 `SKILL.md` 与本次相关的 `references/`；入口只放路由、前置与边界，细节进 `references/`。
 - `description` 写清何时用、能做什么和中文关键词，保证自动匹配命中。
+- 每个 `SKILL.md` 用 `metadata.types` 声明适用场景（`dev`/`system`/`learn`/`create`；`global` 与 `setup` 专用），一个技能可标多个；场景清单由 `link-skills.sh` 读取，不在脚本里手写。
 - 同一事实只维护一处，其余用链接；技能与文档同轮更新，规范见 `doc-rules`。
 - 不复制技能正文到别处，不另存全局规则副本；新增技能前先确认现有技能不能承载。
 - 全局提示词只改 [`GLOBAL-AGENTS.md`](GLOBAL-AGENTS.md)；各 Agent 路径下都是软链，改真源即可。
@@ -38,6 +39,7 @@ bash -n global-skills/auto-init/scripts/selfcheck.sh
 bash -n global-skills/project-init/scripts/ensure-copilot-link.sh
 bash global-skills/auto-init/scripts/install-agents.sh --list
 bash global-skills/auto-init/scripts/selfcheck.sh
+bash global-skills/project-init/link-skills.sh --list
 ```
 
 - `check-docs.sh` 要求 0 错误；告警逐条判断，不新增。
