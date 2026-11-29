@@ -13,7 +13,7 @@ description: 常驻自动检测层（自动触发）：会话开场只打招呼�
 
 | 用户在做的事 | 读哪个 |
 | --- | --- |
-| 只打招呼、说「测试」、问全局提示词装好没 | [`references/greeting-check.md`](references/greeting-check.md) |
+| 只打招呼、说「测试」、问全局提示词/全局技能装好没 | [`references/greeting-check.md`](references/greeting-check.md) |
 | 出现具体任务，判断要不要加载领域技能 | [`references/skill-loading.md`](references/skill-loading.md) |
 | 说「提交」，或要判断项目是否已初始化 | [`references/submit-check.md`](references/submit-check.md) |
 | 判断当前目录能不能写项目文件、要不要临时加载 | [`references/path-safety.md`](references/path-safety.md) |
