@@ -49,7 +49,7 @@
 >   ```bash
 >   ln -s <仓库所在目录>/skills/AGENTS.md ~/.config/opencode/AGENTS.md
 >   ```
-> - 也可以直接跑脚本 (常见 Agent 批量安装)：
+> - 也可以直接跑脚本 (为常见 Agent 批量安装)：
 >   ```bash
 >   setup-skills/agents-init/install-agents.sh --list
 >   ```
@@ -57,16 +57,19 @@
 
 ## 3. 项目技能 & 项目提示词
 
-- 项目技能 `<project>/.agents/skills/`
-- 项目提示词 `<project>/AGENTS.md`
-- 初始化技能 [`setup-skills`](./setup-skills/)，不常驻；换机器、装新 Agent、项目首次接入时由手动触发的 `project-init` 按需读取
+本仓库只全局安装 2 个技能，其余技能可在具体项目下按需安装/临时加载; 项目提示词由具体的项目技能自动生成;
 
 > [!TIP] 安装步骤
 > 安装全局技能后:
-> - 在任意项目目录下明确说「初始化项目」，`project-init` 会按 `references/project-setup.md` 完成项目级技能与提示词的安装。
-> - 在非开发目录下无需手动初始化，打开会话直接开始工作，`auto-init` 会智能识别你的工作类型，帮你加载相关技能。
-> - 说「提交」时，`auto-init` 先检查项目是否已初始化；未初始化才弹窗问你要不要初始化。
+> - 在任意项目目录下说「你好」或「测试」或主动触发 `project-init` 技能，会根据项目场景交互式地完成项目技能的安装/临时加载。
+
+安装完成后, 项目目录下会出现两个文件/目录:
+
+- 项目技能路径: `<project>/.agents/skills/`
+- 项目提示词路径: `<project>/AGENTS.md`
 
 > [!NOTE] Copilot 特例
-> - `project-init` 后为什么会多一个 `<project>/.github/copilot-instructions.md` 文件？
-> - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
+> 安装后为什么会多一个 `<project>/.github/copilot-instructions.md` 符号链接文件？
+> - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；
+> - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
+> - 如果你不使用 Copilot, 可以自行删除此文件, 不影响其他 Agent 使用。
