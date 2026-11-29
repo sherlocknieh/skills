@@ -1,7 +1,5 @@
-# 本地参考资料（体积大，不随仓库分发）
-user-skills/deepseek-video-maker/第三方skill参考/
 __pycache__/
 *.pyc
 
-# 本机技能链接（绝对路径软链，不入库）
-.agents/
+# Copilot 本地链接（VS Code Copilot 会话自检恢复，不入库）
+.github/copilot-instructions.md

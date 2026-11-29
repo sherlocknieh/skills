@@ -73,4 +73,5 @@
 > 安装后为什么会多一个 `<project>/.github/copilot-instructions.md` 符号链接文件？
 > - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；
 > - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
+> - 该链接只在本机生效，会写入项目 `.gitignore`，不要提交；丢失时仅 VS Code Copilot 会话会自检恢复。
 > - 如果你不使用 Copilot, 可以自行删除此文件, 不影响其他 Agent 使用。

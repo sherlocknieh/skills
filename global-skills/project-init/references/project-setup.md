@@ -182,6 +182,13 @@ if [[ -e AGENTS.md || -L AGENTS.md ]]; then
   mkdir -p .github
   ln -sfn ../AGENTS.md .github/copilot-instructions.md
   readlink .github/copilot-instructions.md   # 应为 ../AGENTS.md
+  if ! grep -qxF '.github/copilot-instructions.md' .gitignore 2>/dev/null; then
+    [[ -s .gitignore ]] && printf '\n' >> .gitignore
+    printf '# Copilot 本地链接，不入库\n.github/copilot-instructions.md\n' >> .gitignore
+  fi
+  if git rev-parse --git-dir >/dev/null 2>&1; then
+    git rm --cached --ignore-unmatch .github/copilot-instructions.md >/dev/null
+  fi
 fi
 ```
 
@@ -190,6 +197,7 @@ fi
 - 「自动提交」小节是项目的固定约定，不是可选章节：骨架与 dev 模板都自带；已有 `AGENTS.md` 缺它时追加到末尾，已有则跳过（`grep -q '^## 自动提交'`）。
 - `AGENTS.md` 是符号链接时，追加到它指向的文件，不要替换链接本身。
 - `.github/copilot-instructions.md` 是 Copilot 项目指令的优先注入入口；用相对符号链接让它指向 `AGENTS.md`，避免重复维护指令正文。用户问起这个文件是什么时，再说明它是 Copilot 用来优先读取项目指令的入口，以及链接到 `AGENTS.md` 的作用。
+- 链接不入库：`.gitignore` 加该路径，已入库的用 `git rm --cached` 移出；仅 VS Code Copilot 会话按 [`copilot-link.md`](../../../setup-skills/references/copilot-link.md) 自检恢复，其他 Agent 跳过。
 - dev 场景的链接由 `dev-init` 建；若用户跳过 `dev-init`，本步结束时 `AGENTS.md` 与链接都未创建，报告里要写明。
 - 已有指向 `AGENTS.md` 的链接：跳过。
 - 已有实体文件：内容与 `AGENTS.md` 相同就替换成链接；不同则先 `cp` 到 `.github/copilot-instructions.md.bak.<日期>` 再替换，并在报告里写出备份路径。
@@ -231,6 +239,8 @@ ls -la .agents/skills
 ```bash
 readlink .github/copilot-instructions.md   # 应为 ../AGENTS.md
 readlink -f .github/copilot-instructions.md # 应等于项目根目录下的 AGENTS.md
+git ls-files --error-unmatch .github/copilot-instructions.md 2>/dev/null && echo '错误：链接仍在版本库'
+git check-ignore -q .github/copilot-instructions.md && echo '已忽略，未入库'
 ```
 
 项目 `AGENTS.md`、其中的「自动提交」小节与 Copilot 链接由第 7 步处理；`dev` 场景由第 8 步 `dev-init` 复制模板时一并建好。收尾必须校验：缺小节就按第 7 步的追加命令补上；缺文件（如跳过 `dev-init`）就按最小骨架补建，再建 Copilot 链接。

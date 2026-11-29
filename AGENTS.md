@@ -23,6 +23,12 @@
 - 不复制技能正文到别处，不另存全局规则副本；新增技能前先确认现有技能不能承载。
 - 全局提示词只改 [`GLOBAL-AGENTS.md`](GLOBAL-AGENTS.md)；各 Agent 路径下都是软链，改真源即可。
 
+## VS Code Copilot 自检
+
+仅当会话是 VS Code Copilot（`AI_AGENT` 同时含 `copilot` 与 `vscode`）时执行；其他 Agent 跳过。
+
+- `.github/copilot-instructions.md` 是本地链接，已忽略、不入库；缺失或指向错误时按 [`setup-skills/references/copilot-link.md`](setup-skills/references/copilot-link.md) 恢复。
+
 ## 验证
 
 ```bash
