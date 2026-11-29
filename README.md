@@ -15,15 +15,17 @@
 | Codex | `~/.codex/AGENTS.md` |
 | ... |... |
 
-我打算让所有 Agent 都加载同一份全局提示词， 以本仓库下的 `AGENTS.md` 为唯一源文件，按需链接到各 Agent 的默认路径下：
+我打算让所有 Agent 都加载同一份全局提示词;
+以本仓库下的 `AGENTS.md` 为唯一源文件，按需链接到各 Agent 的默认路径下：
 
-- 以 OpenCode 为例：
-```bash
-ln -s <仓库所在目录>/skills/AGENTS.md ~/.config/opencode/AGENTS.md
-```
+> [!NOTE] 手动安装
+> - 以 OpenCode 为例：
+>   ```bash
+>   ln -s <仓库所在目录>/skills/AGENTS.md > ~/.config/opencode/AGENTS.md
+>   ```
 
 > [!TIP] 自动安装
-> - 用任意 Agent 打开本仓库，让它读取并执行 `agents-init` 技能，即可交互式地完成安装。
+> - 用任意 Agent 打开本仓库，让它读取并执行 `agents-init` 技能，可自动检测并完成链接安装。
 
 > [!WARNING] 移动仓库位置
 > - 创建符号链接后，移动或重命名仓库导致路径变化时，符号链接会失效。变化后需重新安装一次。
@@ -35,15 +37,14 @@ ln -s <仓库所在目录>/skills/AGENTS.md ~/.config/opencode/AGENTS.md
 
 故只选了三个技能：`agents-init`、`project-init` 和 `skills-init` 做全局技能，其他技能都属于项目技能，由具体项目按需安装。
 
-### 手动安装
+> [!NOTE] 手动安装
+> - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
+> - 只需把 `global-skills` 目录链接过去即可：
+>    ```bash
+>    ln -sfn <仓库所在目录>/skills/global-skills/ ~/.agents/skills/
+>    ```
+> - 安装后得到 `~/.agents/skills/global-skills/` 符号链接。
 
-只需把 `global-skills` 目录链接到 `~/.agents/skills/global-skills` 即可：
-
-```bash
-ln -sfn <仓库所在目录>/skills/global-skills/ ~/.agents/skills/
-```
-
-各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
 
 > [!TIP] 自动安装
 > - 用任意 Agent 打开本仓库，让它读取并执行 `skills-init` 技能进行自动安装。
@@ -61,13 +62,11 @@ ln -sfn <仓库所在目录>/skills/global-skills/ ~/.agents/skills/
 - 项目技能 `<project>/.agents/skills/`
 - 项目提示词 `<project>/AGENTS.md`
 
-> [!NOTE] VSCode 特例
-> - 各主流 Agent 都支持读取 `<project>/AGENTS.md` 作为项目提示词；
-> - 但 VSCode Copilot 对该文件的加载会有延迟，会出现先读代码后读规则的情况；想保证提示词总被注入到会话顶部，可以把 `<project>/AGENTS.md` 软链接到 `<project>/.github/copilot-instructions.md`，Copilot 对它的加载优先级更高；
-> - 反过来链接也可以；
-> - 我选择以 `<project>/AGENTS.md` 为源文件， `<project>/.github/copilot-instructions.md` 为符号链接。
-
 > [!TIP] 安装步骤
-> 全局技能安装后:
-> - 在任意项目下使用 `project-init` 技能完成项目相关技能与提示词的安装。
-> - 在任意目录下打开会话直接开始工作, `skills-init` 技能会智能识别你的需求, 并提示你是否加载相关技能。
+> 安装全局技能后:
+> - 在任意项目目录下使用 `project-init` 技能完成项目级技能与提示词的安装。
+> - 在非开发目录下无需手动初始化，打开会话直接开始工作, `skills-init` 技能会智能识别你的工作类型, 帮你加载相关技能。
+
+> [!NOTE] Copilot 特例
+> - `project-init` 后为什么会多一个 `<project>/.github/copilot-instructions.md` 文件？
+> - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个符号链接, 用来保证提示词被注入到会话顶部。
