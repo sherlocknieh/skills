@@ -49,7 +49,7 @@
 >   ```bash
 >   ln -s <仓库所在目录>/skills/AGENTS.md ~/.config/opencode/AGENTS.md
 >   ```
-> - 也可以直接跑脚本：
+> - 也可以直接跑脚本 (常见 Agent 批量安装)：
 >   ```bash
 >   setup-skills/agents-init/install-agents.sh --list
 >   ```
