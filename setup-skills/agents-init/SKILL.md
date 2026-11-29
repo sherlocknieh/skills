@@ -5,10 +5,10 @@ description: 一次性引导（非常驻）：把仓库根目录的唯一 AGENTS
 
 ## 0. 使用场景
 
-本技能放在 `setup-skills/`，**不常驻**：它的 name 和 description 不会出现在日常会话里，也不会因为一句「你好」被触发。需要时按下列任一方式进来：
+本技能放在 `setup-skills/`，**不常驻**：它的 name 和 description 不会出现在日常会话里。原来自动触发的问候自检（「你好」「测试」）已交给常驻的 `skills-init`，本技能只负责执行安装。需要时按下列任一方式进来：
 
+- `skills-init` 引导：问候自检发现当前 Agent 没装好、或用户要安装/修复/卸载全局提示词时，它会把入口指到这里。
 - 用户点名：说「执行 agents-init」「安装全局 AGENTS.md」「修一下全局提示词链接」。
-- `skills-init` 引导：用户要安装、修复或卸载全局提示词时，它会把入口指到这里。
 - 直接在仓库里跑脚本，不必加载本技能正文：`setup-skills/agents-init/install-agents.sh`。
 
 典型时机：新机器首次配置、安装了一个新的 Agent、仓库目录改名或搬家导致软链失效。

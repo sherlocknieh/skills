@@ -2,7 +2,7 @@
 
 一次性初始化技能。只在环境变化或项目接入时用一次，不常驻，也不链入 `~/.agents/skills/global-skills`，所以它们的 name 和 description 不会出现在日常会话里。
 
-入口是常驻的 [`global-skills/skills-init`](../global-skills/skills-init/)：用户说「初始化项目」「安装全局 AGENTS.md」「提交」时，它判断后临时读取下面对应的 `SKILL.md`。也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
+入口是常驻的 [`global-skills/skills-init`](../global-skills/skills-init/)：用户说「你好」「测试」时它先自检当前 Agent 的全局提示词，没装好才转到这里；说「初始化项目」「安装全局 AGENTS.md」「提交」时同样由它判断后临时读取下面对应的 `SKILL.md`。也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
 
 | 技能 | 用途 | 何时用 |
 | --- | --- | --- |

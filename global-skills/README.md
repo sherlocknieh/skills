@@ -12,7 +12,7 @@ global-skills/skills-init/link-skills.sh --scenario global
 
 只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`）。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。
 
-链入后新开一个 Agent 会话：说「初始化项目」或「提交」时由 `skills-init` 判断并转到 `setup-skills/project-init`；出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）时，`skills-init` 会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
+链入后新开一个 Agent 会话：只说「你好」「测试」时，`skills-init` 会自检当前 Agent 的全局提示词，已装好就回一句已就绪、没装好才弹窗；说「初始化项目」或「提交」时转到 `setup-skills/project-init`；出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）时，它会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
 
 ## 准入判据
 

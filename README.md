@@ -1,4 +1,4 @@
-# 我的 AGENTS.md 与 skills 备份
+# 我的 skills 与 AGENTS.md 备份
 
 
 ## 1. 安装全局提示词: [AGENTS.md](./AGENTS.md)
@@ -54,6 +54,7 @@
 
 > [!TIP] 自动安装
 > - 用任意 Agent 打开本仓库，让它读取并执行 `skills-init` 技能进行自动安装。
+> - 装好后在新会话里说「你好」或「测试」，`skills-init` 会自检当前 Agent 的全局提示词；没装好才弹窗，装好就只回一句已就绪。
 
 
 ## 三、项目技能 & 项目提示词
