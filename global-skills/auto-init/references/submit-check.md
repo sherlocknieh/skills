@@ -2,8 +2,7 @@
 
 适用：用户说「提交」或「commit」。只判断项目有没有初始化，不代做初始化；唯一例外是 Copilot 会话缺 `.github/copilot-instructions.md` 时自动补建。
 
-1. 当前仓库是技能源仓库（根目录同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh`）时，直接提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件；Copilot 会话缺 `.github/copilot-instructions.md` 时先按第 2 步补建再提交。
-2. 其他项目里，手动说「提交」说明项目可能还没初始化自动提交约定，先确认三项：
+1. 手动说「提交」说明项目可能还没初始化自动提交约定，先确认三项：
 
 ```bash
 grep -q '^## 自动提交' AGENTS.md && echo rules-ok

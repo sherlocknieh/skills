@@ -88,7 +88,7 @@ usage() {
   --copy           复制技能内容而不是建符号链接；目标已存在时跳过，不覆盖
   --dry-run        只打印动作，不写文件
   --force          允许写入用户特殊目录（家目录、XDG 用户目录等）；
-                   系统目录与技能源仓库内部始终拒绝
+                   系统目录始终拒绝
   --list           列出场景及对应技能
   -h, --help       显示帮助
 
@@ -372,11 +372,6 @@ GLOBAL_HOME_DEST=$(resolve_path "${HOME:-/nonexistent}/.agents/skills")
 if system_dest_forbidden "$DEST_REAL"; then
   die "目标位于系统目录，拒绝写入: $DEST_ROOT"
 fi
-
-case "$DEST_REAL" in
-  "$SOURCE_ROOT"|"$SOURCE_ROOT"/*)
-    die "目标不能位于技能源仓库内: $DEST_ROOT（请换一个项目目录）" ;;
-esac
 
 if ! ((ONLY_GLOBAL)); then
   case "$DEST_REAL" in

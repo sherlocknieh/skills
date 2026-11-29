@@ -6,15 +6,14 @@
 
 | 角色 | 判定 | 允许的动作 | 不允许 |
 | --- | --- | --- | --- |
-| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能与项目级 `AGENTS.md`（含 Copilot 链接）、同步文档、提交 | 在仓库内建 `.agents/skills/`；把根 `GLOBAL-AGENTS.md` 换成项目模板 |
-| 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功，且不是源仓库 | 链接安装项目技能；建 `AGENTS.md` 与 Copilot 链接 | 写仓库外的用户配置 |
+| 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功 | 链接安装项目技能；建 `AGENTS.md` 与 Copilot 链接 | 写仓库外的用户配置 |
 | 非项目目录 | 既不是仓库，也不是特殊目录 | 临时加载；只产出本次任务文件 | 建 `.agents/skills/`、`AGENTS.md` |
 | 用户特殊目录 | `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |
 | 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、建 `.agents/` |
 
 `~/.agents/skills` 是全局技能安装点：只允许 `link-skills.sh --scenario global` 写 `global-skills` 一条链接。`~/.config/opencode` 等是 Agent 配置目录：全局提示词只按 [`install-global.md`](install-global.md) 写，其余配置由 `opencode-init` 写。
 
-Copilot 会话缺 `.github/copilot-instructions.md` 时，技能源仓库与项目仓库内可自动转 `project-init` 补建；特殊目录与系统目录仍只提示、不初始化。
+Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内可自动转 `project-init` 补建；特殊目录与系统目录仍只提示、不初始化。
 
 ## 判定顺序
 
@@ -49,7 +48,6 @@ esac
 | 在 `~/.config/opencode` 改配置 | 不初始化项目 | 临时读 `setup-skills/opencode-init`，先备份 |
 | 在 `~/.agents/skills` 修全局技能 | 不逐技能建链接 | `link-skills.sh --scenario global` |
 | 在 `/etc`、`/usr` 改系统 | 不写项目文件 | 按 system 技能，`sudo -A`，最小改动 |
-| 在源仓库里维护技能 | 建 `.agents/skills/`、替换根 `GLOBAL-AGENTS.md` | 直接改文件、同步文档、提交；项目规则写 `AGENTS.md` |
 
 ## 从子目录启动
 
@@ -68,7 +66,7 @@ TARGET=$(git -C "${START_DIR:-$PWD}" rev-parse --show-toplevel 2>/dev/null \
 
 > 当前目录是 <角色>，不按项目初始化；本次改用临时加载，不写任何文件。
 
-用户明确要求在该目录初始化时，先说明风险。脚本只对用户特殊目录接受 `--force`；系统目录与技能源仓库内部始终拒绝。
+用户明确要求在该目录初始化时，先说明风险。脚本只对用户特殊目录接受 `--force`；系统目录始终拒绝。
 
 ## 相关
 

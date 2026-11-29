@@ -26,7 +26,7 @@
 global-skills/project-init/link-skills.sh --scenario global
 ```
 
-只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`），三个技能一起暴露。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录、系统目录与技能源仓库内部；`--force` 只对用户特殊目录生效，系统目录与源仓库始终拒绝。
+只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`），三个技能一起暴露。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录与系统目录；`--force` 只对用户特殊目录生效，系统目录始终拒绝。
 
 链入后新开一个 Agent 会话：
 

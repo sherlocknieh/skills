@@ -46,7 +46,7 @@ PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-ini
 "$PROJECT_INIT/link-skills.sh" --scenario dev
 ```
 
-目标默认为当前项目的 `.agents/skills`；脚本会拒绝 `$HOME`、XDG 配置目录、系统目录与源仓库内部，特殊目录请改用临时加载。`global` 场景只能单独使用，全局场景与 `~/.agents/skills/global-skills` 由 [`global-install.md`](global-install.md) 单独管理。
+目标默认为当前项目的 `.agents/skills`；脚本会拒绝 `$HOME`、XDG 配置目录与系统目录，特殊目录请改用临时加载。`global` 场景只能单独使用，全局场景与 `~/.agents/skills/global-skills` 由 [`global-install.md`](global-install.md) 单独管理。
 
 ## 4. 确认目标项目
 
@@ -62,7 +62,6 @@ fi
 printf '目标项目根: %s\n' "$TARGET"
 ```
 
-- 技能源仓库（含 `global-skills/project-init/link-skills.sh`）→ 跳过第 3、5、6 步；只补自身 `AGENTS.md` 与 Copilot 链接（第 7、9 步），不建 `.agents/skills/`、不改根 `GLOBAL-AGENTS.md`。
 - `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录、`/etc`、`/usr`、`/opt` → 停，建议改用临时加载；不写任何项目文件。
 - 从子目录启动 → 用上面解析出的 `$TARGET`，项目文件写仓库根，不写到 `$PWD`。
 - 都不是 → 按非项目目录处理，不建 `.agents/`，只能临时加载。
@@ -114,7 +113,7 @@ PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-ini
 
 - `--dest` 只在不能 `cd` 到项目根时用
 - `--dry-run` 先看将执行的动作
-- `--force` 只在用户明确要求于用户特殊目录（家目录、XDG 用户目录）初始化时用；系统目录与源仓库内部始终拒绝，加 `--force` 也无效
+- `--force` 只在用户明确要求于用户特殊目录（家目录、XDG 用户目录）初始化时用；系统目录始终拒绝，加 `--force` 也无效
 - 默认用绝对路径建链接；不要改成相对路径，否则仓库移动后会断
 - `--copy` 复制成项目自有副本，可修改、可提交；目标已存在（含符号链接）时跳过，不覆盖。复制后仓库更新不会同步，需要更新时先备份项目内改动，再删目录重新复制
 - 目标同名实体目录不会被覆盖；先和用户确认其中内容，再决定是否备份移走
