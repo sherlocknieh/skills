@@ -21,11 +21,15 @@
 > [!NOTE] 手动安装
 > - 以 OpenCode 为例：
 >   ```bash
->   ln -s <仓库所在目录>/skills/AGENTS.md > ~/.config/opencode/AGENTS.md
+>   ln -s <仓库所在目录>/skills/AGENTS.md ~/.config/opencode/AGENTS.md
 >   ```
 
 > [!TIP] 自动安装
-> - 用任意 Agent 打开本仓库，让它读取并执行 `agents-init` 技能，可自动检测并完成链接安装。
+> - 用任意 Agent 打开本仓库，让它读取并执行 `setup-skills/agents-init` 技能，可自动检测并完成链接安装。
+> - 也可以直接跑脚本：
+>   ```bash
+>   setup-skills/agents-init/install-agents.sh --list
+>   ```
 
 > [!WARNING] 移动仓库位置
 > - 创建符号链接后，移动或重命名仓库导致路径变化时，符号链接会失效。变化后需重新安装一次。
@@ -35,7 +39,9 @@
 
 全局技能的 name 和 description 会暴露给所有 Agent、所有项目和所有会话；
 
-故只选了三个技能：`agents-init`、`project-init` 和 `skills-init` 做全局技能，其他技能都属于项目技能，由具体项目按需安装。
+故只选了两个技能：`project-init` 和 `skills-init` 做全局技能，其他技能都属于项目技能，由具体项目按需安装。
+
+`agents-init` 虽然与全局提示词相关，但只在换机器、装新 Agent、仓库搬家或修链时用一次，频率低且带「你好」这类高频误触发词，已下沉到 [`setup-skills`](./setup-skills/)，不常驻。
 
 > [!NOTE] 手动安装
 > - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
@@ -61,6 +67,7 @@
 
 - 项目技能 `<project>/.agents/skills/`
 - 项目提示词 `<project>/AGENTS.md`
+- 一次性引导技能 [`setup-skills`](./setup-skills/)，不常驻，换机器 / 新装 Agent / 仓库搬家时才执行
 
 > [!TIP] 安装步骤
 > 安装全局技能后:

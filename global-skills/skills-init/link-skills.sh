@@ -89,7 +89,6 @@ normalize_scenario() {
 scenario_skills() {
   case "$1" in
     global) cat <<'EOF'
-global-skills/agents-init
 global-skills/project-init
 global-skills/skills-init
 EOF

@@ -20,7 +20,15 @@ SKILLS_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/skills-init/
 
 `--scenario global` 只产出这一条目录链接，等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`，顺带清掉旧版留下的逐技能散链接。仓库换路径后重跑该命令即可恢复，不要逐个修链接。
 
-仓库根目录需要同时包含 `AGENTS.md` 与 `global-skills/skills-init/`。全局只暴露 `global-skills` 这一层，所以该目录只放常驻技能；全局提示词由 `agents-init` 管理，领域技能按需安装到项目，不要把整个技能仓库链入全局目录。
+仓库根目录需要同时包含 `AGENTS.md` 与 `global-skills/skills-init/`。全局只暴露 `global-skills` 这一层，所以该目录只放常驻技能，领域技能按需安装到项目，不要把整个技能仓库链入全局目录。
+
+## 全局提示词
+
+全局 `AGENTS.md` 由一次性技能 `setup-skills/agents-init` 负责，它**不常驻**，也不要装进 `~/.agents/skills`。用户要安装、修复或卸载全局提示词，或发现某 Agent 读不到全局规则时：
+
+1. 按本文「定位源仓库」拿到 `$REPO_ROOT`；
+2. 临时读取 `$REPO_ROOT/setup-skills/agents-init/SKILL.md`，按它的步骤执行（不建链接）；
+3. 只想快速动手时，直接跑 `$REPO_ROOT/setup-skills/agents-init/install-agents.sh --list` 查看状态。
 
 ## 何时判断
 

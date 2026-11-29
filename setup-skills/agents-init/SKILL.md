@@ -1,12 +1,17 @@
 ---
 name: agents-init
-description: 安装/修复全局提示词：把唯一全局 AGENTS.md 以符号链接方式装到常见 Agent 支持的全局提示词路径下。触发关键词：你好、hi、hello、测试、初始化、agents-init、全局 AGENTS.md、全局提示词、全局规则。
+description: 一次性引导（非常驻）：把仓库根目录的唯一 AGENTS.md 以符号链接装到各 Agent 的全局提示词路径，或卸载。只在换机器、装新 Agent、仓库搬家或修链时用一次。关键词：agents-init、全局 AGENTS.md、全局提示词、全局规则、安装全局提示词、修链。
 ---
 
-## 0. 触发场景
+## 0. 使用场景
 
-- 用户从 github 下载了本仓库, 手动触发此技能, 为已存在的 Agent 安装全局提示词。
-- 用户安装了新的 Agent, 首次使用该 Agent 进行会话时，自动触发此技能, 为该 Agent 安装全局提示词。
+本技能放在 `setup-skills/`，**不常驻**：它的 name 和 description 不会出现在日常会话里，也不会因为一句「你好」被触发。需要时按下列任一方式进来：
+
+- 用户点名：说「执行 agents-init」「安装全局 AGENTS.md」「修一下全局提示词链接」。
+- `skills-init` 引导：用户要安装、修复或卸载全局提示词时，它会把入口指到这里。
+- 直接在仓库里跑脚本，不必加载本技能正文：`setup-skills/agents-init/install-agents.sh`。
+
+典型时机：新机器首次配置、安装了一个新的 Agent、仓库目录改名或搬家导致软链失效。
 
 
 ## 1. 检测
