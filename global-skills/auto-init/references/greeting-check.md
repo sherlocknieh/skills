@@ -35,11 +35,15 @@
 | `未提交改动：0` | 不必单说，跟目录角色那句带过 |
 | `未提交改动：N` | 报 N，最多点 3 个文件名；等用户说「提交」再走 [`submit-check.md`](submit-check.md) |
 | `skills-ok：否` 或 `rules-ok：否` | 「项目尚未初始化，需要时走 `project-init`」，只提示不弹窗 |
-| `copilot-ok：否`，且 Agent 段为 `vscode copilot` | 弹窗确认后运行 `~/.agents/skills/global-skills/project-init/scripts/ensure-copilot-link.sh`，成功后补一句「已补建 Copilot 指令链接」 |
+| `copilot-ok：否`，且 Agent 段为 `vscode copilot` | 弹窗确认后按下方命令补建并验证，成功后补一句「已补建 Copilot 指令链接」 |
 | `copilot-ok：否`，其他 Agent | 只提示，不补建 |
 
+一条命令完成补建与验证，失败即报错，无需预检：
+
+```bash
+S=~/.agents/skills/global-skills/project-init/scripts/ensure-copilot-link.sh
+"$S" && readlink .github/copilot-instructions.md \
+  && git --no-pager status --short -- .github/copilot-instructions.md
+```
+
 `copilot-ok` 只认指向 `../AGENTS.md` 的符号链接：缺失、实体文件、指向别处都算未初始化。补建只运行脚本，不加载 `project-init` 技能。
-
-## 4. 汇报
-
-纯问候不必长篇：全局提示词、技能链接、目录角色、项目情况各一句即可。一旦执行安装，按 [`install-global.md`](install-global.md) 的「汇报」只讲实际发生的事。
