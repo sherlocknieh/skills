@@ -1,6 +1,6 @@
 # 项目初始化编排
 
-本文件是 `project-init` 的详细流程，用户手动触发；Copilot 会话缺项目指令链接时由 `auto-init` 直接运行 `scripts/ensure-copilot-link.sh`，不读本文件；只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
+本文件是 `project-init` 的详细流程，只在用户要求初始化项目、切换项目类型或重建项目链接时读取；Copilot 会话缺项目指令链接由 `auto-init` 直接运行 `scripts/ensure-copilot-link.sh`。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
 
 职责：初始化项目范围内的技能与提示词。
 
@@ -11,7 +11,7 @@
 
 全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `GLOBAL-AGENTS.md` 由 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 管理。本流程只处理项目级技能与 `AGENTS.md`。
 
-分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测；唯 Copilot 会话缺 `.github/copilot-instructions.md` 时由 `auto-init` 运行 `scripts/ensure-copilot-link.sh`，不进本流程。
+分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测；Copilot 会话缺 `.github/copilot-instructions.md` 时由 `auto-init` 运行 `scripts/ensure-copilot-link.sh`，属于本流程之外的单点修复。
 
 ## 何时执行
 

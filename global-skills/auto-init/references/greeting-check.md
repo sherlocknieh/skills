@@ -2,11 +2,9 @@
 
 适用：用户开场只说「你好」「hi」「hello」「测试」，或问「全局提示词装好了吗」「全局技能装好了吗」。
 
-一条只读脚本拿全事实，安装仍在用户确认后按 [`install-global.md`](install-global.md) 执行。每个会话最多一次；用户选过「跳过」就不再问。
+一条只读脚本拿全事实，安装只在用户确认后按 [`install-global.md`](install-global.md) 执行。每个会话最多一次；用户选过「跳过」就不再问。
 
 ## 1. 跑自检
-
-脚本自定位仓库，不需要先算 `$REPO_ROOT`：
 
 ```bash
 ~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh

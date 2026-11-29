@@ -2,7 +2,7 @@
 
 Copilot 会读 `AGENTS.md`，但不保证最先加载；`.github/copilot-instructions.md` 保证最先注入。为它建指向项目 `AGENTS.md` 的相对符号链接，不复制正文。
 
-实现只有一处：`global-skills/project-init/scripts/ensure-copilot-link.sh`。脚本幂等：已就位直接结束；实体文件先备份成 `.bak.<日期>` 再替换；自动补 `.gitignore`、`git rm --cached`，最后校验指向；拒绝系统目录与用户特殊目录。
+链接与忽略规则统一由 `global-skills/project-init/scripts/ensure-copilot-link.sh` 处理。脚本幂等：已就位直接结束；实体文件先备份成 `.bak.<日期>` 再替换；自动补 `.gitignore`、`git rm --cached`，最后校验指向；拒绝系统目录与用户特殊目录。
 
 ```bash
 ~/.agents/skills/global-skills/project-init/scripts/ensure-copilot-link.sh [--dry-run] [目录]
