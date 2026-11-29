@@ -18,7 +18,7 @@
 - `auto-init/scripts/`：`install-agents.sh`（全局提示词安装/检测）、`selfcheck.sh`（问候/测试一次性自检）
 - `project-init/scripts/`：`ensure-copilot-link.sh`（幂等补建项目 Copilot 指令链接）
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
-- `doc-rules/references/`：`skill-authoring`
+- `doc-rules/references/`：`writing-rules` / `skill-authoring` / `agents-authoring`
 - 共用脚本：`project-init/link-skills.sh`
 
 在仓库根目录运行：
