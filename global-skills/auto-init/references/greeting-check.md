@@ -46,13 +46,16 @@ git -C "$TARGET" status --short | wc -l
 git -C "$TARGET" status --short | head -3
 test -d "$TARGET/.agents/skills" && echo skills-ok
 grep -q '^## 自动提交' "$TARGET/AGENTS.md" 2>/dev/null && echo rules-ok
+[[ -L "$TARGET/.github/copilot-instructions.md" && $(readlink "$TARGET/.github/copilot-instructions.md") == ../AGENTS.md ]] && echo copilot-ok
 ```
 
 | 看到的情况 | 补的一句 |
 | --- | --- |
 | 工作区干净 | 不必单说，跟目录角色那句带过 |
 | 有未提交改动 | 「工作区有 N 处未提交改动」；最多点 3 个文件名，等用户说「提交」再走 [`submit-check.md`](submit-check.md) |
-| 项目仓库且 `skills-ok`、`rules-ok` 任一缺失 | 「项目尚未初始化，需要时走 `project-init`」，问候场景只提示不弹窗 |
+| 项目仓库且 `skills-ok`、`rules-ok`、`copilot-ok` 任一缺失 | 「项目尚未初始化，需要时走 `project-init`」，问候场景只提示不弹窗 |
 | 技能源仓库 | 只报工作区状态，不谈项目初始化 |
+
+`copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化；其他 Agent 跳过这一项。
 
 7. 纯问候不必长篇汇报，全局提示词、技能链接、目录角色、项目情况各一句即可；一旦执行安装，按 `agents-init` 第 5 节只讲实际发生的事。
