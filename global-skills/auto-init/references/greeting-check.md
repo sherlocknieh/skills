@@ -53,9 +53,10 @@ grep -q '^## 自动提交' "$TARGET/AGENTS.md" 2>/dev/null && echo rules-ok
 | --- | --- |
 | 工作区干净 | 不必单说，跟目录角色那句带过 |
 | 有未提交改动 | 「工作区有 N 处未提交改动」；最多点 3 个文件名，等用户说「提交」再走 [`submit-check.md`](submit-check.md) |
-| 项目仓库且 `skills-ok`、`rules-ok`、`copilot-ok` 任一缺失 | 「项目尚未初始化，需要时走 `project-init`」，问候场景只提示不弹窗 |
-| 技能源仓库 | 只报工作区状态，不谈项目初始化 |
+| 项目仓库且 `skills-ok`、`rules-ok` 缺失，或非 Copilot 会话缺 `copilot-ok` | 「项目尚未初始化，需要时走 `project-init`」，问候场景只提示不弹窗 |
+| Copilot 会话只有 `copilot-ok` 缺失 | 自动转 `project-init` 补建 `.github/copilot-instructions.md`，不弹窗，补完只补一句「已自动补建 Copilot 指令链接」 |
+| 技能源仓库 | 只报工作区状态，不谈项目初始化；Copilot 会话缺 `copilot-ok` 时自动转 `project-init` 补链接，其他 Agent 只提示 |
 
-`copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化；其他 Agent 跳过这一项。
+`copilot-ok` 仅 Copilot 会话（第 2 步 `--detect` 报 `vscode copilot`）要求：`.github/copilot-instructions.md` 必须是指向 `../AGENTS.md` 的符号链接，缺失、实体文件或指向别处都算未初始化。Copilot 会话检测到未初始化时，按 [`project-setup.md`](../../project-init/references/project-setup.md) 第 7 步自动转 `project-init` 补建，不弹窗；其他 Agent 跳过这一项，只提示不补建。
 
 7. 纯问候不必长篇汇报，全局提示词、技能链接、目录角色、项目情况各一句即可；一旦执行安装，按 `agents-init` 第 5 节只讲实际发生的事。

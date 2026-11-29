@@ -7,10 +7,10 @@
 | 技能 | 定位 | 负责 |
 | --- | --- | --- |
 | `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件 |
-| `project-init` | 用户手动触发的入口 | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局技能、安装/修复全局 `GLOBAL-AGENTS.md` |
+| `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 自动转入） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局技能、安装/修复全局 `GLOBAL-AGENTS.md` |
 | `doc-rules` | 通用规范，常驻 | 写项目文档、技能文档时提供统一的写作与同步规则 |
 
-`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
+`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时自动转 `project-init` 补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
 
 三个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
 
@@ -31,7 +31,7 @@ global-skills/project-init/link-skills.sh --scenario global
 
 - 只说「你好」「测试」：`auto-init` 自检当前 Agent 的全局提示词，已装好就回一句已就绪，没装好才弹窗。
 - 出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）：`auto-init` 识别工作类型，提议临时加载、链接安装或复制安装对应场景的技能。
-- 说「提交」：`auto-init` 检查项目是否已初始化，未初始化才弹窗。
+- 说「提交」：`auto-init` 检查项目是否已初始化，未初始化才弹窗；Copilot 会话缺项目指令链接时直接自动补建。
 - 说「初始化项目」或点名 `project-init`：`project-init` 读取 `references/project-setup.md` 执行完整初始化。
 
 ## 准入判据
@@ -49,7 +49,7 @@ global-skills/project-init/link-skills.sh --scenario global
 | 技能 | 为什么常驻 |
 | --- | --- |
 | `auto-init` | 自动检测入口：问候自检、工作类型识别、按需加载提议、提交前检查、目录判定 |
-| `project-init` | 手动初始化入口：项目初始化、全局技能安装、全局提示词安装 |
+| `project-init` | 初始化入口：手动触发；Copilot 缺项目指令链接时由 `auto-init` 自动转入 |
 | `doc-rules` | 通用规范：项目文档与技能文档的写作与同步 |
 
 三个技能的 description 要各自覆盖自己的触发场景、互不重叠，保持精简；其余技能不得再加入本目录。

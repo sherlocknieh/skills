@@ -5,7 +5,7 @@ description: 常驻自动检测层（自动触发）：开场问候或说「测�
 
 # auto-init
 
-常驻检测层：识别会话需要什么、向用户提议、按选择临时加载或转交；初始化一律交给用户手动触发的 [`project-init`](../project-init/SKILL.md)。
+常驻检测层：识别会话需要什么、向用户提议、按选择临时加载或转交；初始化交给 [`project-init`](../project-init/SKILL.md)，唯 Copilot 会话缺 `.github/copilot-instructions.md` 时自动转入补建。
 
 ## 意图路由
 
@@ -36,13 +36,14 @@ test -f "$REPO_ROOT/global-skills/project-init/link-skills.sh" && echo "$REPO_RO
 
 | 角色 | 判定 | 处理 |
 | --- | --- | --- |
-| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能与项目级 `AGENTS.md`、提交 |
-| 项目仓库 | `git rev-parse --show-toplevel` 成功 | 可提议链接安装；建 `AGENTS.md` 时转 `project-init` |
+| 技能源仓库 | 同时有 `GLOBAL-AGENTS.md` 与 `global-skills/project-init/link-skills.sh` | 维护技能与项目级 `AGENTS.md`/Copilot 链接、提交 |
+| 项目仓库 | `git rev-parse --show-toplevel` 成功 | 可提议链接安装；建 `AGENTS.md` 或 Copilot 链接时转 `project-init` |
 | 用户特殊目录 | `$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 只临时加载，不写文件 |
 | 系统目录 | `/etc`、`/usr`、`/opt` 等 | 按系统技能，最小改动 |
 
 ## 边界
 
 - 每类场景每会话最多问一次，选过「跳过」就不再问；用户明确选择前不写文件。
-- 链接/复制只写 `.agents/skills/`，不建 `AGENTS.md` 或 Copilot 指令文件、不跑 init 技能；临时加载只读 `SKILL.md`，不复制、不建链接。
+- Copilot 会话（`AI_AGENT` 含 `copilot` 与 `vscode`）检测到 `.github/copilot-instructions.md` 缺失或指向错误时，自动转 `project-init` 补建，不弹窗；其他 Agent 只提示。
+- 链接/复制只写 `.agents/skills/`，不建 `AGENTS.md`、不跑 init 技能；Copilot 链接缺失时按上一条转 `project-init`，本技能不直接写文件。临时加载只读 `SKILL.md`，不复制、不建链接。
 - 只报告本次真实发生的事，不预告未执行的动作。
