@@ -4,6 +4,8 @@
 
 只有一个成员：`skills-init`。它是全局唯一入口——安装全局技能、初始化项目、安装/修复全局 `AGENTS.md`、按需加载领域技能都由它判断，再临时读取 [`setup-skills/`](../setup-skills/) 里对应的一次性技能。所有初始化技能（`agents-init`、`project-init`、`dev-init`、`frontend-init`、`system-init`、`opencode-init`）都不常驻。
 
+`skills-init` 采用渐进披露：`SKILL.md` 只放意图路由与共用前置，具体流程在 `skills-init/references/`（`greeting-check` / `init-routing` / `skill-loading` / `global-install`），按任务只读一个；新增 reference 不需要重跑链接。
+
 在仓库根目录运行：
 
 ```bash
