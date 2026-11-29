@@ -1,6 +1,6 @@
 # 项目初始化编排
 
-本文件是常驻 `project-init` 的详细流程，只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
+本文件是用户手动触发的 `project-init` 的详细流程，只在用户要求初始化项目、切换项目类型或重建项目链接时读取。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，通常已拿到 `$REPO_ROOT`。
 
 职责：初始化项目范围内的技能与提示词。
 
@@ -11,7 +11,7 @@
 
 全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `AGENTS.md` 由一次性技能 `setup-skills/agents-init` 管理（不常驻，需要时临时加载）。本流程只处理项目级技能与 `AGENTS.md`。
 
-分工：显式初始化、切换场景、重建链接由常驻 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 [`skill-loading.md`](skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测。
+分工：显式初始化、切换场景、重建链接由手动触发的 `project-init` 转入本流程执行；会话中按需识别工作类型并提议加载由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责。本流程只在用户明确要初始化时执行，不代做按需探测。
 
 ## 何时执行
 
@@ -20,15 +20,15 @@
 - 全局 `AGENTS.md` 缺失或链接失效时，先执行 `setup-skills/agents-init` 技能（临时加载即可，不要装成常驻），不要用本流程补装
 - 项目缺少 `AGENTS.md` 或 `.github/copilot-instructions.md`
 - 项目里 `.agents/skills/` 缺失、链接失效或指向旧路径
-- 用户说「提交」且项目未初始化时，先由 [`init-routing.md`](init-routing.md) 判断并弹窗确认
+- 用户说「提交」且项目未初始化时，先由 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md) 判断并弹窗确认
 
-会话中首次出现领域任务的按需加载提议由 [`skill-loading.md`](skill-loading.md) 负责，不要用本流程代做。
+会话中首次出现领域任务的按需加载提议由 `auto-init` 的 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 负责，不要用本流程代做。
 
 已经能正常工作时不要执行，也不必每次会话都检查。本流程是幂等的，但没必要每次会话都跑。
 
 ## 1. 前置条件
 
-「提交」的判断、弹窗与 skills 仓库特例都在 [`init-routing.md`](init-routing.md)；本流程只在用户同意初始化后接管。
+「提交」的判断、弹窗与 skills 仓库特例都在 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md)；本流程只在用户同意初始化后接管。
 
 仓库根目录必须同时有 `AGENTS.md` 和 `global-skills/project-init/link-skills.sh`。两者都对不上时停下，告诉用户把本仓库 clone 到任意固定目录（如 `~/Projects/skills`），再把 `global-skills` 整目录链到 `~/.agents/skills/global-skills`。
 
@@ -51,7 +51,7 @@ PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-ini
 
 ### 4.1 目录角色
 
-先判定当前目录，再确认场景；特殊目录不初始化，详见 [`path-safety.md`](path-safety.md)。
+先判定当前目录，再确认场景；特殊目录不初始化，详见 [`../../auto-init/references/path-safety.md`](../../auto-init/references/path-safety.md)。
 
 ```bash
 TARGET=$(realpath -m -- "${START_DIR:-$PWD}")

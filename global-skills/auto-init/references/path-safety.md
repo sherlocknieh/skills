@@ -70,7 +70,7 @@ TARGET=$(git -C "${START_DIR:-$PWD}" rev-parse --show-toplevel 2>/dev/null \
 
 ## 相关
 
-- 项目初始化：[`project-setup.md`](project-setup.md)
+- 项目初始化：[`project-setup.md`](../../project-init/references/project-setup.md)
 - 按需加载：[`skill-loading.md`](skill-loading.md)
-- 全局安装：[`global-install.md`](global-install.md)
-- 脚本守卫：[`../link-skills.sh`](../link-skills.sh)
+- 全局安装：[`global-install.md`](../../project-init/references/global-install.md)
+- 脚本守卫：[`link-skills.sh`](../../project-init/link-skills.sh)

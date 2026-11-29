@@ -11,7 +11,7 @@ description: "OpenCode 自身的常驻工作规则：改 OpenCode 配置只改�
 
 - `~/.config/opencode/` 下的 `opencode.json`、`cli.json`、`plugins/`、askpass 脚本，按 `setup-skills/opencode-init` / `system-skills/opencode-askpass` 的说明直接改本机文件即可，不要在技能目录里另存配置副本。
 - 例外：`service.json` 含认证 token，不进版本控制，重启服务会自动重建。
-- 改的是全局规则 `AGENTS.md` 时，注意它是多处分身：真源是仓库根目录的 `AGENTS.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为软链，只改真源，不要在任何技能里另存正文副本。安装与修链用一次性技能 `setup-skills/agents-init`（`<仓库>/setup-skills/agents-init/install-agents.sh`，不常驻，用前临时加载或直接跑脚本），不要靠 `project-init` 的项目级流程来装全局提示词；全局技能与初始化的统一入口就是常驻的 `project-init`。
+- 改的是全局规则 `AGENTS.md` 时，注意它是多处分身：真源是仓库根目录的 `AGENTS.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为软链，只改真源，不要在任何技能里另存正文副本。安装与修链用一次性技能 `setup-skills/agents-init`（`<仓库>/setup-skills/agents-init/install-agents.sh`，不常驻，用前临时加载或直接跑脚本），不要靠 `project-init` 的项目级流程来装全局提示词；自动检测与按需加载看常驻的 `auto-init`，显式初始化看手动触发的 `project-init`。
 
 ## 2. 提权
 

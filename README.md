@@ -39,9 +39,12 @@
 
 全局技能的 name 和 description 会暴露给所有 Agent、所有项目和所有会话；
 
-故只留了一个入口：`project-init` 做全局技能。Agent 会话默认工作在项目目录里，用这名字最贴近触发场景；它负责项目初始化、全局技能安装、全局提示词安装，并按会话任务提议加载对口技能。
+故只留两个常驻入口，按「自动」与「手动」分工：
 
-初始化流程频率都低——要么一次性，要么每项目一次——所以入口只常驻一份简短路由：详细编排放 `project-init/references/`，其余初始化技能（`agents-init`、`dev-init`、`frontend-init`、`system-init`、`opencode-init`）下沉到 [`setup-skills`](./setup-skills/)，都由 `project-init` 按需临时读取。
+- `auto-init`：自动检测层。招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载对口技能；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件。只检测、提议与临时加载，不写初始化文件。
+- `project-init`：用户手动触发的初始化入口。用户点名或明确说「初始化项目」「安装全局 AGENTS.md」「修链」时，执行项目初始化、全局技能安装、全局提示词安装。
+
+初始化流程频率都低——要么一次性，要么每项目一次——所以 `project-init` 只保留一份简短路由：详细编排放 `project-init/references/`，其余初始化技能（`agents-init`、`dev-init`、`frontend-init`、`system-init`、`opencode-init`）下沉到 [`setup-skills`](./setup-skills/)，都由 `project-init` 按需临时读取。`auto-init` 的检测流程放在 `auto-init/references/`，按任务只读一个。
 
 > [!NOTE] 手动安装
 > - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
@@ -54,19 +57,20 @@
 
 > [!TIP] 自动安装
 > - 用任意 Agent 打开本仓库，让它读取并执行 `project-init` 技能进行自动安装。
-> - 装好后在新会话里说「你好」或「测试」，`project-init` 会自检当前 Agent 的全局提示词；没装好才弹窗，装好就只回一句已就绪。
+> - 装好后在新会话里说「你好」或「测试」，`auto-init` 会自检当前 Agent 的全局提示词；没装好才弹窗，装好就只回一句已就绪。
 
 
 ## 三、项目技能 & 项目提示词
 
 - 项目技能 `<project>/.agents/skills/`
 - 项目提示词 `<project>/AGENTS.md`
-- 初始化技能 [`setup-skills`](./setup-skills/)，不常驻；换机器、装新 Agent、项目首次接入时由 `project-init` 按需读取
+- 初始化技能 [`setup-skills`](./setup-skills/)，不常驻；换机器、装新 Agent、项目首次接入时由手动触发的 `project-init` 按需读取
 
 > [!TIP] 安装步骤
 > 安装全局技能后:
-> - 在任意项目目录下说「初始化项目」或「提交」，`project-init` 会按 `references/project-setup.md` 完成项目级技能与提示词的安装。
-> - 在非开发目录下无需手动初始化，打开会话直接开始工作, `project-init` 技能会智能识别你的工作类型, 帮你加载相关技能。
+> - 在任意项目目录下明确说「初始化项目」，`project-init` 会按 `references/project-setup.md` 完成项目级技能与提示词的安装。
+> - 在非开发目录下无需手动初始化，打开会话直接开始工作，`auto-init` 会智能识别你的工作类型，帮你加载相关技能。
+> - 说「提交」时，`auto-init` 先检查项目是否已初始化；未初始化才弹窗问你要不要初始化。
 
 > [!NOTE] Copilot 特例
 > - `project-init` 后为什么会多一个 `<project>/.github/copilot-instructions.md` 文件？
@@ -75,7 +79,7 @@
 
 ## 四、目录约定
 
-Agent 在哪个目录启动，决定它能做什么。`project-init` 先判定目录角色，再决定链接安装、临时加载，还是只做全局操作：
+Agent 在哪个目录启动，决定它能做什么。`auto-init` 先判定目录角色、决定临时加载还是转交；`project-init` 只在用户确认后做初始化：
 
 | 启动目录 | 典型工作 | 处理 |
 | --- | --- | --- |
@@ -87,4 +91,4 @@ Agent 在哪个目录启动，决定它能做什么。`project-init` 先判定�
 | `~/.agents/skills` | 安装/修复全局技能 | 只跑 `--scenario global`，保留一条目录链接 |
 | `/etc`、`/usr`、`/opt` | 系统配置 | 系统技能 + `sudo -A`，最小改动 |
 
-`link-skills.sh` 默认拒绝把项目技能写进特殊目录；确需在用户目录（家目录、XDG 用户目录）初始化时加 `--force`。系统目录与技能源仓库内部始终拒绝。判定细节见 [`global-skills/project-init/references/path-safety.md`](./global-skills/project-init/references/path-safety.md)。
+`link-skills.sh` 默认拒绝把项目技能写进特殊目录；确需在用户目录（家目录、XDG 用户目录）初始化时加 `--force`。系统目录与技能源仓库内部始终拒绝。判定细节见 [`global-skills/auto-init/references/path-safety.md`](./global-skills/auto-init/references/path-safety.md)。

@@ -2,9 +2,20 @@
 
 常驻技能。整个目录链接到 `~/.agents/skills/global-skills`，每个项目会话都会加载它们的 name 和 description。
 
-只有一个成员：`project-init`。Agent 会话默认工作在某个项目目录里，所以入口以项目命名。它是全局唯一入口——初始化项目、安装全局技能、安装/修复全局 `AGENTS.md`、按需加载领域技能都由它判断，再按需读取 `setup-skills/` 或自身的 `references/`。一次性初始化技能（`agents-init`、`dev-init`、`frontend-init`、`system-init`、`opencode-init`）都不常驻。
+两个成员，按「自动」与「手动」分工：
 
-`project-init` 采用渐进披露：`SKILL.md` 只放意图路由、目录角色与共用前置，具体流程在 `project-init/references/`（`greeting-check` / `init-routing` / `path-safety` / `project-setup` / `skill-loading` / `global-install`），按任务只读一个；新增 reference 不需要重跑链接。
+| 技能 | 定位 | 负责 |
+| --- | --- | --- |
+| `auto-init` | 自动检测层，常驻 | 招呼/「测试」时自检全局提示词；出现任务时识别工作类型并提议加载；说「提交」时检查项目是否已初始化；判定目录能不能写项目文件 |
+| `project-init` | 用户手动触发的入口 | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局技能、安装/修复全局 `AGENTS.md` |
+
+`auto-init` 只检测、提议、临时加载；发现需要初始化时只弹窗确认，用户同意后才转 `project-init`。`project-init` 不主动探测、不代做按需加载。
+
+两个技能都采用渐进披露，正文只放路由与共用前置，具体流程放在各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
+
+- `auto-init/references/`：`greeting-check` / `skill-loading` / `submit-check` / `path-safety`
+- `project-init/references/`：`init-routing` / `project-setup` / `global-install`
+- 共用脚本：`project-init/link-skills.sh`
 
 在仓库根目录运行：
 
@@ -12,9 +23,14 @@
 global-skills/project-init/link-skills.sh --scenario global
 ```
 
-只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`）。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录、系统目录与技能源仓库内部；`--force` 只对用户特殊目录生效，系统目录与源仓库始终拒绝。
+只产出 `~/.agents/skills/global-skills` 这一条目录链接（等价于 `ln -sfn <仓库>/global-skills ~/.agents/skills/global-skills`），两个技能一起暴露。仓库换路径后重跑这条命令即可恢复，不需要逐个修技能链接。`link-skills.sh` 会拒绝写入 `$HOME`、XDG 配置目录、系统目录与技能源仓库内部；`--force` 只对用户特殊目录生效，系统目录与源仓库始终拒绝。
 
-链入后新开一个 Agent 会话：只说「你好」「测试」时，`project-init` 会自检当前 Agent 的全局提示词，已装好就回一句已就绪、没装好才弹窗；说「初始化项目」时读 `references/project-setup.md`；说「提交」时读 `references/init-routing.md`；出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）时，它会识别工作类型，并提议临时加载、链接安装或复制安装对应场景的技能。
+链入后新开一个 Agent 会话：
+
+- 只说「你好」「测试」：`auto-init` 自检当前 Agent 的全局提示词，已装好就回一句已就绪，没装好才弹窗。
+- 出现明确任务（如「修一下输入法」「这个 bug 帮忙看下」）：`auto-init` 识别工作类型，提议临时加载、链接安装或复制安装对应场景的技能。
+- 说「提交」：`auto-init` 检查项目是否已初始化，未初始化才弹窗。
+- 说「初始化项目」或点名 `project-init`：`project-init` 读取 `references/project-setup.md` 执行完整初始化。
 
 ## 准入判据
 
@@ -30,9 +46,10 @@ global-skills/project-init/link-skills.sh --scenario global
 
 | 技能 | 为什么常驻 |
 | --- | --- |
-| `project-init` | 全局唯一入口：项目初始化、全局技能安装、全局提示词安装、会话技能按需加载 |
+| `auto-init` | 自动检测入口：问候自检、工作类型识别、按需加载提议、提交前检查、目录判定 |
+| `project-init` | 手动初始化入口：项目初始化、全局技能安装、全局提示词安装 |
 
-`project-init` 的 description 要覆盖所有入口关键词，保持精简；其余技能不得再加入本目录。
+两个技能的 description 要各自覆盖自己的触发关键词、互不重叠，保持精简；其余技能不得再加入本目录。
 
 ## 拆分记录
 

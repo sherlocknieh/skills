@@ -1,9 +1,9 @@
 ---
 name: opencode-init
-description: "OpenCode 初始化（非常驻）：修改用户设置、登记 MCP，并按需接续其他 OpenCode 技能。由常驻的 project-init 按需读取。"
+description: "OpenCode 初始化（非常驻）：修改用户设置、登记 MCP，并按需接续其他 OpenCode 技能。由常驻 auto-init 检测或用户手动触发的 project-init 按需读取。"
 ---
 
-本技能非常驻，位于 `setup-skills/opencode-init/`，由 `project-init` 在需要时接续调用。
+本技能非常驻，位于 `setup-skills/opencode-init/`，由 `project-init` 在需要时接续调用；自动检测阶段由 `auto-init` 识别并提议。
 
 
 

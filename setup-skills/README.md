@@ -2,9 +2,16 @@
 
 一次性初始化技能。只在环境变化或项目接入时用一次，不常驻，也不链入 `~/.agents/skills/global-skills`，所以它们的 name 和 description 不会出现在日常会话里。
 
-入口是常驻的 [`global-skills/project-init`](../global-skills/project-init/)：用户说「你好」「测试」时它先自检当前 Agent 的全局提示词，没装好才转到这里；说「初始化项目」「安装全局 AGENTS.md」「提交」时同样由它判断后临时读取下面对应的 `SKILL.md`。也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
+入口分两层：常驻的 [`global-skills/auto-init`](../global-skills/auto-init/) 负责自动检测与提议；常驻但只在用户手动触发时执行的 [`global-skills/project-init`](../global-skills/project-init/) 负责真正的初始化。
 
-这些初始化技能只在项目目录执行；`$HOME`、`~/.config`、`~/.agents/skills`、`/etc`、`/usr` 等特殊目录由 `project-init` 先按 [`path-safety.md`](../global-skills/project-init/references/path-safety.md) 拦下，改用临时加载。
+- 用户说「你好」「测试」：`auto-init` 先自检当前 Agent 的全局提示词，没装好才转到这里。
+- 用户说「提交」：`auto-init` 先判断项目是否已初始化，未初始化且用户确认后才转 `project-init`。
+- 用户说「初始化项目」或点名 `project-init`：由 `project-init` 判断后临时读取下面对应的 `SKILL.md`。
+- 用户明确要「安装全局 AGENTS.md」「修链」：`project-init` 或 `auto-init` 的问候自检把入口指到 `agents-init`。
+
+也可以直接打开本仓库让 Agent 读取对应文件，或跑脚本。
+
+这些初始化技能只在项目目录执行；`$HOME`、`~/.config`、`~/.agents/skills`、`/etc`、`/usr` 等特殊目录由 `auto-init` 先按 [`path-safety.md`](../global-skills/auto-init/references/path-safety.md) 拦下，改用临时加载。
 
 | 技能 | 用途 | 何时用 |
 | --- | --- | --- |
@@ -18,8 +25,9 @@
 
 ```mermaid
 flowchart LR
-  S[project-init<br/>常驻入口] --> A[agents-init]
-  S --> PS[references/project-setup.md]
+  A[auto-init<br/>常驻自动检测] --> AG[agents-init]
+  P[project-init<br/>手动入口] --> AG
+  P --> PS[references/project-setup.md]
   PS --> D[dev-init]
   PS --> F[frontend-init]
   PS --> Y[system-init]

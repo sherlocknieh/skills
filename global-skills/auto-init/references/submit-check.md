@@ -1,0 +1,23 @@
+# 提交前的初始化检查
+
+适用：用户说「提交」或「commit」。只判断项目有没有初始化，不代做初始化。
+
+1. 当前仓库是技能源仓库（根目录同时有 `AGENTS.md` 与 `global-skills/project-init/link-skills.sh`）时，直接提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
+2. 其他项目里，手动说「提交」说明项目可能还没初始化自动提交约定，先确认：
+
+```bash
+grep -q '^## 自动提交' AGENTS.md && echo rules-ok
+test -d .agents/skills && echo skills-ok
+```
+
+- 两条都命中：不要重复初始化，直接按既有约定提交。
+- 未命中：弹窗，标题写「检测到「提交」，正在触发 auto-init 技能：检查项目是否已初始化」，正文两句话：
+
+> 本项目还未初始化，所以没有自动提交规则。要现在初始化吗？
+
+选项：「现在初始化（转 project-init）」/「跳过」。
+
+- 选初始化：按 [`../../project-init/SKILL.md`](../../project-init/SKILL.md) 的「定位源仓库」拿到仓库根，再读 [`../../project-init/references/project-setup.md`](../../project-init/references/project-setup.md) 执行；本技能不直接写文件。
+- 选跳过：只做本次提交，不补任何文件，本会话不再问。
+
+目录角色先按 [`path-safety.md`](path-safety.md) 判定；特殊目录与系统目录不弹初始化选项，只做本次提交。

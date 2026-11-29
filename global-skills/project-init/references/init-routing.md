@@ -13,7 +13,9 @@
 | 系统管理项目补「系统环境」章节 | `setup-skills/system-init` | 项目初始化编排的子步骤 |
 | OpenCode 用户设置与 MCP | `setup-skills/opencode-init` | 项目初始化编排的子步骤 |
 
-初始化项目前先按 [`path-safety.md`](path-safety.md) 判定目录角色；命中特殊目录时不进入 [`project-setup.md`](project-setup.md)，也不弹初始化选项。
+初始化项目前先按 [`../../auto-init/references/path-safety.md`](../../auto-init/references/path-safety.md) 判定目录角色；命中特殊目录时不进入 [`project-setup.md`](project-setup.md)，也不弹初始化选项。
+
+本文件属于用户手动触发的 `project-init`。自动识别工作类型、按需加载与「提交」前检查分别由 [`../../auto-init/references/skill-loading.md`](../../auto-init/references/skill-loading.md) 与 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md) 负责；只有用户确认初始化后，才回到本流程。
 
 `dev-init` / `frontend-init` / `system-init` / `opencode-init` 是项目初始化编排的子步骤：用户没有单独点名时，按 [`project-setup.md`](project-setup.md) 的编排走，不要跳过它直接改项目文件。
 
@@ -25,19 +27,6 @@
 2. 临时读取 `$REPO_ROOT/setup-skills/agents-init/SKILL.md`，按它的步骤执行（不建链接）；
 3. 只想快速动手时，直接跑 `$REPO_ROOT/setup-skills/agents-init/install-agents.sh --list` 查看状态。
 
-## 用户只说「提交」
+## 提交前检查
 
-当前仓库就是本 skills 仓库（根目录同时存在 `AGENTS.md` 与 `global-skills/project-init/`）时，只提交现有工作区改动：跳过初始化检查与弹窗，不新增初始化文件。
-
-在其他项目里，手动说「提交」说明项目可能还没初始化自动提交约定。先确认：
-
-```bash
-grep -q '^## 自动提交' AGENTS.md && echo rules-ok
-test -d .agents/skills && echo skills-ok
-```
-
-两条都命中时不要重复初始化，直接按既有约定提交。未命中时弹窗，标题写「检测到「提交」，触发 project-init 技能:」，正文两句话：
-
-> 本项目还未初始化，所以没有自动提交规则。要现在初始化吗？
-
-选项：「现在初始化（project）」/「跳过」。选前者读取 [`project-setup.md`](project-setup.md) 按它的流程执行；选跳过就只做本次提交，不要补任何文件。
+用户说「提交」时，先由 `auto-init` 的 [`../../auto-init/references/submit-check.md`](../../auto-init/references/submit-check.md) 判断项目是否已初始化；未初始化且用户选择「现在初始化」后，才进入 [`project-setup.md`](project-setup.md)。本文件不重复这套检查。

@@ -5,9 +5,10 @@ description: 一次性引导（非常驻）：把仓库根目录的唯一 AGENTS
 
 ## 0. 使用场景
 
-本技能放在 `setup-skills/`，**不常驻**：它的 name 和 description 不会出现在日常会话里。原来自动触发的问候自检（「你好」「测试」）已交给常驻的 `project-init`，本技能只负责执行安装。需要时按下列任一方式进来：
+本技能放在 `setup-skills/`，**不常驻**：它的 name 和 description 不会出现在日常会话里。原来自动触发的问候自检（「你好」「测试」）已交给常驻的 `auto-init`，本技能只负责执行安装。需要时按下列任一方式进来：
 
-- `project-init` 引导：问候自检发现当前 Agent 没装好、或用户要安装/修复/卸载全局提示词时，它会把入口指到这里。
+- `auto-init` 引导：问候自检发现当前 Agent 没装好、或用户要安装/修复/卸载全局提示词时，它会把入口指到这里。
+- `project-init` 引导：用户手动要求安装/修复全局提示词时，由它转到这里。
 - 用户点名：说「执行 agents-init」「安装全局 AGENTS.md」「修一下全局提示词链接」。
 - 直接在仓库里跑脚本，不必加载本技能正文：`setup-skills/agents-init/install-agents.sh`。
 
@@ -81,4 +82,4 @@ Agent 是否已安装只看配置目录是否存在，不看可执行文件在�
 
 - **Copilot**：用 `~/.copilot/copilot-instructions.md`；不要写 `~/.copilot/instructions/*.instructions.md`，那是模块化指令，会重复注入。
 - **其他 Agent**：不在内置表，走 `--target`；注意个例——Windsurf 的 `global_rules.md` 上限 6000 字符，超长被截断；Kiro 是目录式（`~/.kiro/steering/` 下 `*.md` 全部常驻）；dsh 还会读 `~/.agents/AGENTS.md`（那里是技能目录，不要放正文）；Pi 同目录的 `AGENTS.override.md` 优先。
-- 只管全局路径：项目级 `<project>/.github/copilot-instructions.md` 由常驻 `project-init` 的项目初始化流程建，`dev-init` / `system-init` 兜底，不要代建。
+- 只管全局路径：项目级 `<project>/.github/copilot-instructions.md` 由手动触发的 `project-init` 的项目初始化流程建，`dev-init` / `system-init` 兜底，不要代建。

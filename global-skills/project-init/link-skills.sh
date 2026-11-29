@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# project-init: 按场景把本仓库的技能链接或复制到 .agents/skills/
+# auto-init / project-init: 按场景把本仓库的技能链接或复制到 .agents/skills/
 # （global 场景把整个 global-skills 目录链到 ~/.agents/skills/global-skills）
 set -euo pipefail
 
@@ -137,6 +137,7 @@ normalize_scenario() {
 scenario_skills() {
   case "$1" in
     global) cat <<'EOF'
+global-skills/auto-init
 global-skills/project-init
 EOF
       ;;
@@ -407,8 +408,8 @@ GLOBAL_SRC="$SOURCE_ROOT/global-skills"
 GLOBAL_LINK="$DEST_ROOT/global-skills"
 
 if ((GLOBAL_SELECTED)); then
-  if [[ ! -f $GLOBAL_SRC/project-init/SKILL.md ]]; then
-    printf '  失败 global-skills：源目录缺少 project-init/SKILL.md（%s）\n' "$GLOBAL_SRC" >&2
+  if [[ ! -f $GLOBAL_SRC/project-init/SKILL.md || ! -f $GLOBAL_SRC/auto-init/SKILL.md ]]; then
+    printf '  失败 global-skills：源目录缺少 project-init/SKILL.md 或 auto-init/SKILL.md（%s）\n' "$GLOBAL_SRC" >&2
     ((failed += 1))
   elif [[ $MODE == copy ]]; then
     if [[ -e $GLOBAL_LINK || -L $GLOBAL_LINK ]]; then
@@ -463,11 +464,11 @@ if ((GLOBAL_SELECTED)); then
         printf '  - %s（已移除旧版逐技能链接）\n' "$_name"
       fi
       ((migrated += 1))
-    done < <(printf '%s\n' agents-init skills-init project-init)
+    done < <(printf '%s\n' agents-init skills-init project-init auto-init)
   fi
 
-  if ((!DRY_RUN)) && [[ ! -f $GLOBAL_LINK/project-init/SKILL.md ]]; then
-    printf '  失败 global-skills：链接后读不到 project-init/SKILL.md\n' >&2
+  if ((!DRY_RUN)) && [[ ! -f $GLOBAL_LINK/project-init/SKILL.md || ! -f $GLOBAL_LINK/auto-init/SKILL.md ]]; then
+    printf '  失败 global-skills：链接后读不到 project-init/SKILL.md 或 auto-init/SKILL.md\n' >&2
     ((failed += 1))
   fi
 fi

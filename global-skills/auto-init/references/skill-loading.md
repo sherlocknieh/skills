@@ -35,7 +35,7 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 ## 弹窗
 
-用提问工具，标题写「检测到<工作类型>任务，触发 project-init 技能:」，正文说明推荐场景和将加载的技能，选项：
+用提问工具，标题写「检测到<工作类型>任务，正在触发 auto-init 技能：识别并加载对口技能」，正文说明推荐场景和将加载的技能，选项：
 
 | 选项 | 行为 |
 | --- | --- |
@@ -46,11 +46,11 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 在项目仓库内默认推荐「链接安装」；在桌面等非项目目录开的一次性会话，默认推荐「临时加载」，避免往 `$HOME/Desktop` 写 `.agents/`。
 
-目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`path-safety.md`](path-safety.md)。
+目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents/skills`、XDG 用户目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`path-safety.md`](path-safety.md)。用户点名 `project-init` 或明确要初始化项目时，不在本技能里做，直接转它。
 
 ## 三种加载
 
-按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT` 后再执行。
+按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT` 后再执行。下面只调用仓库里的脚本，不加载 `project-init` 技能正文。
 
 ### 临时加载
 
@@ -78,6 +78,6 @@ cat "$REPO_ROOT/system-skills/fedora-ibus-rime-ice/SKILL.md"
 
 ## 安装后
 
-- 链接/复制安装完成后，按 [`project-setup.md`](project-setup.md) 第 8 节的编排接续执行对应 init 技能（`setup-skills/dev-init` / `system-init` / `opencode-init`），不要只装链接就结束
-- 临时加载不需要 init 技能，直接按技能步骤做
+- 链接/复制安装只装技能，不建项目 `AGENTS.md`、不跑 init 技能；需要完整初始化时，用户明确确认后转 [`../../project-init/references/project-setup.md`](../../project-init/references/project-setup.md)
+- 临时加载不需要写文件，直接按技能步骤做
 - 只报告本次实际发生的事：场景、加载了哪些技能、用了哪种方式、哪些跳过
