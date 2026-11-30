@@ -78,6 +78,11 @@ if [[ -n $REPO ]]; then
     printf '.agents/skills：未建\n'
     printf 'skills-ok：否\n'
   fi
+  if git -C "$REPO" check-ignore -q -- .agents/skills/ 2>/dev/null; then
+    printf 'gitignore-ok：是\n'
+  else
+    printf 'gitignore-ok：否\n'
+  fi
 
   printf '\n## 项目基本情况\n'
   printf '项目路径：%s\n' "$TARGET"

@@ -1,6 +1,6 @@
 ---
 name: auto-init
-description: 常驻自动检测：问候时自检全局提示词与链接，有任务时提议加载技能，提交时查项目初始化，判断目录可写性，安装/修复全局提示词；点名 project-init 时转交。关键词：你好、提交、修链、初始化项目。
+description: 常驻自动检测：以最小成本、最快速度了解当前项目的基本准备情况（全局/项目提示词与技能、git、`.gitignore`、README）；说「你好/测试」时自检，有任务时提议加载技能，说「提交」时确认可提交，安装/修复全局提示词，点名 project-init 时转交。关键词：你好、测试、提交、全局提示词、修链、初始化项目。
 metadata:
   types: [global]
 ---
@@ -9,13 +9,13 @@ metadata:
 
 ## 意图路由
 
-- 只打招呼、说「测试」、问全局提示词/技能装好没 → 先跑 `scripts/selfcheck.sh`；无待处理项按速报回一句，有（链接不对、未装该 Agent、项目未初始化）再读 [`greeting-check.md`](references/greeting-check.md)。
+- 只打招呼、说「测试」、问项目准备得怎么样 → 先跑 `scripts/selfcheck.sh`：一次只读自检看清全局/项目提示词与技能、git、`.gitignore`、README，无待处理项按速报回一句，有（链接不对、未装该 Agent、项目未初始化）再读 [`greeting-check.md`](references/greeting-check.md)。
 - 出现具体任务，判断要不要加载领域技能 → [`skill-loading.md`](references/skill-loading.md)。
 - 说「提交」，或确认项目是否已初始化 → [`submit-check.md`](references/submit-check.md)。
 - 判断能否写项目文件 → [`path-safety.md`](references/path-safety.md)。
 - 安装/修复/卸载全局 `GLOBAL-AGENTS.md`，或某 Agent 读不到全局规则 → [`install-global.md`](references/install-global.md)。
 
-意图不明确先问；一次只读一个 reference。速报：全局提示词、全局技能、目录角色各一句；项目仓库再加项目提示词、项目技能、基本情况（路径、git、`.gitignore`、README 前 5 行）。
+意图不明确先问；一次只读一个 reference。自检速报按 [`greeting-check.md`](references/greeting-check.md) 的模板：一行一项、正常项只给结论、异常项带下一步。
 
 ## 定位源仓库
 

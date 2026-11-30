@@ -4,7 +4,7 @@
 
 入口分两层：常驻的 [`global-skills/auto-init`](../global-skills/auto-init/) 负责自动检测、提议与全局提示词安装；常驻但平时只在用户手动触发时执行的 [`global-skills/project-init`](../global-skills/project-init/) 负责真正的项目初始化（Copilot 缺项目指令链接时由 `auto-init` 确认后调用补建）。
 
-- 用户说「你好」「测试」：`auto-init` 先自检当前 Agent 的全局提示词，没装好就按 [`install-global.md`](../global-skills/auto-init/references/install-global.md) 安装。
+- 用户说「你好」「测试」：`auto-init` 跑一次只读自检，快速摸清项目准备情况（全局/项目提示词与技能、git、`.gitignore`、README），全局提示词没装好才按 [`install-global.md`](../global-skills/auto-init/references/install-global.md) 安装。
 - 用户说「提交」：`auto-init` 先判断项目是否已初始化，未初始化且用户确认后才调用 `project-init`；Copilot 会话缺项目指令链接时确认后补建。
 - 用户说「初始化项目」或点名 `project-init`：由 `project-init` 判断后临时读取下面对应的 `SKILL.md`。
 

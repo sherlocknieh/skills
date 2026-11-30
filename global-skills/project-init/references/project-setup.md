@@ -120,7 +120,11 @@ PROJECT_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/project-ini
 - `other` 不装默认技能，必须跟技能名；只给 `--scenario other` 会报错退出
 - `global` 只能单独使用，不能和项目场景或具体技能混用
 
-安装后每个技能应满足 `.agents/skills/<name>/SKILL.md` 可读。
+安装后每个技能应满足 `.agents/skills/<name>/SKILL.md` 可读，且 `.agents/skills/` 已被 git 忽略；未命中时追加一行，已有 `.agents/` 等更宽规则时不重复：
+
+```bash
+git check-ignore -q .agents/skills/ || printf '\n.agents/skills/\n' >> .gitignore
+```
 
 不再需要的技能，确认是符号链接且指向本仓库后再删：
 
@@ -223,7 +227,13 @@ ls -la .agents/skills
 
 逐项确认链接指向 `$REPO_ROOT/<分组>/<name>`，且 `SKILL.md` 存在。复制安装时目标不是符号链接，确认目录内有 `SKILL.md` 即可。只报告本次实际发生的事：新建了哪些、替换了哪些、跳过了哪些、哪些因实体文件冲突未处理。
 
-项目范围还要确认 `.github/copilot-instructions.md` 是指向 `AGENTS.md` 的相对符号链接：
+项目范围还要确认 `.agents/skills/` 已被忽略（第 6 步追加过则命中）：
+
+```bash
+git check-ignore -q .agents/skills/ && echo '已忽略'
+```
+
+并确认 `.github/copilot-instructions.md` 是指向 `AGENTS.md` 的相对符号链接：
 
 ```bash
 readlink .github/copilot-instructions.md   # 应为 ../AGENTS.md

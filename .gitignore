@@ -3,3 +3,6 @@ __pycache__/
 
 # Copilot 本地链接（VS Code Copilot 会话自检恢复，不入库）
 .github/copilot-instructions.md
+
+# 项目技能链接目录（本地生成，不入库）
+.agents/skills/
