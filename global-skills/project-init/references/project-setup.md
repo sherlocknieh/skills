@@ -204,16 +204,15 @@ fi
 | 触发条件 | init 技能 | 作用 |
 | --- | --- | --- |
 | 选中 `dev` | `dev-init` | 复制 `AGENTS-example.md` 为 `AGENTS.md`（占位符保留）；已有文件先备份到 `docs/AGENTS-legacy.md` 再替换，去重后询问合并方式 |
-| 选中 `dev` 且项目是前端项目 | `frontend-init` | 补齐前端工程默认配置（Vite `server.open`、scripts、目录、lint/format、测试） |
-| 选中 `dev` 且项目是用户脚本 | `userscript-dev` | 按用户脚本骨架检查目录分层、版本与发布、CSP 调试路径，不做前端工程默认值 |
+| 选中 `dev` 且项目是前端项目 | `frontend-init` | 补齐前端工程默认配置（Vite `server.open`、scripts、目录、lint/format、测试）；用户脚本项目改读 `userscript-dev` |
 | 选中 `system` | `system-init` | 探测系统环境，写入或补齐 `AGENTS.md` 的系统环境章节 |
 | 本次目标包含 OpenCode 配置 | `opencode-init` | 初始化 OpenCode 配置与用户设置 |
 | 其余情况 | 无 | 没有对应的 init 技能，跳过并说明 |
 
-执行方式：`dev-init` / `frontend-init` / `system-init` / `opencode-init` 读取 `$REPO_ROOT/setup-skills/<name>/SKILL.md`；`userscript-dev` 是项目技能，读已链接的 `.agents/skills/userscript-dev/SKILL.md` 或源仓库 `coding-skills/userscript-dev/`。场景成员由各 `SKILL.md` 的 `metadata.types` 决定，一个技能可归多个场景（如 `diagnosing-bugs` 同属 `dev`/`system`），`--list` 与安装读同一处。按其步骤继续执行；项目技能链接与仓库根此时都已就绪。
+执行方式：`dev-init` / `frontend-init` / `userscript-dev` / `system-init` / `opencode-init` 读取 `$REPO_ROOT/setup-skills/<name>/SKILL.md`；场景成员由各 `SKILL.md` 的 `metadata.types` 决定，`userscript-dev` 由 `frontend-init` 按项目类型转读。
 
 - `dev-init`：在项目根目录运行；把 `AGENTS-example.md` 原样复制为 `AGENTS.md`，占位符保留给后续会话弹窗自迭代；已有文件先备份到 `docs/AGENTS-legacy.md`，用模板替换并从备份剔掉新版已有条目，再问用户自动合并还是手动合并；Copilot 链接由 `dev-init` 自己建，不要重写。
-- `frontend-init`：在 `dev-init` 之后运行，只补缺失的工程配置（含 `vite.config` 的 `server.open: true`）；已有工具链不替换，用户脚本项目交给 `userscript-dev`。
+- `frontend-init`：在 `dev-init` 之后运行，只补缺失的工程配置（含 `vite.config` 的 `server.open: true`）；已有工具链不替换，探测到用户脚本项目时改读 `userscript-dev`。
 - `system-init`：同样只补缺失章节；与 `dev-init` 同时执行时先跑 `dev-init` 建基础结构，再由 `system-init` 补「系统环境」等章节，不要重写已有内容。
 - `opencode-init`：属于全局配置，动手前先备份 `~/.config/opencode`（备份放本机，不进技能目录）。全局规则 `GLOBAL-AGENTS.md` 由 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 以软链安装，只维护仓库真源，不要在任何技能里另存正文副本。
 - 用户明确说只要「装技能链接」时跳过本节，并在报告里写明跳过。

@@ -1,13 +1,18 @@
 ---
 name: frontend-init
-description: 前端项目工程基线初始化：探测框架、包管理器与现有配置，补齐 Vite 开发默认值（server.open）、scripts、目录结构、lint/format 与测试脚手架，并衔接 dev-init 的 AGENTS.md 索引。适用于新建前端项目、项目接入 AI、缺少统一开发配置，或用户说「前端项目初始化」「按默认配置补全」。关键词：frontend-init、前端初始化、Vite、vite.config、server.open、自动打开浏览器、lint、prettier、eslint、biome、vitest、jest、测试脚手架、目录结构、工程模板。
+description: 前端项目工程基线初始化：探测框架、包管理器与现有配置，补齐 Vite 开发默认值（server.open）、scripts、目录结构、lint/format 与测试脚手架，并衔接 dev-init 的 AGENTS.md 索引；用户脚本项目转由 userscript-dev 执行。适用于新建前端项目、项目接入 AI、缺少统一开发配置，或用户说「前端项目初始化」「按默认配置补全」。关键词：frontend-init、前端初始化、用户脚本、油猴、Tampermonkey、Vite、vite.config、server.open、自动打开浏览器、lint、prettier、eslint、biome、vitest、jest、测试脚手架、目录结构、工程模板。
 metadata:
   types: [setup]
 ---
 
 # frontend-init
 
-非常驻；只补普通前端工程的配置缺口，不推倒已有工具链；`AGENTS.md` 与 `docs/` 不在本技能范围内。
+非常驻；不推倒已有工具链，`AGENTS.md` 与 `docs/` 不在本技能范围内。
+
+## 意图路由
+
+- 用户脚本项目（`vite-plugin-monkey`、`@match`、`dist` 版本号）→ 读取 [`../userscript-dev/SKILL.md`](../userscript-dev/SKILL.md)，按其流程检查目录分层、版本发布与 CSP 调试，本技能到此结束。
+- 普通前端项目 → 从第 1 节开始，只补缺失配置。
 
 ## 1. 探测现状
 
@@ -20,8 +25,6 @@ metadata:
 - `.gitignore`、现有 `docs/` 与 `AGENTS.md`
 
 先跑一次基线（`npm run build`，有就再跑 lint / test），记录本来是什么结果，不把既有失败当成本次引入的问题。
-
-用户脚本项目（vite-plugin-monkey、`@match`、`dist` 版本号）交给 `userscript-dev`，本技能只处理普通前端项目。
 
 ## 2. 默认配置（只补缺失）
 

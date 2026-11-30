@@ -15,7 +15,8 @@
 | 技能 | 用途 | 何时用 |
 | --- | --- | --- |
 | `dev-init` | 复制 `AGENTS-example.md` 生成项目 `AGENTS.md` | 项目初始化的 dev 场景 |
-| `frontend-init` | 补齐前端工程默认配置 | 项目初始化的 dev 场景，前端项目 |
+| `frontend-init` | 补齐前端工程默认配置；用户脚本项目转 `userscript-dev` | 项目初始化的 dev 场景，前端项目 |
+| `userscript-dev` | 用户脚本工程约定：骨架、版本发布、DOM 适配与 CSP 调试 | 由 `frontend-init` 探测到用户脚本项目时触发，不单独路由 |
 | `system-init` | 补齐项目 `AGENTS.md` 的「系统环境」章节 | 项目初始化的 system 场景 |
 | `opencode-init` | OpenCode 用户设置与 MCP | 项目初始化需要时调用 |
 
@@ -27,11 +28,12 @@ flowchart LR
   P[project-init<br/>手动入口] --> PS[references/project-setup.md]
   PS --> D[dev-init]
   PS --> F[frontend-init]
+  F --> U[userscript-dev]
   PS --> Y[system-init]
   PS --> O[opencode-init]
 ```
 
-`dev-init` / `frontend-init` / `system-init` / `opencode-init` 是项目初始化的子步骤，通常不单独触发；用户点名时可以单独读取。
+`dev-init` / `frontend-init` / `system-init` / `opencode-init` 是项目初始化的子步骤，通常不单独触发；用户点名时可以单独读取。`userscript-dev` 不直接由 `project-init` 路由，只在 `frontend-init` 探测到用户脚本项目时接着读取。
 
 每个入口只放路由、共用前置与边界，流程在各自的 `references/`；Copilot 项目指令链接由 [`references/copilot-link.md`](references/copilot-link.md) 共用。
 
