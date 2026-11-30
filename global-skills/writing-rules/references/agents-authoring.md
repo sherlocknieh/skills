@@ -6,7 +6,7 @@
 
 - 全局提示词的位置与优先级：`GLOBAL-AGENTS.md` 已声明项目规则优先。
 - 目录职责、安装与用法、技能清单：属于 `README.md`。
-- 技能或文档的编写规范：属于 `doc-rules`。
+- 技能或文档的编写规范：属于 `writing-rules`。
 - Copilot 链接维护、目录角色判定：属于 `auto-init` 与 `project-init`。
 - 与通用规则完全相同的条目：没有项目差异就不写。
 

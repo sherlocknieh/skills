@@ -99,8 +99,8 @@ metadata:
 
 ## 注释与文档
 
-- 注释按 `comment-rules` 技能执行，本项目用中文。
-- 文档按全局 `doc-rules` 技能执行；`docs/development.md` 记录环境、`dev` / `dev:csp` 用法、构建与发布流程。
+- 注释按 `writing-rules` 的注释规范执行，本项目用中文。
+- 文档按全局 `writing-rules` 技能执行；`docs/development.md` 记录环境、`dev` / `dev:csp` 用法、构建与发布流程。
 - `AGENTS.md` 按 `setup-skills/dev-init/AGENTS-example.md` 生成；新增文件或改职责时同步更新 `docs/architecture.md` 与文档地图。
 
 ## 提交

@@ -1,6 +1,6 @@
 # <项目名> 的 Agent 规则
 
-<!-- doc-rules: ignore-links 本文件是模板，docs/ 等路径属于目标项目 -->
+<!-- writing-rules: ignore-links 本文件是模板，docs/ 等路径属于目标项目 -->
 
 ## 使用说明（自迭代协议）
 
@@ -77,7 +77,7 @@ AGENTS.md 是必须遵守的项目规则文档。
 
 ### 注释约定
 
-按 `comment-rules` 技能执行；项目特有的界面命名与注释格式写在这里。
+按 `writing-rules` 技能的注释规范执行；项目特有的界面命名与注释格式写在这里。
 
 ### 代码约定
 

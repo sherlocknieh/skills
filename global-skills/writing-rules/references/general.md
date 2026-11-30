@@ -2,7 +2,7 @@
 
 适用于项目文档与技能文档；`SKILL.md` 与项目 `AGENTS.md` 的专属规则见各自子文档。
 
-<!-- doc-rules: ignore-change-notes -->
+<!-- writing-rules: ignore-change-notes -->
 
 ## 读者与目标
 

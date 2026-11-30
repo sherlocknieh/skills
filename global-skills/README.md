@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | `auto-init` | 自动检测层，常驻 | 一次只读自检快速摸清项目准备情况（全局/项目提示词与技能、git、`.gitignore`、README）；说「你好/测试」自检，出现任务时提议加载，说「提交」时确认可提交；安装/修复全局提示词 |
 | `project-init` | 初始化入口（手动触发；Copilot 链接缺失时由 `auto-init` 确认后运行其 `scripts/ensure-copilot-link.sh`） | 用户点名或明确要求时，执行项目初始化、切换项目类型、重建链接、安装全局常驻技能 |
-| `doc-rules` | 通用规范，常驻 | 写项目文档、技能文档时提供统一的写作与同步规则 |
+| `writing-rules` | 通用规范，常驻 | 写文档、代码、注释时提供统一的写作、设计与注释规范 |
 
-`auto-init` 只检测、提议、临时加载，并执行用户确认后的全局提示词安装；发现需要项目初始化时只弹窗确认，用户同意后才调用 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时，弹窗确认后直接运行 `project-init/scripts/ensure-copilot-link.sh` 补建。`project-init` 不主动探测、不代做按需加载。`doc-rules` 只在写文档时读取正文。
+`auto-init` 只检测、提议、临时加载，并执行用户确认后的全局提示词安装；发现需要项目初始化时只弹窗确认，用户同意后才调用 `project-init`。唯一例外：Copilot 会话缺 `.github/copilot-instructions.md` 时，弹窗确认后直接运行 `project-init/scripts/ensure-copilot-link.sh` 补建。`project-init` 不主动探测、不代做按需加载。`writing-rules` 由文档、代码或注释的改动自动加载，不弹窗。
 
 三个技能都只把常用规则放正文，长流程放各自的 `references/`，按任务只读一个；新增 reference 不需要重跑链接。
 
@@ -18,7 +18,7 @@
 - `auto-init/scripts/`：`install-agents.sh`（全局提示词安装/检测）、`selfcheck.sh`（问候/测试一次性自检）
 - `project-init/scripts/`：`ensure-copilot-link.sh`（幂等补建项目 Copilot 指令链接）
 - `project-init/references/`：`init-routing` / `project-setup` / `global-install`
-- `doc-rules/references/`：`writing-rules` / `skill-authoring` / `agents-authoring`
+- `writing-rules/references/`：`general` / `code` / `comments` / `skill-authoring` / `agents-authoring`
 - 共用脚本：`project-init/link-skills.sh`
 
 在仓库根目录运行：
@@ -52,7 +52,7 @@ global-skills/project-init/link-skills.sh --scenario global
 | --- | --- |
 | `auto-init` | 自动检测入口：项目准备情况快检、工作类型识别、按需加载提议、提交前检查、目录判定、全局提示词安装 |
 | `project-init` | 初始化入口：手动触发；Copilot 缺项目指令链接时由 `auto-init` 确认后调用 |
-| `doc-rules` | 通用规范：项目文档与技能文档的写作与同步 |
+| `writing-rules` | 通用规范：文档、代码与注释的写作与同步 |
 
 三个技能的 description 要各自覆盖自己的触发场景、互不重叠，保持精简；其余技能不得再加入本目录。
 
@@ -69,7 +69,6 @@ global-skills/project-init/link-skills.sh --scenario global
 | `handoff` | `dev-skills/` | 项目收尾才用，不是每会话都发生 |
 | `wizard` | `dev-skills/` | 一次性配置、迁移与凭据设置 |
 | `diagnosing-bugs` | `dev-skills/` | 只在报错、变慢时启动，行为侵入性强 |
-| `comment-rules` | `dev-skills/` | 只在写代码注释时用，按项目安装即可 |
 | `research` | `learning-skills/` | 以调研、学习为目的 |
 | `wait-what` | `learning-skills/` | 重新解释与理解纠偏 |
 

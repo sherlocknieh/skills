@@ -8,7 +8,7 @@
 
 - `auto-init`：常驻检测，跑一次只读自检就能摸清项目准备情况（提示词、技能、git、`.gitignore`、README），缺什么再提醒安装;
 - `project-init`：根据场景按需安装技能和提示词, 提供一个意义明确的名称供用户手动触发;
-- `doc-rules`：写项目文档、技能文档时的通用写作与同步规范。
+- `writing-rules`：写文档、代码、注释时自动加载的写作与同步规范。
 
 > [!NOTE] 手动安装
 > - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
@@ -85,7 +85,7 @@
 
 - [ ] 精简 skills 文档:
     - [ ] `AGENTS.md` 需要精简；
-    - [ ] `doc-rules` 入口精简，规则拆分到子文档;
+    - [ ] `writing-rules` 入口精简，规则拆分到子文档;
 
 - [ ] 优化逻辑:
     - [ ] 再优化 auto-init 和 project-init 职责划分，缩短 auto-init 执行链路:

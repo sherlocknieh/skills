@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# doc-rules 校验：相对链接、单节行数、技能入口行数
+# writing-rules 校验：相对链接、单节行数、技能入口行数
 set -uo pipefail
 
 MAX_SECTION=12
@@ -17,8 +17,8 @@ usage() {
   -h, --help        显示帮助
 
 不指定根目录时检查当前目录下的所有 .md（跳过 .git），查四类问题：相对链接、单节行数、技能入口行数、变更注记。
-模板/示例文件可写 <!-- doc-rules: ignore-links --> 跳过链接检查，
-<!-- doc-rules: ignore-change-notes --> 跳过变更注记检查。
+模板/示例文件可写 <!-- writing-rules: ignore-links --> 跳过链接检查，
+<!-- writing-rules: ignore-change-notes --> 跳过变更注记检查（旧的 doc-rules 标记同样识别）。
 EOF
 }
 
@@ -46,7 +46,7 @@ warn_items=()
 # 1. 相对链接是否存在
 while IFS= read -r -d '' file; do
   # 模板/示例中指向目标项目的路径允许豁免
-  grep -q 'doc-rules: ignore-links' -- "$file" && continue
+  grep -qE '(doc|writing)-rules: ignore-links' -- "$file" && continue
   dir=$(dirname -- "$file")
   while IFS= read -r hit; do
     lineno=${hit%%:*}
@@ -117,7 +117,7 @@ while IFS= read -r line; do
 done < <(
   find "$ROOT" -name .git -prune -o -name '*.md' -type f -print0 |
     while IFS= read -r -d '' file; do
-      grep -q 'doc-rules: ignore-change-notes' -- "$file" && continue
+      grep -qE '(doc|writing)-rules: ignore-change-notes' -- "$file" && continue
       awk -v file="$file" -v pat="$CHANGE_PAT" '
         /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
         fence { next }
