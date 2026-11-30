@@ -1,6 +1,6 @@
 ---
 name: auto-init
-description: 常驻自动检测：会话首条非提问消息自检项目准备情况；有任务时提议加载技能，需要时安装或修复全局提示词。关键词：你好、测试、提交、全局提示词、修链、初始化项目。
+description: 常驻自动检测：会话首条非提问消息快速自检项目准备情况(不弹窗)。关键词：你好、测试、初始化、自检、安装、重装、修复、提交。
 metadata:
   types: [global]
 ---
@@ -9,10 +9,10 @@ metadata:
 
 ## 意图路由
 
-- 会话首条消息不是纯提问或闲聊 → 先跑 `scripts/selfcheck.sh`（不弹窗），一次只读自检看清全局/项目提示词与技能、git、`.gitignore`、README：
+- 纯提问、闲聊、本会话已自检过 → 不跑自检。
+- 会话首条消息不是纯提问或闲聊 → 先跑 `~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh`，一次只读自检看清全局/项目提示词与技能、git、`.gitignore`、README：
   - 问候、说「测试」、问项目准备得怎么样：按完整输出速报，有（链接不对、未装该 Agent、项目未初始化）再读 [`greeting-check.md`](references/greeting-check.md)。
   - 命令或任务：加 `--brief`，只取四到五行结论，再判断要不要加载领域技能。
-- 纯提问、闲聊、本会话已自检过 → 不跑自检。
 - 出现具体任务，判断要不要加载领域技能 → [`skill-loading.md`](references/skill-loading.md)。
 - 说「提交」，或确认项目是否已初始化 → [`submit-check.md`](references/submit-check.md)。
 - 判断能否写项目文件 → [`path-safety.md`](references/path-safety.md)。
@@ -22,7 +22,7 @@ metadata:
 
 ## 定位源仓库
 
-`~/.agents/skills/global-skills` 通常是指向本仓库的符号链接：
+自检脚本首行 `仓库：` 即 `$REPO_ROOT`；链接断了改用 `$PWD/global-skills/auto-init/scripts/selfcheck.sh`。其它流程用：
 
 ```bash
 AUTO_INIT=$(dirname "$(readlink -f ~/.agents/skills/global-skills/auto-init/SKILL.md 2>/dev/null || echo "$PWD/global-skills/auto-init/SKILL.md")")

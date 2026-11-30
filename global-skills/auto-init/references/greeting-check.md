@@ -4,7 +4,7 @@
 ~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh
 ```
 
-输出七段：`仓库`、`全局提示词`、`全局技能`、`启动目录`、`项目提示词`、`项目技能`、`项目基本情况`（后三段仅项目仓库）。脚本只读；链接断了改用 `$REPO_ROOT/global-skills/auto-init/scripts/selfcheck.sh`。
+输出七段：`仓库`、`全局提示词`、`全局技能`、`启动目录`、`项目提示词`、`项目技能`、`项目基本情况`（后三段仅项目仓库）。脚本只读；链接断了改用 `$PWD/global-skills/auto-init/scripts/selfcheck.sh`。
 
 ## 逐段处理
 
