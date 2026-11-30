@@ -44,7 +44,7 @@ global-skills/project-init/link-skills.sh --scenario global
 2. **缺失会让行为明显变差**——不是「有时更方便」，而是没有它就会漏步骤或走错路；
 3. **常驻成本可接受**——description 精简，全部加起来控制在 3KB 以内。
 
-初始化类技能虽然也跨项目，但频率低（一次性或每项目一次），放 `setup-skills/` 或入口的 `references/`（如 `auto-init` 的全局提示词安装），按需读取；领域专用技能（`dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
+初始化类技能虽然也跨项目，但频率低（一次性或每项目一次），放 `setup-skills/` 或入口的 `references/`（如 `auto-init` 的全局提示词安装），按需读取；领域专用技能（`coding-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`）一律按项目安装。
 
 ## 当前成员
 
@@ -66,9 +66,9 @@ global-skills/project-init/link-skills.sh --scenario global
 | `frontend-init` | `setup-skills/` | 项目初始化的 dev 子步骤 |
 | `system-init` | `setup-skills/` | 项目初始化的 system 子步骤 |
 | `opencode-init` | `setup-skills/` | 项目初始化的一次性子步骤 |
-| `handoff` | `dev-skills/` | 项目收尾才用，不是每会话都发生 |
-| `wizard` | `dev-skills/` | 一次性配置、迁移与凭据设置 |
-| `diagnosing-bugs` | `dev-skills/` | 只在报错、变慢时启动，行为侵入性强 |
+| `handoff` | `coding-skills/` | 项目收尾才用，不是每会话都发生 |
+| `wizard` | `coding-skills/` | 一次性配置、迁移与凭据设置 |
+| `diagnosing-bugs` | `coding-skills/` | 只在报错、变慢时启动，行为侵入性强 |
 | `research` | `learning-skills/` | 以调研、学习为目的 |
 | `wait-what` | `learning-skills/` | 重新解释与理解纠偏 |
 

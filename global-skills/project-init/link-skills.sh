@@ -96,7 +96,7 @@ global 只用于 global-skills/，setup 只用于 setup-skills/ 且不参与安�
   -h, --help       显示帮助
 
 技能:
-  可传技能目录名（如 diagnosing-bugs）或仓库内相对路径（如 dev-skills/diagnosing-bugs），
+  可传技能目录名（如 diagnosing-bugs）或仓库内相对路径（如 coding-skills/diagnosing-bugs），
   用于场景之外的单点补充。同名技能只会链接一次。
 
 说明:
@@ -165,7 +165,7 @@ skill_types() {
 
 all_skills() {
   local group file
-  for group in global-skills dev-skills learning-skills system-skills user-skills setup-skills; do
+  for group in global-skills coding-skills learning-skills system-skills user-skills setup-skills; do
     [[ -d $SOURCE_ROOT/$group ]] || continue
     while IFS= read -r file; do
       printf '%s\n' "${file#"$SOURCE_ROOT"/}"

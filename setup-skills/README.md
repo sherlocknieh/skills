@@ -37,4 +37,4 @@ flowchart LR
 
 全局提示词安装不在这里：用 `global-skills/auto-init/scripts/install-agents.sh --list` 查看状态，流程见 [`install-global.md`](../global-skills/auto-init/references/install-global.md)。
 
-项目技能安装仍由 `global-skills/project-init/link-skills.sh --scenario <场景>` 完成；初始化技能不装进项目。常驻技能见 [`global-skills/`](../global-skills/)，领域技能见 `dev-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`。
+项目技能安装仍由 `global-skills/project-init/link-skills.sh --scenario <场景>` 完成；初始化技能不装进项目。常驻技能见 [`global-skills/`](../global-skills/)，领域技能见 `coding-skills/`、`system-skills/`、`learning-skills/`、`user-skills/`。
