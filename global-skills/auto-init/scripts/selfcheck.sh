@@ -1,31 +1,32 @@
 #!/usr/bin/env bash
-# auto-init 自检：一次打印问候/测试场景需要的全部事实（只读，不写任何文件）
-# 用法: selfcheck.sh [启动目录]
+# auto-init 自检：一次打印会话首句需要的全部事实（只读，不写任何文件）
+# 用法: selfcheck.sh [--brief] [启动目录]
+#   --brief  只输出四到五行结论，供会话首条任务消息使用
 set -uo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
 SOURCE_ROOT=$(dirname -- "$(dirname -- "$(dirname -- "$SCRIPT_DIR")")")
 GLOBAL_SKILLS="$SOURCE_ROOT/global-skills"
+
+BRIEF=0
+if [[ ${1:-} == --brief ]]; then
+  BRIEF=1
+  shift
+fi
 START_DIR=${1:-$PWD}
 
-printf '仓库：%s\n' "$SOURCE_ROOT"
-
-printf '\n## 全局提示词\n'
-"$SCRIPT_DIR/install-agents.sh" --detect
+DETECT_OUT=$("$SCRIPT_DIR/install-agents.sh" --detect)
 DETECT_RC=$?
-printf 'detect_exit=%d\n' "$DETECT_RC"
 
-printf '\n## 全局技能\n'
 GS_LINK=$(readlink -f "$HOME/.agents/skills/global-skills" 2>/dev/null || true)
 if [[ -z $GS_LINK ]]; then
-  printf '状态：未建链接\n'
+  GS_STATE=未建链接
 elif [[ $GS_LINK == "$GLOBAL_SKILLS" ]]; then
-  printf '状态：已就位\n'
+  GS_STATE=已就位
 else
-  printf '状态：指向别处（%s）\n' "$GS_LINK"
+  GS_STATE=指向别处
 fi
 
-printf '\n## 启动目录\n'
 HOME_REAL=$(realpath -m -- "$HOME")
 TARGET=$(realpath -m -- "$START_DIR")
 REPO=
@@ -45,6 +46,52 @@ case "$TARGET" in
       ROLE=非项目目录
     fi ;;
 esac
+if ((BRIEF)); then
+  printf '仓库：%s\n' "$SOURCE_ROOT"
+  if ((DETECT_RC == 0)); then
+    printf '全局提示词：%s %s，全局指令 %s\n' \
+      "$(sed -n 's/^当前 Agent：//p' <<<"$DETECT_OUT")" \
+      "$(sed -n 's/^状态：//p' <<<"$DETECT_OUT")" \
+      "$(sed -n 's/^全局指令：//p' <<<"$DETECT_OUT")"
+  else
+    printf '全局提示词：未识别 Agent（detect_exit=%d）\n' "$DETECT_RC"
+  fi
+  printf '全局技能：%s\n' "$GS_STATE"
+  if [[ -n $REPO ]]; then
+    RULES=否
+    grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && RULES=是
+    COPILOT=否
+    [[ -L $REPO/.github/copilot-instructions.md ]] &&
+      [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]] && COPILOT=是
+    SKILLS=否
+    [[ -L $REPO/.agents/skills || -d $REPO/.agents/skills ]] && SKILLS=是
+    IGNORE=否
+    git -C "$REPO" check-ignore -q -- .agents/skills/ 2>/dev/null && IGNORE=是
+    AGENTS=缺失
+    [[ -f $REPO/AGENTS.md ]] && AGENTS="$(awk 'END { print NR }' "$REPO/AGENTS.md") 行"
+    printf '启动目录：项目仓库（%s）\n' "$REPO"
+    printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s\n' \
+      "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE"
+  else
+    printf '启动目录：%s\n' "$ROLE"
+  fi
+  exit 0
+fi
+
+printf '仓库：%s\n' "$SOURCE_ROOT"
+
+printf '\n## 全局提示词\n'
+printf '%s\n' "$DETECT_OUT"
+printf 'detect_exit=%d\n' "$DETECT_RC"
+
+printf '\n## 全局技能\n'
+if [[ $GS_STATE == 指向别处 ]]; then
+  printf '状态：指向别处（%s）\n' "$GS_LINK"
+else
+  printf '状态：%s\n' "$GS_STATE"
+fi
+
+printf '\n## 启动目录\n'
 printf '角色：%s\n' "$ROLE"
 [[ -n $REPO && $REPO != "$TARGET" ]] && printf '子目录：%s\n' "$TARGET"
 [[ -n $REPO ]] && printf '仓库根：%s\n' "$REPO"
