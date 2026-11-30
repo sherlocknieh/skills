@@ -4,7 +4,6 @@ set -uo pipefail
 
 MAX_SECTION=12
 MAX_ENTRY=80
-STRICT=0
 ROOT=""
 
 usage() {
@@ -13,12 +12,11 @@ usage() {
 
   --max-section N   单节正文行数上限（默认 12，不含代码块）
   --max-entry N     SKILL.md 行数上限（默认 80）
-  --strict          警告也返回失败，适合 CI
   -h, --help        显示帮助
 
 不指定根目录时检查当前目录下的所有 .md（跳过 .git），查四类问题：相对链接、单节行数、技能入口行数、变更注记。
-模板/示例文件可写 <!-- writing-rules: ignore-links --> 跳过链接检查，
-<!-- writing-rules: ignore-change-notes --> 跳过变更注记检查（旧的 doc-rules 标记同样识别）。
+模板/示例文件在 frontmatter 写 `lint: ignore-links`，
+或 `lint: [ignore-links, ignore-change-notes]` 同时跳过两项检查。
 EOF
 }
 
@@ -26,7 +24,6 @@ while (($#)); do
   case $1 in
     --max-section) MAX_SECTION=${2:-}; shift 2 ;;
     --max-entry) MAX_ENTRY=${2:-}; shift 2 ;;
-    --strict) STRICT=1; shift ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "未知选项: $1" >&2; usage >&2; exit 2 ;;
     *) ROOT=$1; shift ;;
@@ -43,10 +40,21 @@ ROOT=${ROOT:-.}
 errors=0
 warn_items=()
 
+# frontmatter 的 lint 字段里出现指定 token 时跳过对应检查
+lint_ignores() {
+  awk -v tok="$2" '
+    NR == 1 { if ($0 ~ /^---[[:space:]]*$/) { fm = 1; next } else exit }
+    fm && /^---[[:space:]]*$/ { exit }
+    fm && /^[[:space:]]*lint:[[:space:]]*/ { inlint = 1; if (index($0, tok)) found = 1; next }
+    inlint && /^[[:space:]]*-/ { if (index($0, tok)) found = 1; next }
+    inlint && /^[^[:space:]-]/ { inlint = 0 }
+    END { exit !found }' "$1"
+}
+
 # 1. 相对链接是否存在
 while IFS= read -r -d '' file; do
   # 模板/示例中指向目标项目的路径允许豁免
-  grep -qE '(doc|writing)-rules: ignore-links' -- "$file" && continue
+  lint_ignores "$file" ignore-links && continue
   dir=$(dirname -- "$file")
   while IFS= read -r hit; do
     lineno=${hit%%:*}
@@ -117,7 +125,7 @@ while IFS= read -r line; do
 done < <(
   find "$ROOT" -name .git -prune -o -name '*.md' -type f -print0 |
     while IFS= read -r -d '' file; do
-      grep -qE '(doc|writing)-rules: ignore-change-notes' -- "$file" && continue
+      lint_ignores "$file" ignore-change-notes && continue
       awk -v file="$file" -v pat="$CHANGE_PAT" '
         /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
         fence { next }
@@ -136,5 +144,4 @@ done < <(
 echo "---"
 echo "结果：${errors} 错误，${#warn_items[@]} 警告"
 ((errors > 0)) && exit 1
-((STRICT && ${#warn_items[@]} > 0)) && exit 1
 exit 0

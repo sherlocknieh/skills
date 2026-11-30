@@ -1,8 +1,28 @@
-# 通用写作规范
+# 项目文档规范
 
-适用于项目文档与技能文档；`SKILL.md` 与项目 `AGENTS.md` 的专属规则见各自子文档。
+覆盖 `README.md`、`docs/`、`AGENTS.md`、`SKILL.md` 等文档的定位与写作。类型细则：`AGENTS.md` 见 [`agents.md`](agents.md)，`SKILL.md` 见 [`skills.md`](skills.md)。
 
-<!-- writing-rules: ignore-change-notes -->
+## 写在哪里
+
+- 安装、用法、限制 → `README.md`。
+- Agent 会话规则 → 项目 `AGENTS.md` 或全局 `GLOBAL-AGENTS.md`。
+- 技能入口与流程 → `SKILL.md`；细节进 `references/`。
+- 当前状态与下一步 → `docs/status.md` 或项目约定文件。
+- 设计说明、长流程 → `docs/` 或仓库约定目录。
+
+## 目标读者
+
+- 项目文档顶部用 frontmatter 标注读者：`audience: [agent]`。
+- 取值 `agent`、`user`、`developer`；一篇文档服务多个读者时并列，如 `audience: [developer, agent]`。
+- 与文件职责对应：`AGENTS.md` → `agent`；`README.md` → `user`；`docs/` → `developer`。
+- 技能文档不加此字段；技能的读者与场景由 `metadata.types` 区分。
+
+## 项目文档分层
+
+- `README.md` 给使用者；`docs/` 给维护者；`AGENTS.md` 给 Agent，只放规则、边界与触发条件，项目细节不进。
+- 状态文档只写现状：到哪一步、下一步做什么，过期条目直接改写，不留变更摘要与时间线。
+- 文档地图写「什么时候去读」，不写「那个文件里有什么」。
+- 变更后只同步受影响章节；新增文件或改职责时同步架构与目录文档。
 
 ## 读者与目标
 
@@ -26,7 +46,7 @@
 - 能用清单就不写段落，同类项合并为一行；技能文档（`SKILL.md`、`references/`）不画表格，逐项判断用「条件 → 动作」清单。
 - 加内容前先删等价旧内容，净增行数尽量为零。
 - 概述写到「值得点开」为止：给指针和判断依据，不复述正文规则。
-- 技能文档的长度上限另见 `skill-authoring.md` 第 3 节。
+- 技能文档的长度上限另见 `skills.md` 第 3 节。
 
 ## 变更注记
 
@@ -38,28 +58,6 @@
 - 「原来」「以前」→ 只写现在的事实（描述旧版本行为时保留）。
 
 `check-docs.sh` 第 4 项按脚本内 `CHANGE_PAT` 告警，代码块不查。
-
-## 写在哪里
-
-- 安装、用法、限制 → `README.md`。
-- Agent 会话规则 → 项目 `AGENTS.md` 或全局 `GLOBAL-AGENTS.md`。
-- 技能入口与流程 → `SKILL.md`；细节进 `references/`。
-- 当前状态与下一步 → `docs/status.md` 或项目约定文件。
-- 设计说明、长流程 → `docs/` 或仓库约定目录。
-
-## 目标读者
-
-- 项目文档顶部用 frontmatter 标注读者：`audience: [agent]`。
-- 取值 `agent`、`user`、`developer`；一篇文档服务多个读者时并列，如 `audience: [developer, agent]`。
-- 与文件职责对应：`AGENTS.md` → `agent`；`README.md` → `user`；`docs/` → `developer`。
-- 技能文档不加此字段；技能的读者与场景由 `metadata.types` 区分。
-
-## 项目文档
-
-- 分层：`README.md` 给使用者；`docs/` 给维护者；`AGENTS.md` 给 Agent，只放规则、边界与触发条件，项目细节不进。
-- 状态文档只写现状：到哪一步、下一步做什么，过期条目直接改写，不留变更摘要与时间线。
-- 文档地图写「什么时候去读」，不写「那个文件里有什么」。
-- 变更后只同步受影响章节；新增文件或改职责时同步架构与目录文档。
 
 ## 通用要求
 

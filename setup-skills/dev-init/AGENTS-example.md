@@ -1,6 +1,8 @@
-# <项目名> 的 Agent 规则
+---
+lint: ignore-links
+---
 
-<!-- writing-rules: ignore-links 本文件是模板，docs/ 等路径属于目标项目 -->
+# <项目名> 的 Agent 规则
 
 ## 使用说明（自迭代协议）
 
