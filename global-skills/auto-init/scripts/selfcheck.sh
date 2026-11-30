@@ -10,12 +10,12 @@ START_DIR=${1:-$PWD}
 
 printf '仓库：%s\n' "$SOURCE_ROOT"
 
-printf '\n## Agent\n'
+printf '\n## 全局提示词\n'
 "$SCRIPT_DIR/install-agents.sh" --detect
 DETECT_RC=$?
 printf 'detect_exit=%d\n' "$DETECT_RC"
 
-printf '\n## 全局技能链接\n'
+printf '\n## 全局技能\n'
 GS_LINK=$(readlink -f "$HOME/.agents/skills/global-skills" 2>/dev/null || true)
 if [[ -z $GS_LINK ]]; then
   printf '状态：未建链接\n'
@@ -49,8 +49,41 @@ printf '角色：%s\n' "$ROLE"
 [[ -n $REPO && $REPO != "$TARGET" ]] && printf '子目录：%s\n' "$TARGET"
 [[ -n $REPO ]] && printf '仓库根：%s\n' "$REPO"
 
+count_lines() { awk 'END { print NR }' "$1" 2>/dev/null || printf '0\n'; }
+
 if [[ -n $REPO ]]; then
-  printf '\n## 项目\n'
+  printf '\n## 项目提示词\n'
+  if [[ -f $REPO/AGENTS.md ]]; then
+    printf 'AGENTS.md：存在（%s 行）\n' "$(count_lines "$REPO/AGENTS.md")"
+  else
+    printf 'AGENTS.md：缺失\n'
+  fi
+  grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && printf 'rules-ok：是\n' || printf 'rules-ok：否\n'
+  if [[ -L $REPO/.github/copilot-instructions.md ]] &&
+    [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]]; then
+    printf 'copilot-ok：是\n'
+  else
+    printf 'copilot-ok：否\n'
+  fi
+
+  printf '\n## 项目技能\n'
+  if [[ -L $REPO/.agents/skills ]]; then
+    printf '.agents/skills：链接 → %s\n' "$(readlink -- "$REPO/.agents/skills")"
+    printf 'skills-ok：是\n'
+  elif [[ -d $REPO/.agents/skills ]]; then
+    SKILL_N=$(find "$REPO/.agents/skills" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+    printf '.agents/skills：目录（%s 个技能）\n' "$SKILL_N"
+    printf 'skills-ok：是\n'
+  else
+    printf '.agents/skills：未建\n'
+    printf 'skills-ok：否\n'
+  fi
+
+  printf '\n## 项目基本情况\n'
+  printf '项目路径：%s\n' "$TARGET"
+  BRANCH=$(git -C "$REPO" branch --show-current 2>/dev/null || true)
+  [[ -z $BRANCH ]] && BRANCH=（游离）
+  printf 'git 分支：%s\n' "$BRANCH"
   mapfile -t CHANGES < <(git -C "$REPO" status --short)
   printf '未提交改动：%d\n' "${#CHANGES[@]}"
   SHOWN=0
@@ -59,13 +92,24 @@ if [[ -n $REPO ]]; then
     printf '  %s\n' "$LINE"
     ((SHOWN += 1))
   done
-  [[ -d $REPO/.agents/skills ]] && printf 'skills-ok：是\n' || printf 'skills-ok：否\n'
-  grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && printf 'rules-ok：是\n' || printf 'rules-ok：否\n'
-  if [[ -L $REPO/.github/copilot-instructions.md ]] &&
-    [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]]; then
-    printf 'copilot-ok：是\n'
+  if [[ -f $REPO/.gitignore ]]; then
+    printf '.gitignore：存在（%s 行）\n' "$(count_lines "$REPO/.gitignore")"
   else
-    printf 'copilot-ok：否\n'
+    printf '.gitignore：缺失\n'
+  fi
+  if [[ -f $REPO/README.md ]]; then
+    printf 'README.md：存在（%s 行）\n' "$(count_lines "$REPO/README.md")"
+    printf '  前 5 行：\n'
+    mapfile -t README_HEAD < <(head -n 5 -- "$REPO/README.md")
+    if ((${#README_HEAD[@]} == 0)); then
+      printf '    （空文件）\n'
+    else
+      for LINE in "${README_HEAD[@]}"; do
+        printf '    %s\n' "$LINE"
+      done
+    fi
+  else
+    printf 'README.md：缺失\n'
   fi
 fi
 

@@ -10,7 +10,7 @@ git ls-files '*.sh' | xargs -r -n1 bash -n                  # 全部脚本语法
 bash global-skills/auto-init/scripts/selfcheck.sh           # 全局链接与 Agent 状态
 ```
 
-`check-docs.sh` 只要求 0 错误，警告逐条判断；改软链或安装逻辑后看 `selfcheck.sh` 的「全局技能链接」段，或用 `readlink -f ~/.agents/skills/global-skills` 确认指向本仓库。
+`check-docs.sh` 只要求 0 错误，警告逐条判断；改软链或安装逻辑后看 `selfcheck.sh` 的「全局技能」段，或用 `readlink -f ~/.agents/skills/global-skills` 确认指向本仓库。
 
 ## 自动提交
 
