@@ -1,6 +1,6 @@
 ---
 name: writing-rules
-description: 写或改文档、代码、注释时自动触发（不弹窗）：文档短而精、代码勿增实体、注释写目的与约束。
+description: 写或改文档、代码或注释时自动触发（不弹窗），按场景应用对应的写作规范。
 metadata:
   types: [global]
 ---
@@ -16,6 +16,7 @@ metadata:
 - 通用写作、文档取舍、变更注记、内容放哪里 → [`references/general.md`](references/general.md)
 - 写或改代码：勿增实体、复用优先、统一概念、极简 UI → [`references/code.md`](references/code.md)
 - 写或改注释：何时写、怎么写 → [`references/comments.md`](references/comments.md)
+- 论文或长文章的协作写作 → [`references/paper.md`](references/paper.md)
 - 编写或评审 `SKILL.md` → [`references/skill-authoring.md`](references/skill-authoring.md)
 - 编写或精简项目 `AGENTS.md` → [`references/agents-authoring.md`](references/agents-authoring.md)
 
