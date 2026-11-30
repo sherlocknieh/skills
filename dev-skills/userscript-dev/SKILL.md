@@ -118,8 +118,9 @@ metadata:
 1. `npm run build` 必过——所有项目的最低门槛，产物头部 `@version` 要和 `vite.config.js` 一致。
 2. 有 lint / test 的项目一并跑（`npm run lint`、`npm test`）；能测的逻辑放纯 JS 模块里，不要为了测试去挂载 UI 组件。
 3. 改功能后跑一次针对性单测，而不是只跑全量后看"没红"。
-4. 真机验证：打开目标站点，控制台出现脚本自己的启动日志和初始化计数；按改动的功能逐项点一遍（选中态、菜单、折叠、跳转、拖动）。
-5. 涉及 CSP 的改动，用 references 里的验证清单（`install.user.js` 返回 200、`__hash` 随改动变化、`@name` 带 `(dev)`、`node --check` 通过）。
+4. 真机验证：已有共享的目标站点页面时，构建后自动注入 `dist/<name>.user.js`（入口 teardown 保证可重复注入），只做只读检查（按钮、菜单、控制台）。
+5. 需要启动站点、reload 或插入/删除/发送等写操作时先问用户，再逐项点一遍（选中态、菜单、折叠、跳转、拖动）。
+6. 涉及 CSP 的改动，用 references 里的验证清单（`install.user.js` 返回 200、`__hash` 随改动变化、`@name` 带 `(dev)`、`node --check` 通过）。
 
 ## 反模式
 
