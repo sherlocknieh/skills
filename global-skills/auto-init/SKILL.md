@@ -11,13 +11,14 @@ metadata:
 
 - 纯提问、闲聊 → 不跑自检。
 - 首条消息为问候、测试、命令或任务 → 每会话跑一次 `~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh`（已有自检结果就跳过）：问候、测试、问准备情况用完整速报，其余加 `--brief`。
+- `--brief` 之后先做一步再动手：按 [`skill-loading.md`](references/skill-loading.md) 判场景并查已装技能；讲解、原理、概念、带我学某章都算「学习」，不因不碰代码而跳过。缺技能就弹窗，已装直接继续。
 - 自检用路径、仓库内容与用户输入判项目类型：简单仓库只临时加载，`完整初始化` 才在缺项时弹窗转 `project-init` 补齐，见 [`greeting-check.md`](references/greeting-check.md)。
-- 出现具体任务，判断要不要加载领域技能 → [`skill-loading.md`](references/skill-loading.md)；桌面、软件配置目录里的一次性维护只临时加载，不做项目初始化。
+- 桌面、软件配置目录里的一次性维护只临时加载，不做项目初始化。
 - 说「提交」，或确认项目是否已初始化 → [`submit-check.md`](references/submit-check.md)。
 - 判断能否写项目文件 → [`path-safety.md`](references/path-safety.md)。
 - 安装/修复/卸载全局 `GLOBAL-AGENTS.md`，或某 Agent 读不到全局规则 → [`install-global.md`](references/install-global.md)。
 
-意图或路径不明确先问；一次只读一个 reference。速报模板见 [`greeting-check.md`](references/greeting-check.md)：一行一项、正常项只给结论、异常项带下一步；`--brief` 只转述四到七行结论。
+意图或路径不明确先问；一次只读一个 reference。速报模板见 [`greeting-check.md`](references/greeting-check.md)：一行一项、正常项只给结论、异常项带下一步；`--brief` 只转述四到八行结论。
 
 ## 定位源仓库
 

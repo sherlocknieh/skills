@@ -134,6 +134,7 @@ if ((BRIEF)); then
   else
     printf '启动目录：%s\n' "$ROLE"
   fi
+  printf '下一步：判场景技能（学习/开发/系统/创作），见 references/skill-loading.md\n'
   exit 0
 fi
 
