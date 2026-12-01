@@ -1,6 +1,6 @@
 ---
 name: writing-rules
-description: 写任何文档、代码或注释前自动触发（不弹窗），按场景应用对应的写作规范。
+description: 写任何文档、代码或注释前自动触发，按场景应用对应的写作规范。
 metadata:
   types: [global]
 ---
