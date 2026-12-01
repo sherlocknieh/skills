@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # auto-init 自检：一次打印会话首句需要的全部事实（只读，不写任何文件）
 # 用法: selfcheck.sh [--brief] [启动目录]
-#   --brief  只输出四到六行结论，供会话首条任务消息使用
+#   --brief  只输出四到七行结论，供会话首条任务消息使用
 set -uo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
@@ -52,6 +52,53 @@ if [[ -n $REPO && -f $REPO/AGENTS.md ]] &&
   INITED=否
 fi
 
+# 项目类型：只看仓库内容给基线建议，用户输入由 Agent 再叠加
+TYPE=
+ADVICE=
+TYPE_BASIS=
+if [[ -n $REPO ]]; then
+  FILE_LIST=$(git -C "$REPO" ls-files --cached --others --exclude-standard 2>/dev/null)
+  FILE_N=0
+  [[ -n $FILE_LIST ]] && FILE_N=$(grep -c '' <<<"$FILE_LIST")
+  MD_N=0
+  SRC_N=0
+  if ((FILE_N)); then
+    MD_N=$(grep -ci '\.md$' <<<"$FILE_LIST" || true)
+    SRC_N=$(grep -Eci '\.(sh|py|js|ts|tsx|jsx|go|rs|c|h|cpp|java|rb|php|lua|vim|conf|toml|ya?ml|json)$' <<<"$FILE_LIST" || true)
+  fi
+  MANIFEST=
+  for f in package.json pyproject.toml Cargo.toml go.mod Gemfile pom.xml build.gradle CMakeLists.txt Makefile; do
+    [[ -f $REPO/$f ]] && { MANIFEST=$f; break; }
+  done
+  BASE_NAME=$(basename -- "$REPO" | tr '[:upper:]' '[:lower:]')
+  PATH_HINT=
+  case $BASE_NAME in
+    *dotfiles*|*config*) PATH_HINT=配置仓库 ;;
+    *notes*|*wiki*|*docs*|*blog*) PATH_HINT=文档仓库 ;;
+    *scripts*) PATH_HINT=脚本仓库 ;;
+  esac
+  if [[ -n $MANIFEST ]]; then
+    TYPE=软件项目 ADVICE=完整 TYPE_BASIS="构建清单 $MANIFEST"
+  elif [[ -n $PATH_HINT ]]; then
+    TYPE=$PATH_HINT ADVICE=精简 TYPE_BASIS="路径名 $BASE_NAME"
+  elif ((FILE_N == 0)); then
+    TYPE=空仓库 ADVICE=精简 TYPE_BASIS="暂无跟踪文件"
+  elif ((FILE_N <= 20)); then
+    TYPE=简单仓库 ADVICE=精简 TYPE_BASIS="$FILE_N 个文件，无构建清单"
+  elif ((MD_N * 10 >= FILE_N * 6)); then
+    TYPE=文档仓库 ADVICE=精简 TYPE_BASIS="$FILE_N 个文件，文档 $MD_N 个"
+  elif ((SRC_N * 2 >= FILE_N)); then
+    TYPE=脚本/配置 ADVICE=精简 TYPE_BASIS="$FILE_N 个文件，脚本配置 $SRC_N 个"
+  else
+    TYPE=待确认 ADVICE=询问 TYPE_BASIS="$FILE_N 个文件，无明确主类型"
+  fi
+  case $ADVICE in
+    完整) ADVICE_TEXT=完整初始化 ;;
+    精简) ADVICE_TEXT=临时加载，不做全量初始化 ;;
+    *) ADVICE_TEXT=询问用户 ;;
+  esac
+fi
+
 if ((BRIEF)); then
   printf '仓库：%s\n' "$SOURCE_ROOT"
   if ((DETECT_RC == 0)); then
@@ -80,6 +127,7 @@ if ((BRIEF)); then
     DOCS=缺失
     [[ -d $REPO/docs ]] && DOCS="$(find "$REPO/docs" -type f 2>/dev/null | wc -l) 个文件"
     printf '启动目录：项目仓库（%s）\n' "$REPO"
+    printf '项目类型：%s（%s）→ %s\n' "$TYPE" "$TYPE_BASIS" "$ADVICE_TEXT"
     printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s，未初始化 %s\n' \
       "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE" "$INITED"
     printf '可选文档：README %s，docs %s\n' "$README" "$DOCS"
@@ -106,6 +154,13 @@ printf '\n## 启动目录\n'
 printf '角色：%s\n' "$ROLE"
 [[ -n $REPO && $REPO != "$TARGET" ]] && printf '子目录：%s\n' "$TARGET"
 [[ -n $REPO ]] && printf '仓库根：%s\n' "$REPO"
+
+if [[ -n $REPO ]]; then
+  printf '\n## 项目类型\n'
+  printf '类型：%s\n' "$TYPE"
+  printf '依据：%s\n' "$TYPE_BASIS"
+  printf '建议：%s\n' "$ADVICE_TEXT"
+fi
 
 count_lines() { awk 'END { print NR }' "$1" 2>/dev/null || printf '0\n'; }
 
