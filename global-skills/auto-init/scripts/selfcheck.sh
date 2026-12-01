@@ -24,6 +24,56 @@ while (($#)); do
 done
 START_DIR=${START_DIR:-$PWD}
 
+# 目录角色最先判定：它决定能否提议项目初始化与写入边界，先于其它检查
+HOME_REAL=$(realpath -m -- "$HOME")
+
+# 一次性任务常用目录：优先读 XDG 配置（含本地化名称），再回退英文/中文默认名
+xdg_user_dir() {
+  local key=$1 fallback=$2 value=
+  if [[ -r $HOME/.config/user-dirs.dirs ]]; then
+    value=$(sed -n "s/^${key}=\"\(.*\)\"\$/\1/p" "$HOME/.config/user-dirs.dirs" | head -n 1)
+    value=${value//\$HOME/$HOME}
+  fi
+  printf '%s\n' "${value:-$HOME/$fallback}"
+}
+
+TARGET=$(realpath -m -- "$START_DIR")
+ONE_OFF=
+for d in \
+  "$(xdg_user_dir XDG_DESKTOP_DIR Desktop)" \
+  "$(xdg_user_dir XDG_DOWNLOAD_DIR Downloads)" \
+  "$(xdg_user_dir XDG_DOCUMENTS_DIR Documents)" \
+  "$HOME/桌面" "$HOME/下载" "$HOME/文档"; do
+  d=$(realpath -m -- "$d")
+  [[ -n $d && $d != "$HOME_REAL" ]] || continue
+  if [[ $TARGET == "$d" || $TARGET == "$d"/* ]]; then
+    ONE_OFF=$d
+    break
+  fi
+done
+
+REPO=
+case "$TARGET" in
+  /|/etc|/etc/*|/usr|/usr/*|/opt|/opt/*|/boot|/boot/*|/sys|/sys/*|/proc|/proc/*|/dev|/dev/*|/run|/run/*)
+    ROLE=系统目录 ROLE_NOTE='不做项目初始化，按 system 技能最小改动' ;;
+  "$HOME_REAL"|"$HOME_REAL"/.[!.]*)
+    ROLE=用户特殊目录 ROLE_NOTE='不按项目初始化，本次临时加载，不写项目文件' ;;
+  *)
+    if [[ -n $ONE_OFF ]]; then
+      ROLE=一次性任务目录
+      if git -C "$TARGET" rev-parse --show-toplevel >/dev/null 2>&1; then
+        ROLE_NOTE='一次性任务常用目录，含 git 仓库也默认临时加载'
+      else
+        ROLE_NOTE='一次性任务常用目录，临时加载，不做项目初始化'
+      fi
+    elif REPO=$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null); then
+      ROLE=项目仓库 ROLE_NOTE=可做项目初始化
+    else
+      REPO=
+      ROLE=非项目目录 ROLE_NOTE=只做本次任务，不建项目文件
+    fi ;;
+esac
+
 DETECT_OUT=$("$SCRIPT_DIR/install-agents.sh" --detect)
 DETECT_RC=$?
 
@@ -35,23 +85,6 @@ elif [[ $GS_LINK == "$GLOBAL_SKILLS" ]]; then
 else
   GS_STATE=指向别处
 fi
-
-HOME_REAL=$(realpath -m -- "$HOME")
-TARGET=$(realpath -m -- "$START_DIR")
-REPO=
-case "$TARGET" in
-  /|/etc|/etc/*|/usr|/usr/*|/opt|/opt/*|/boot|/boot/*|/sys|/sys/*|/proc|/proc/*|/dev|/dev/*|/run|/run/*)
-    ROLE=系统目录 ;;
-  "$HOME_REAL"|"$HOME_REAL"/.[!.]*)
-    ROLE=用户特殊目录 ;;
-  *)
-    if REPO=$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null); then
-      ROLE=项目仓库
-    else
-      REPO=
-      ROLE=非项目目录
-    fi ;;
-esac
 
 # 未初始化：缺 AGENTS.md、三条固定约定（自动记录 / 自动提交 / 会话外改动）或项目技能任一即视为未初始化
 has_agent_rules() {
@@ -148,6 +181,15 @@ esac
 
 if ((BRIEF)); then
   printf '仓库：%s\n' "$SOURCE_ROOT"
+  if [[ -n $REPO ]]; then
+    if [[ $REPO == "$TARGET" ]]; then
+      printf '启动目录：项目仓库（%s），%s\n' "$REPO" "$ROLE_NOTE"
+    else
+      printf '启动目录：项目仓库（%s），从子目录 %s 启动，%s\n' "$REPO" "$TARGET" "$ROLE_NOTE"
+    fi
+  else
+    printf '启动目录：%s（%s）\n' "$ROLE" "$ROLE_NOTE"
+  fi
   if ((DETECT_RC == 0)); then
     printf '全局提示词：%s %s，全局指令 %s\n' \
       "$(sed -n 's/^当前 Agent：//p' <<<"$DETECT_OUT")" \
@@ -173,19 +215,28 @@ if ((BRIEF)); then
     [[ -f $REPO/README.md ]] && README="$(awk 'END { print NR }' "$REPO/README.md") 行"
     DOCS=缺失
     [[ -d $REPO/docs ]] && DOCS="$(find "$REPO/docs" -type f 2>/dev/null | wc -l) 个文件"
-    printf '启动目录：项目仓库（%s）\n' "$REPO"
     printf '项目类型：%s（%s）→ %s（意图：%s）\n' "$TYPE" "$TYPE_BASIS" "$FINAL_TEXT" "$INTENT_KIND"
     printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s，未初始化 %s\n' \
       "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE" "$INITED"
     printf '可选文档：README %s，docs %s\n' "$README" "$DOCS"
+    printf '下一步：判场景技能（学习/开发/系统/创作），见 references/skill-loading.md\n'
   else
-    printf '启动目录：%s\n' "$ROLE"
+    if [[ $ROLE == 系统目录 ]]; then
+      printf '下一步：按 system 技能最小改动，不做项目初始化\n'
+    else
+      printf '下一步：临时加载，不做项目初始化，见 references/path-safety.md\n'
+    fi
   fi
-  printf '下一步：判场景技能（学习/开发/系统/创作），见 references/skill-loading.md\n'
   exit 0
 fi
 
 printf '仓库：%s\n' "$SOURCE_ROOT"
+
+printf '\n## 启动目录\n'
+printf '角色：%s\n' "$ROLE"
+printf '结论：%s\n' "$ROLE_NOTE"
+[[ -n $REPO && $REPO != "$TARGET" ]] && printf '子目录：%s\n' "$TARGET"
+[[ -n $REPO ]] && printf '仓库根：%s\n' "$REPO"
 
 printf '\n## 全局提示词\n'
 printf '%s\n' "$DETECT_OUT"
@@ -197,11 +248,6 @@ if [[ $GS_STATE == 指向别处 ]]; then
 else
   printf '状态：%s\n' "$GS_STATE"
 fi
-
-printf '\n## 启动目录\n'
-printf '角色：%s\n' "$ROLE"
-[[ -n $REPO && $REPO != "$TARGET" ]] && printf '子目录：%s\n' "$TARGET"
-[[ -n $REPO ]] && printf '仓库根：%s\n' "$REPO"
 
 if [[ -n $REPO ]]; then
   printf '\n## 项目类型\n'
