@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功 | 链接安装项目技能；建 `AGENTS.md` 与 Copilot 链接 | 写仓库外的用户配置 |
 | 非项目目录 | 既不是仓库，也不是特殊目录 | 临时加载；只产出本次任务文件 | 建 `.agents/skills/`、`AGENTS.md` |
-| 用户特殊目录 | `$HOME` 本身、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、XDG 用户目录 | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |
+| 用户特殊目录 | `$HOME` 本身与 `$HOME` 下点目录（`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、`~/.mozilla`、`~/.ssh`、`~/.vim` 等软件配置目录，含其中的 git 仓库） | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |
 | 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、建 `.agents/` |
 
 `~/.agents/skills` 是全局技能安装点：只允许 `link-skills.sh --scenario global` 写 `global-skills` 一条链接。`~/.config/opencode` 等是 Agent 配置目录：全局提示词只按 [`install-global.md`](install-global.md) 写，其余配置由 `opencode-init` 写。
@@ -24,10 +24,7 @@ target=$(realpath -m -- "${1:-$PWD}")
 case "$target" in
   /|/etc|/etc/*|/usr|/usr/*|/opt|/opt/*|/boot|/boot/*|/sys|/sys/*|/proc|/proc/*|/dev|/dev/*|/run|/run/*)
     echo system ;;
-  "$home_real"|"$home_real/.config"|"$home_real/.config/"*|\
-  "$home_real/.local"|"$home_real/.local/"*|\
-  "$home_real/.cache"|"$home_real/.cache/"*|\
-  "$home_real/.agents"|"$home_real/.agents/"*)
+  "$home_real"|"$home_real"/.[!.]*)
     echo special ;;
   *)
     if git -C "$target" rev-parse --show-toplevel >/dev/null 2>&1; then
@@ -38,13 +35,15 @@ case "$target" in
 esac
 ```
 
-先判系统目录与用户特殊目录，再看 git：`~/.config` 本身可能是 dotfiles 仓库，仍按配置目录处理，不能当项目初始化。
+先判系统目录与用户特殊目录，再看 git：`~/.config`、`~/.dotfiles` 等点目录本身可能是 dotfiles 仓库，仍按配置目录处理，不能当项目初始化。
 
 ## 特殊目录的处理
 
 | 场景 | 不要做 | 改为 |
 | --- | --- | --- |
 | 在 `$HOME` 或桌面排障 | 不建 `.agents/`、不建 `AGENTS.md` | 临时加载 `system` 技能 |
+| 在 `~/.config/<软件>` 改配置、备份或迁移 | 不初始化项目 | 临时加载对应技能，改前备份成 `.bak.<日期>` |
+| 在 `~/.mozilla`、`~/.vim`、`~/.ssh` 等点目录做一次性维护 | 不建 `.agents/` | 临时加载对口技能，只动本次任务文件 |
 | 在 `~/.config/opencode` 改配置 | 不初始化项目 | 临时读 `setup-skills/opencode-init`，先备份 |
 | 在 `~/.agents/skills` 修全局技能 | 不逐技能建链接 | `link-skills.sh --scenario global` |
 | 在 `/etc`、`/usr` 改系统 | 不写项目文件 | 按 system 技能，`sudo -A`，最小改动 |

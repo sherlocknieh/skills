@@ -7,7 +7,7 @@ metadata:
 
 ## 路由
 
-- 代码 → [code.md](references/code.md)
+- 代码与 UI 样式 → [code.md](references/code.md)
 - 注释 → [comments.md](references/comments.md)
 - 文档 → [documents.md](references/documents.md)
 - 文章 → [paper.md](references/paper.md)

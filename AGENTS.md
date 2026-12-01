@@ -14,5 +14,5 @@ bash global-skills/auto-init/scripts/selfcheck.sh           # 全局链接与 Ag
 
 ## 自动提交
 
-- 仅 git 仓库；每轮改动后弹窗询问是否提交。
+- 每轮改动后弹窗询问是否提交。
 - 提交前确认没有会话外改动，有则先问（仅本轮 / 一起 / 分批）；仓库无发布脚本，确认后直接 `git commit`。

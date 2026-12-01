@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # auto-init 自检：一次打印会话首句需要的全部事实（只读，不写任何文件）
 # 用法: selfcheck.sh [--brief] [启动目录]
-#   --brief  只输出四到五行结论，供会话首条任务消息使用
+#   --brief  只输出四到六行结论，供会话首条任务消息使用
 set -uo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
@@ -33,10 +33,7 @@ REPO=
 case "$TARGET" in
   /|/etc|/etc/*|/usr|/usr/*|/opt|/opt/*|/boot|/boot/*|/sys|/sys/*|/proc|/proc/*|/dev|/dev/*|/run|/run/*)
     ROLE=系统目录 ;;
-  "$HOME_REAL"|"$HOME_REAL/.config"|"$HOME_REAL/.config/"*|\
-  "$HOME_REAL/.local"|"$HOME_REAL/.local/"*|\
-  "$HOME_REAL/.cache"|"$HOME_REAL/.cache/"*|\
-  "$HOME_REAL/.agents"|"$HOME_REAL/.agents/"*)
+  "$HOME_REAL"|"$HOME_REAL"/.[!.]*)
     ROLE=用户特殊目录 ;;
   *)
     if REPO=$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null); then
@@ -46,6 +43,15 @@ case "$TARGET" in
       ROLE=非项目目录
     fi ;;
 esac
+
+# 未初始化：缺 AGENTS.md、自动提交规则或项目技能任一即视为未初始化
+INITED=是
+if [[ -n $REPO && -f $REPO/AGENTS.md ]] &&
+  grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null &&
+  [[ -e $REPO/.agents/skills || -L $REPO/.agents/skills ]]; then
+  INITED=否
+fi
+
 if ((BRIEF)); then
   printf '仓库：%s\n' "$SOURCE_ROOT"
   if ((DETECT_RC == 0)); then
@@ -69,9 +75,14 @@ if ((BRIEF)); then
     git -C "$REPO" check-ignore -q -- .agents/skills/ 2>/dev/null && IGNORE=是
     AGENTS=缺失
     [[ -f $REPO/AGENTS.md ]] && AGENTS="$(awk 'END { print NR }' "$REPO/AGENTS.md") 行"
+    README=缺失
+    [[ -f $REPO/README.md ]] && README="$(awk 'END { print NR }' "$REPO/README.md") 行"
+    DOCS=缺失
+    [[ -d $REPO/docs ]] && DOCS="$(find "$REPO/docs" -type f 2>/dev/null | wc -l) 个文件"
     printf '启动目录：项目仓库（%s）\n' "$REPO"
-    printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s\n' \
-      "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE"
+    printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s，未初始化 %s\n' \
+      "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE" "$INITED"
+    printf '可选文档：README %s，docs %s\n' "$README" "$DOCS"
   else
     printf '启动目录：%s\n' "$ROLE"
   fi
@@ -106,6 +117,7 @@ if [[ -n $REPO ]]; then
     printf 'AGENTS.md：缺失\n'
   fi
   grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && printf 'rules-ok：是\n' || printf 'rules-ok：否\n'
+  printf '未初始化：%s\n' "$INITED"
   if [[ -L $REPO/.github/copilot-instructions.md ]] &&
     [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]]; then
     printf 'copilot-ok：是\n'
@@ -162,6 +174,11 @@ if [[ -n $REPO ]]; then
     fi
   else
     printf 'README.md：缺失\n'
+  fi
+  if [[ -d $REPO/docs ]]; then
+    printf 'docs：存在（%s 个文件）\n' "$(find "$REPO/docs" -type f 2>/dev/null | wc -l)"
+  else
+    printf 'docs：缺失\n'
   fi
 fi
 

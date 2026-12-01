@@ -8,7 +8,7 @@
 ~/.agents/skills/global-skills/auto-init/scripts/selfcheck.sh
 ```
 
-- 三项都是「是」：不要重复初始化，直接按既有约定提交。`copilot-ok` 只在 Copilot 会话（`install-agents.sh --detect` 报 `vscode copilot`）下要求，其他 Agent 不看这一项。
+- 三项都是「是」：不要重复初始化，直接按既有约定提交。`copilot-ok` 只在 Copilot 会话（`install-agents.sh --detect` 报 `vscode copilot`）下要求，其他 Agent 不看这一项。`README.md`、`docs/` 是可选项，缺失不触发初始化。
 - Copilot 会话只有 `copilot-ok` 缺失：弹窗确认后运行 `project-init/scripts/ensure-copilot-link.sh`，补完继续提交。
 - 其余缺失即视为未初始化：弹窗，标题写「检测到「提交」，正在触发 auto-init 技能：检查项目是否已初始化」，正文写：
 

@@ -6,9 +6,11 @@
 
 全局技能是要暴露给所有 Agent 和所有项目的技能，本仓库把它精简到了三个:
 
-- `project-init`：根据场景按需安装技能和提示词。提供了一个意义明确的名称供用户手动触发。
-- `auto-init`：就是 `project-init` 的自动化入口。会话首条非提问消息自动触发自检流程，快速检查项目的准备情况（提示词、技能、git、`.gitignore`、README）, 有缺失时触发 `project-init` 进行安装补齐。
-- `writing-rules`：写文档、代码、注释时自动加载的写作规范。文档是 Agent 的持久化记忆库，必然会被频繁读写，必需要设置读写规范，所以值得设为全局技能。
+- `auto-init`：项目自检和初始化入口。
+- `project-init`：根据场景按需安装项目技能和提示词。
+- `writing-rules`：写文档、代码、注释时自动加载的写作规范。
+
+各技能的详细作用和必要性见: [global-skills/README.md](./global-skills/README.md).
 
 > [!NOTE] 手动安装
 > - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
@@ -88,7 +90,7 @@
     - [ ] `writing-rules` 入口精简，规则拆分到子文档;
 
 - [ ] 优化逻辑:
-    - [ ] 再优化 auto-init 和 project-init 职责划分，缩短 auto-init 执行链路:
-        - [ ] 从一句 hello 到自检完成的步骤太多太长，尤其是 Copilot 会话；
+    - [ ] 完善 auto-init，缩短 auto-init 执行链路:
+    - [ ] project-init 职责划分，
 
 - [x] skills 分类优化: `SKILL.md` 的 `metadata.types` 支持一个技能归多个场景，`link-skills.sh` 按类型生成清单。
