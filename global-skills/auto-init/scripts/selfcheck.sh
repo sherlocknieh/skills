@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # auto-init 自检：一次打印会话首句需要的全部事实（只读，不写任何文件）
-# 用法: selfcheck.sh [--brief] [启动目录]
-#   --brief  只输出四到七行结论，供会话首条任务消息使用
+# 用法: selfcheck.sh [--brief] [--intent "<首条消息>"] [启动目录]
+#   --brief   只输出四到八行结论，供会话首条任务消息使用
+#   --intent  传入用户首条消息原文，用于判临时/长期项目
 set -uo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
@@ -9,11 +10,19 @@ SOURCE_ROOT=$(dirname -- "$(dirname -- "$(dirname -- "$SCRIPT_DIR")")")
 GLOBAL_SKILLS="$SOURCE_ROOT/global-skills"
 
 BRIEF=0
-if [[ ${1:-} == --brief ]]; then
-  BRIEF=1
-  shift
-fi
-START_DIR=${1:-$PWD}
+INTENT=
+START_DIR=
+while (($#)); do
+  case $1 in
+    --brief) BRIEF=1; shift ;;
+    --intent) INTENT=${2:-}; shift 2 ;;
+    --intent=*) INTENT=${1#*=}; shift ;;
+    --) shift; break ;;
+    -*) printf '未知选项: %s\n' "$1" >&2; exit 2 ;;
+    *) START_DIR=$1; shift ;;
+  esac
+done
+START_DIR=${START_DIR:-$PWD}
 
 DETECT_OUT=$("$SCRIPT_DIR/install-agents.sh" --detect)
 DETECT_RC=$?
@@ -92,12 +101,43 @@ if [[ -n $REPO ]]; then
   else
     TYPE=待确认 ADVICE=询问 TYPE_BASIS="$FILE_N 个文件，无明确主类型"
   fi
-  case $ADVICE in
-    完整) ADVICE_TEXT=完整初始化 ;;
-    精简) ADVICE_TEXT=临时加载，不做全量初始化 ;;
-    *) ADVICE_TEXT=询问用户 ;;
-  esac
 fi
+
+# 用户意图：首句关键词判临时/长期，覆盖仓库基线
+INTENT_KIND=未明
+INTENT_BASIS=
+if [[ -n $INTENT ]]; then
+  TEXT=$(tr '[:upper:]' '[:lower:]' <<<"$INTENT")
+  if [[ $TEXT == *不用初始化* || $TEXT == *不要初始化* || $TEXT == *不需要初始化* ||
+    $TEXT == *无需初始化* || $TEXT == *别初始化* ]]; then
+    INTENT_KIND=临时 INTENT_BASIS=明确不初始化
+  else
+    LONG_SCORE=0 TEMP_SCORE=0 LONG_HIT= TEMP_HIT=
+    for w in 初始化 新建项目 新项目 建个项目 搭个项目 起个项目 建仓库 新仓库 长期 持续维护 正式项目 团队协作 工程化 产品化 上线 部署 发布 重构 init initialize long-term; do
+      [[ $TEXT == *"$w"* ]] && { ((LONG_SCORE += 1)); LONG_HIT=$w; }
+    done
+    for w in 临时 一次性 单次 就这一次 用完就删 随便 快速弄 简单弄 小脚本 练手 试试 看一眼 改个配置 备份 迁移 清理 顺手 temp temporary one-off; do
+      [[ $TEXT == *"$w"* ]] && { ((TEMP_SCORE += 1)); TEMP_HIT=$w; }
+    done
+    if ((LONG_SCORE > 0 && LONG_SCORE >= TEMP_SCORE)); then
+      INTENT_KIND=长期 INTENT_BASIS="关键词「$LONG_HIT」"
+    elif ((TEMP_SCORE > 0)); then
+      INTENT_KIND=临时 INTENT_BASIS="关键词「$TEMP_HIT」"
+    fi
+  fi
+fi
+
+# 最终建议：用户意图优先，未明时用仓库基线
+case $INTENT_KIND in
+  长期) FINAL_TEXT=完整初始化 ;;
+  临时) FINAL_TEXT=临时加载，不做全量初始化 ;;
+  *)
+    case $TYPE in
+      软件项目) FINAL_TEXT=完整初始化 ;;
+      待确认) FINAL_TEXT=询问用户 ;;
+      *) FINAL_TEXT=临时加载，不做全量初始化 ;;
+    esac ;;
+esac
 
 if ((BRIEF)); then
   printf '仓库：%s\n' "$SOURCE_ROOT"
@@ -127,7 +167,7 @@ if ((BRIEF)); then
     DOCS=缺失
     [[ -d $REPO/docs ]] && DOCS="$(find "$REPO/docs" -type f 2>/dev/null | wc -l) 个文件"
     printf '启动目录：项目仓库（%s）\n' "$REPO"
-    printf '项目类型：%s（%s）→ %s\n' "$TYPE" "$TYPE_BASIS" "$ADVICE_TEXT"
+    printf '项目类型：%s（%s）→ %s（意图：%s）\n' "$TYPE" "$TYPE_BASIS" "$FINAL_TEXT" "$INTENT_KIND"
     printf '项目：AGENTS.md %s，rules %s，copilot %s，技能 %s，gitignore %s，未初始化 %s\n' \
       "$AGENTS" "$RULES" "$COPILOT" "$SKILLS" "$IGNORE" "$INITED"
     printf '可选文档：README %s，docs %s\n' "$README" "$DOCS"
@@ -158,9 +198,13 @@ printf '角色：%s\n' "$ROLE"
 
 if [[ -n $REPO ]]; then
   printf '\n## 项目类型\n'
-  printf '类型：%s\n' "$TYPE"
-  printf '依据：%s\n' "$TYPE_BASIS"
-  printf '建议：%s\n' "$ADVICE_TEXT"
+  printf '类型：%s（%s）\n' "$TYPE" "$TYPE_BASIS"
+  if [[ -n $INTENT ]]; then
+    printf '用户意图：%s（%s）\n' "$INTENT_KIND" "${INTENT_BASIS:-无关键词}"
+  else
+    printf '用户意图：未提供（按仓库基线）\n'
+  fi
+  printf '建议：%s\n' "$FINAL_TEXT"
 fi
 
 count_lines() { awk 'END { print NR }' "$1" 2>/dev/null || printf '0\n'; }
