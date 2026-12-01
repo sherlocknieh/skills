@@ -13,6 +13,7 @@ metadata:
 | --- | --- |
 | 初始化项目、切换项目类型、重建项目链接 | [`project-setup.md`](references/project-setup.md) |
 | 补 `.github/copilot-instructions.md`（Copilot 会话由 `auto-init` 直接运行脚本） | `scripts/ensure-copilot-link.sh` |
+| 给项目 `AGENTS.md` 补三条固定约定（幂等，可单独跑） | `scripts/ensure-agent-rules.sh` |
 | 不确定先做哪一步 | [`init-routing.md`](references/init-routing.md) |
 | 安装/修复全局常驻技能（换机器、换 Agent、仓库搬家） | [`global-install.md`](references/global-install.md) |
 | 判断当前目录能不能初始化 | [`path-safety.md`](../auto-init/references/path-safety.md) |

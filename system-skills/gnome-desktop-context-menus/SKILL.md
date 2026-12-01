@@ -10,7 +10,7 @@ metadata:
 在 Fedora 44 + GNOME 50（Wayland）上完成的四项改动，可独立使用：
 
 1. 开启桌面显示图标（安装并启用 DING）
-2. Nautilus（文件管理器）文件夹右键「用 VSCode 打开」
+2. Nautilus（文件管理器）文件夹右键菜单：分析磁盘占用 / 用 VSCode 打开 / 用 OpenCode 打开（单文件合并，顺序可调）
 3. DING 桌面图标/桌面空白右键「用 VSCode 打开」
 4. 系统模板添加「新建文本文件」（Nautilus 与桌面通用）
 
@@ -64,18 +64,24 @@ gsettings set org.gnome.desktop.background show-desktop-icons true
 ```bash
 sudo --askpass dnf install -y nautilus-python
 mkdir -p ~/.local/share/nautilus-python/extensions
-cp <本技能目录>/open-in-vscode.py ~/.local/share/nautilus-python/extensions/open-in-vscode.py
-cp <本技能目录>/open-in-opencode.py ~/.local/share/nautilus-python/extensions/open-in-opencode.py
-cp <本技能目录>/analyze-disk-usage.py ~/.local/share/nautilus-python/extensions/analyze-disk-usage.py
+cp <本技能目录>/custom-folder-menu.py ~/.local/share/nautilus-python/extensions/custom-folder-menu.py
 install -Dm755 <本技能目录>/opencode-webui ~/.local/bin/opencode-webui
 ```
 
-> `analyze-disk-usage.py` 是同一机制的「分析磁盘占用」项：文件夹图标右键或文件夹内空白右键时，
-> 以 `baobab <目录>` 打开 GNOME 磁盘占用分析器（多选文件夹会各开一个窗口）。
+> 三项（用 VSCode 打开 / 用 OpenCode 打开 / 分析磁盘占用）合并在**一个**扩展文件
+> `custom-folder-menu.py` 里，`ITEMS` 元组的行序即菜单显示顺序（当前为
+> 分析磁盘占用 → 用 VSCode 打开 → 用 OpenCode 打开）。改动后 `nautilus -q` 再开文件管理器。
 
-脚本内容见本目录 `open-in-vscode.py` / `open-in-opencode.py`。要点：
-- 仅当所选全部为文件夹时显示，菜单标签「用 VSCode 打开」/「用 OpenCode 打开」。
+**为什么必须合并**：nautilus-python 4.x 不排序菜单项，只按**扩展文件的加载顺序**（目录
+`readdir` 顺序，非字母序，不可控）排列各 provider 返回的项，扩展内部没有声明先后级的接口。
+拆成三个文件时顺序会随文件系统读取顺序漂移；放进同一个 `MenuProvider` 后，`get_file_items()`
+返回列表的顺序就是菜单顺序，稳定可控。旧的三个独立文件已移到
+`~/.local/share/nautilus-python/extensions-disabled/`（同时存在会让三项重复出现）。
+
+要点：
+- 仅当所选全部为文件夹时显示，菜单标签「用 VSCode 打开」/「用 OpenCode 打开」/「分析磁盘占用」。
 - 文件夹图标右键 → 打开该文件夹；文件夹内空白右键 → 打开当前文件夹。
+- 「分析磁盘占用」以 `baobab <目录>` 打开 GNOME 磁盘占用分析器（多选文件夹会各开一个窗口）。
 - 每次启动 Nautilus 时加载；改脚本后 `nautilus -q` 再打开文件管理器即可。
 - OpenCode 项打开的是 **Web UI**：脚本 `~/.local/bin/opencode-webui` 确保后台服务在跑，
   用 `opencode api post /api/session` 在目标目录建会话，再以
@@ -329,14 +335,14 @@ msgmerge -q installed.po ding.pot -o merged.po && msgattrib --untranslated --no-
 | 改动 | 位置 |
 |---|---|
 | DING 扩展 | `~/.local/share/gnome-shell/extensions/ding@rastersoft.com/` |
-| Nautilus 扩展 | `~/.local/share/nautilus-python/extensions/open-in-vscode.py`、`open-in-opencode.py`、`analyze-disk-usage.py` |
+| Nautilus 扩展 | `~/.local/share/nautilus-python/extensions/custom-folder-menu.py`（三项合一，`ITEMS` 行序即菜单顺序；旧的三个独立文件在 `~/.local/share/nautilus-python/extensions-disabled/`） |
 | Web UI 启动脚本 | `~/.local/bin/opencode-webui`（Nautilus 与 DING 的 OpenCode 项共用） |
 | DING 补丁 | 上述 `app/fileItemMenu.js`、`app/desktopMenu.js`、`app/desktopIconsUtil.js`（备份建议存 `/tmp/opencode/ding-backup/`） |
 | DING 中文翻译 | `.../ding@rastersoft.com/locale/zh_CN/LC_MESSAGES/ding.mo`（成品在技能 `ding-i18n/`，原文件备份 `ding-i18n/ding.mo.orig.bak`） |
 | 文本模板 | `~/模板/新建文本文件.txt` |
 
 恢复：
-- 去掉 Nautilus 项：`rm ~/.local/share/nautilus-python/extensions/open-in-{vscode,opencode}.py ~/.local/share/nautilus-python/extensions/analyze-disk-usage.py && nautilus -q`
+- 去掉 Nautilus 项：`rm ~/.local/share/nautilus-python/extensions/custom-folder-menu.py && nautilus -q`（旧文件在 `extensions-disabled/`，需要还原时移回上一级目录）
 - 去掉桌面 VSCode/OpenCode 项：还原 `fileItemMenu.js`/`desktopMenu.js`/`desktopIconsUtil.js` 备份，杀 DING 进程。
 - 去掉文本模板：`rm ~/模板/新建文本文件.txt`
 - 还原中文翻译：`cp .../ding-i18n/ding.mo.orig.bak <扩展>/locale/zh_CN/LC_MESSAGES/ding.mo`

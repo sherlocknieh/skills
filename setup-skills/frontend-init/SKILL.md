@@ -44,7 +44,7 @@ metadata:
 ## 3. 文档衔接
 
 - 没有 `AGENTS.md`：按 [`../dev-init/SKILL.md`](../dev-init/SKILL.md) 补齐，再登记本技能的工程事实。
-- 已有：不改结构，只把开发命令、默认值例外写进 `docs/development.md`；缺 `## 自动提交` 时按 [`../../global-skills/project-init/references/project-setup.md`](../../global-skills/project-init/references/project-setup.md) 第 7 步追加，其余结构不动。
+- 已有：不改结构，只把开发命令、默认值例外写进 `docs/development.md`；缺「自动记录」「自动提交」或「会话外改动」约定时按 [`../../global-skills/project-init/references/project-setup.md`](../../global-skills/project-init/references/project-setup.md) 第 7 步运行 `ensure-agent-rules.sh` 补齐，其余结构不动。
 
 ## 4. 校验
 

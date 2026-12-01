@@ -53,10 +53,17 @@ case "$TARGET" in
     fi ;;
 esac
 
-# 未初始化：缺 AGENTS.md、自动提交规则或项目技能任一即视为未初始化
+# 未初始化：缺 AGENTS.md、三条固定约定（自动记录 / 自动提交 / 会话外改动）或项目技能任一即视为未初始化
+has_agent_rules() {
+  [[ -f $1 ]] &&
+    grep -q '^## 自动记录' "$1" 2>/dev/null &&
+    grep -q '^## 自动提交' "$1" 2>/dev/null &&
+    grep -q '会话外改动' "$1" 2>/dev/null
+}
+
 INITED=是
-if [[ -n $REPO && -f $REPO/AGENTS.md ]] &&
-  grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null &&
+if [[ -n $REPO ]] &&
+  has_agent_rules "$REPO/AGENTS.md" &&
   [[ -e $REPO/.agents/skills || -L $REPO/.agents/skills ]]; then
   INITED=否
 fi
@@ -152,7 +159,7 @@ if ((BRIEF)); then
   printf '全局技能：%s\n' "$GS_STATE"
   if [[ -n $REPO ]]; then
     RULES=否
-    grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && RULES=是
+    has_agent_rules "$REPO/AGENTS.md" && RULES=是
     COPILOT=否
     [[ -L $REPO/.github/copilot-instructions.md ]] &&
       [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]] && COPILOT=是
@@ -216,7 +223,7 @@ if [[ -n $REPO ]]; then
   else
     printf 'AGENTS.md：缺失\n'
   fi
-  grep -q '^## 自动提交' "$REPO/AGENTS.md" 2>/dev/null && printf 'rules-ok：是\n' || printf 'rules-ok：否\n'
+  has_agent_rules "$REPO/AGENTS.md" && printf 'rules-ok：是\n' || printf 'rules-ok：否\n'
   printf '未初始化：%s\n' "$INITED"
   if [[ -L $REPO/.github/copilot-instructions.md ]] &&
     [[ $(readlink -- "$REPO/.github/copilot-instructions.md") == ../AGENTS.md ]]; then

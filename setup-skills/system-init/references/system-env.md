@@ -24,8 +24,8 @@ hostnamectl 2>/dev/null | sed -n '1,12p'
 
 ## 2. 写入 AGENTS.md
 
-- 没有 `AGENTS.md`：新建，写一句话介绍 + 系统章节 + `## 自动提交`（内容以 [`../../../global-skills/project-init/references/project-setup.md`](../../../global-skills/project-init/references/project-setup.md) 第 7 步为准）；不要另起与 `dev-init` 模板冲突的标题结构。
-- 已有：只补「系统环境」「约束」「系统操作约定」「验证」，缺「自动提交」小节时按同一步骤追加，不动其他章节；已有「记忆落点」时不重复追加。
+- 没有 `AGENTS.md`：新建，写一句话介绍 + 系统章节 + 三条固定约定（自动记录 / 自动提交 / 会话外改动，内容以 [`../../../global-skills/project-init/references/project-setup.md`](../../../global-skills/project-init/references/project-setup.md) 第 7 步为准）；不要另起与 `dev-init` 模板冲突的标题结构。
+- 已有：只补「系统环境」「约束」「系统操作约定」「验证」，缺三条固定约定时按同一步骤运行 `ensure-agent-rules.sh` 补齐，不动其他章节；已有「记忆落点」时不重复追加。
 - 动手前列出要加的条目。
 
 标题层级与 `../dev-init/AGENTS-example.md` 保持一致：

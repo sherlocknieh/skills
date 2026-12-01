@@ -5,9 +5,9 @@
 职责：初始化项目范围内的技能与提示词。
 
 - **项目技能**：按项目场景调用本技能的 `link-skills.sh`，把本仓库的技能链接或复制到 `<project>/.agents/skills/`。
-- **项目提示词**：`<project>/AGENTS.md` 缺失时，`dev` 场景由 `dev-init` 原样复制 `AGENTS-example.md`（保留占位符作为弹窗入口），其他场景建最小骨架；已有则只补缺失的「自动提交」小节；并建 `.github/copilot-instructions.md` 指向它的符号链接。
+- **项目提示词**：`<project>/AGENTS.md` 缺失时，`dev` 场景由 `dev-init` 原样复制 `AGENTS-example.md`（保留占位符作为弹窗入口），其他场景建最小骨架；已有则用 `scripts/ensure-agent-rules.sh` 补缺失的三条固定约定（自动记录 / 自动提交 / 会话外改动）；并建 `.github/copilot-instructions.md` 指向它的符号链接。
 
-技能默认建链接，不复制内容；需要固定版本或在项目内修改技能时才用 `--copy` 复制。仓库更新后链接自动生效。项目 `AGENTS.md` 只在缺失时建一次，本流程不改已有正文，只补「自动提交」约定；`dev` 场景的正文由 `dev-init` 复制模板后逐步弹窗补齐。
+技能默认建链接，不复制内容；需要固定版本或在项目内修改技能时才用 `--copy` 复制。仓库更新后链接自动生效。项目 `AGENTS.md` 只在缺失时建一次，本流程不改已有正文，只补三条固定约定（自动记录 / 自动提交 / 会话外改动）；`dev` 场景的正文由 `dev-init` 复制模板后逐步弹窗补齐。
 
 全局常驻技能由 `project-init` 的 [`global-install.md`](global-install.md) 处理；全局 `GLOBAL-AGENTS.md` 由 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 管理。本流程只处理项目级技能与 `AGENTS.md`。
 
@@ -167,6 +167,10 @@ if [[ ! -e AGENTS.md && ! -L AGENTS.md ]] && [[ " $SCENARIOS " != *" dev "* ]]; 
 3. 验证：跑本项目的构建 / 测试命令，如实报告结果。
 4. 记录：重要结论写回本文件或 `docs/`。
 
+## 自动记录
+
+- 每轮改动完成后，询问是否把获得的新信息、新状态写入文档。
+
 ## 自动提交
 
 - 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。
@@ -176,10 +180,8 @@ if [[ ! -e AGENTS.md && ! -L AGENTS.md ]] && [[ " $SCENARIOS " != *" dev "* ]]; 
 EOF
 fi
 
-# 已有 AGENTS.md：只补缺失的「自动提交」小节（dev 模板自带该章节）
-if [[ -e AGENTS.md ]] && ! grep -q '^## 自动提交' AGENTS.md; then
-  printf '\n## 自动提交\n\n- 仅 git 仓库适用；当前目录不是 git 仓库时跳过提交询问。\n- 每轮改动完成后弹窗询问是否提交。\n- 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。\n- 仓库有发布脚本时走发布脚本，不先单独 `git commit`。\n' >> AGENTS.md
-fi
+# 已有 AGENTS.md：补缺失的三条固定约定；脚本幂等，不改已有正文
+[[ -e AGENTS.md || -L AGENTS.md ]] && "$PROJECT_INIT/scripts/ensure-agent-rules.sh" "$TARGET"
 
 # AGENTS.md 就绪后再补 Copilot 链接；脚本幂等，缺失 AGENTS.md 会拒绝
 [[ -e AGENTS.md || -L AGENTS.md ]] && "$PROJECT_INIT/scripts/ensure-copilot-link.sh" "$TARGET"
@@ -187,7 +189,7 @@ fi
 
 - 占位符（`<项目名>`、`<一句话…>`、模板里的 `<...>` / `[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为了"完整"删掉。
 - 已有 `AGENTS.md` 时本步不改正文；选中 `dev` 时第 8 步执行 `dev-init`：先备份成 `docs/AGENTS-legacy.md`，再用模板替换，从备份剔掉已进新版的条目，最后询问用户自动合并还是手动合并。
-- 「自动提交」小节是项目的固定约定，不是可选章节：骨架与 dev 模板都自带；已有 `AGENTS.md` 缺它时追加到末尾，已有则跳过（`grep -q '^## 自动提交'`）。
+- 「自动记录」「自动提交」「会话外改动」是项目的固定约定，不是可选章节：骨架与 dev 模板都自带三条；已有 `AGENTS.md` 缺哪条补哪条，全部由 `scripts/ensure-agent-rules.sh` 追加，已有自定义提交策略时不改写，只补缺失条目。
 - `AGENTS.md` 是符号链接时，追加到它指向的文件，不要替换链接本身。
 - `.github/copilot-instructions.md` 是 Copilot 项目指令的优先注入入口；脚本用相对符号链接指向 `AGENTS.md`，避免重复维护指令正文。
 - 链接不入库，细节（`.gitignore`、`git rm --cached`、备份、校验）都在 `ensure-copilot-link.sh`；仅 VS Code Copilot 会话按 [`copilot-link.md`](../../../setup-skills/references/copilot-link.md) 自检恢复，其他 Agent 跳过。
@@ -241,8 +243,8 @@ git ls-files --error-unmatch .github/copilot-instructions.md 2>/dev/null && echo
 git check-ignore -q .github/copilot-instructions.md && echo '已忽略，未入库'
 ```
 
-项目 `AGENTS.md`、其中的「自动提交」小节与 Copilot 链接由第 7 步处理；`dev` 场景由第 8 步 `dev-init` 复制模板时一并建好。收尾必须校验：缺小节就按第 7 步的追加命令补上；缺文件（如跳过 `dev-init`）就按最小骨架补建，再建 Copilot 链接。
+项目 `AGENTS.md`、其中的三条固定约定与 Copilot 链接由第 7 步处理；`dev` 场景由第 8 步 `dev-init` 复制模板时一并建好。收尾必须校验：缺约定就重跑第 7 步的 `ensure-agent-rules.sh`；缺文件（如跳过 `dev-init`）就按最小骨架补建，再建 Copilot 链接。
 
 ```bash
-grep -n '^## 自动提交' AGENTS.md   # 必须命中一行
+grep -n '^## 自动记录\|^## 自动提交\|会话外改动' AGENTS.md   # 必须命中三行
 ```
