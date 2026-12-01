@@ -1,6 +1,6 @@
 # 全局提示词安装与修链
 
-适用：换机器、装新 Agent、仓库搬家、链接失效，或用户点名 `agents-init` / 要安装、修复、卸载全局 `GLOBAL-AGENTS.md`。
+适用：换机器、装新 Agent、仓库搬家、链接失效，或用户点名 `agents-init` / 要安装、修复、卸载全局 `GLOBAL.md`。
 
 仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析，脚本位置固定：
 
@@ -73,7 +73,7 @@ test -f "$INSTALL_SH"
 只讲本次真实发生的事：新建、改指向、替换（附备份路径）、移除、跳过。复核：
 
 ```bash
-diff -q <仓库>/GLOBAL-AGENTS.md <目标>   # 无输出即通过
+diff -q <仓库>/GLOBAL.md <目标>   # 无输出即通过
 ```
 
 卸载后确认目标已不存在。给本机未装的 Agent 加了 `--force` 时，补一句「装好该 Agent 后才会读取」。

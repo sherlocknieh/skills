@@ -4,7 +4,7 @@
 
 | 用户要做的事 | 读哪个 | 说明 |
 | --- | --- | --- |
-| 安装 / 修复 / 卸载全局 `GLOBAL-AGENTS.md`；某个 Agent 读不到全局规则 | [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) | 由 `auto-init` 处理，不在本流程执行 |
+| 安装 / 修复 / 卸载全局 `GLOBAL.md`；某个 Agent 读不到全局规则 | [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) | 由 `auto-init` 处理，不在本流程执行 |
 | 初始化项目：项目技能 + 项目 `AGENTS.md` + Copilot 链接；切换项目类型；重建项目链接 | [`project-setup.md`](project-setup.md) | 项目初始化的总编排 |
 | dev 场景建项目 `AGENTS.md` | `setup-skills/dev-init` | 项目初始化编排的子步骤 |
 | 前端工程配置补全 | `setup-skills/frontend-init` | 项目初始化编排的子步骤 |
@@ -19,7 +19,7 @@
 
 ## 全局提示词
 
-全局 `GLOBAL-AGENTS.md` 的安装、修复、卸载由常驻 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 负责；用户点名或本流程遇到时调用 `auto-init` 技能处理，不在这里重复步骤。只想看状态时跑 `$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh --list`。
+全局 `GLOBAL.md` 的安装、修复、卸载由常驻 `auto-init` 的 [`../../auto-init/references/install-global.md`](../../auto-init/references/install-global.md) 负责；用户点名或本流程遇到时调用 `auto-init` 技能处理，不在这里重复步骤。只想看状态时跑 `$REPO_ROOT/global-skills/auto-init/scripts/install-agents.sh --list`。
 
 ## 提交前检查
 

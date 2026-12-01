@@ -16,7 +16,7 @@ metadata:
 - 桌面、软件配置目录里的一次性维护只临时加载，不做项目初始化。
 - 说「提交」，或确认项目是否已初始化 → [`submit-check.md`](references/submit-check.md)。
 - 判断能否写项目文件 → [`path-safety.md`](references/path-safety.md)。
-- 安装/修复/卸载全局 `GLOBAL-AGENTS.md`，或某 Agent 读不到全局规则 → [`install-global.md`](references/install-global.md)。
+- 安装/修复/卸载全局 `GLOBAL.md`，或某 Agent 读不到全局规则 → [`install-global.md`](references/install-global.md)。
 
 意图或路径不明确先问；一次只读一个 reference。速报模板见 [`greeting-check.md`](references/greeting-check.md)：一行一项、正常项只给结论、异常项带下一步；`--brief` 只转述四到八行结论。
 

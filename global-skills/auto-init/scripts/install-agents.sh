@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# auto-init: 把仓库根目录的 GLOBAL-AGENTS.md 符号链接到 Agent 的全局指令路径，或用 --uninstall 移除
+# auto-init: 把仓库根目录的 GLOBAL.md 符号链接到 Agent 的全局指令路径，或用 --uninstall 移除
 # 全局提示词安装脚本；装/卸哪些 Agent 由 references/install-global.md 里的弹窗询问用户。
 set -euo pipefail
 
@@ -10,7 +10,7 @@ fi
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
 SOURCE_ROOT=$(dirname -- "$(dirname -- "$(dirname -- "$SCRIPT_DIR")")")
-SOURCE="$SOURCE_ROOT/GLOBAL-AGENTS.md"
+SOURCE="$SOURCE_ROOT/GLOBAL.md"
 DRY_RUN=0
 LIST_ONLY=0
 DETECT_ONLY=0
@@ -346,8 +346,8 @@ done
 
 [[ -d $SOURCE_ROOT ]] || die "源目录不存在: $SOURCE_ROOT"
 SOURCE_ROOT=$(cd -- "$SOURCE_ROOT" && pwd -P)
-SOURCE="$SOURCE_ROOT/GLOBAL-AGENTS.md"
-[[ -f $SOURCE ]] || die "源目录缺少 GLOBAL-AGENTS.md: $SOURCE"
+SOURCE="$SOURCE_ROOT/GLOBAL.md"
+[[ -f $SOURCE ]] || die "源目录缺少 GLOBAL.md: $SOURCE"
 
 print_agent_row() {
   local _a=$1 _p _mark=' '

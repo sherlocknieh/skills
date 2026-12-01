@@ -1,4 +1,4 @@
-# 我的 skills 与 GLOBAL-AGENTS.md 备份
+# 我的 skills 与 GLOBAL.md 备份
 
 ## 安装
 
@@ -32,7 +32,7 @@
 ### 2. 安装全局提示词
 
 各种主流 Agent 默认加载的全局提示词路径不一:
-我希望所有 Agent 读取同一份全局提示词, 于是以本仓库下的 `GLOBAL-AGENTS.md` 为唯一源文件，按需链接到各 Agent 的默认路径下;
+我希望所有 Agent 读取同一份全局提示词, 于是以本仓库下的 `GLOBAL.md` 为唯一源文件，按需链接到各 Agent 的默认路径下;
 
 | Agent | 路径 |
 | --- | --- |
@@ -51,7 +51,7 @@
 > [!NOTE] 手动安装
 > - 手动创建符号链接 (以 OpenCode 为例)：
 >   ```bash
->   ln -s <仓库所在目录>/skills/GLOBAL-AGENTS.md ~/.config/opencode/AGENTS.md
+>   ln -s <仓库所在目录>/skills/GLOBAL.md ~/.config/opencode/AGENTS.md
 >   ```
 > - 也可以直接跑脚本 (为常见 Agent 批量安装)：
 >   ```bash
@@ -83,7 +83,7 @@
 ## TODO
 
 - [x] 完善 README.md: 理顺安装流程
-- [x] 全局提示词迁移到 GLOBAL-AGENTS.md, 本仓库可被当作一般项目处理，使用自己的项目级提示词 `AGENTS.md`。
+- [x] 全局提示词迁移到 GLOBAL.md, 本仓库可被当作一般项目处理，使用自己的项目级提示词 `AGENTS.md`。
 
 - [ ] 精简 skills 文档:
     - [ ] `AGENTS.md` 需要精简；

@@ -65,6 +65,6 @@
 ✅ 项目情况
   ✅ git main，未提交 2
   ✅ .gitignore 5 行，已忽略 .agents/skills
-  ✅ README 94 行，首行「# 我的 skills 与 GLOBAL-AGENTS.md 备份」
+  ✅ README 94 行，首行「# 我的 skills 与 GLOBAL.md 备份」
   ✅ docs 12 个文件
 ```
