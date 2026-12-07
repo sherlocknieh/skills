@@ -12,7 +12,8 @@
 
 各技能的详细作用和必要性见: [global-skills/README.md](./global-skills/README.md).
 
-> [!NOTE] 手动安装
+> [!NOTE]
+> 手动安装
 > - 各大主流 Agent 都支持 `~/.agents/skills` 技能目录。
 > - 只需把 `global-skills` 目录链接过去即可：
 > - Linux/macOS:
@@ -26,11 +27,13 @@
 > - 安装后得到 `~/.agents/skills/global-skills/` 链接（Linux/macOS 是符号链接，Windows 是 Junction）。
 
 
-> [!TIP] 自动安装
+> [!TIP]
+> 自动安装
 > - 用任意 Agent 打开本仓库，让它找到并执行 `project-init` 技能进行自动安装。
 > - 装好后新会话的第一条消息只要不是纯提问，就会触发 `auto-init` 技能完成项目准备情况自检并报告，缺什么再提醒安装; 说「你好」或「测试」给完整速报，直接给任务时只报简要结论。
 
-> [!WARNING] 移动仓库位置
+> [!WARNING]
+> 移动仓库位置
 > - 本项目的安装基于链接，需要保持仓库路径稳定不变，建议克隆到惯用的固定目录下, 安装后避免移动或重命名。
 > - 如果发生了移动或重命名，只需打开本仓库再走一次安装流程，它会自动修复失效的链接。
 
@@ -49,11 +52,13 @@
 | Codex | `~/.codex/AGENTS.md` |
 | ... |... |
 
-> [!TIP] 自动安装
+> [!TIP]
+> 自动安装
 > - 如果已完成全局技能的安装, 在新会话里说「你好」触发自检时就会弹出全局提示词的安装提示;
 > - 如果未完成全局技能的安装, 用任意 Agent 打开本仓库并说要「安装全局提示词」(或直接跑下面脚本)，可自动检测安装情况并完成安装。
 
-> [!NOTE] 手动安装
+> [!NOTE]
+> 手动安装
 > - 手动创建符号链接 (以 OpenCode 为例)：
 >   ```bash
 >   ln -s <仓库所在目录>/skills/GLOBAL.md ~/.config/opencode/AGENTS.md
@@ -68,7 +73,8 @@
 
 本仓库只全局安装 3 个技能，其余技能可在具体项目下按需安装/临时加载; 项目提示词由具体的项目技能自动生成;
 
-> [!TIP] 安装步骤
+> [!TIP]
+> 安装步骤
 > 安装全局技能后:
 > - 在任意项目目录下说「你好」或「测试」, 会触发相应技能，根据项目场景交互式地完成项目技能的安装/临时加载。
 
@@ -77,7 +83,8 @@
 - 项目技能路径: `<project>/.agents/skills/`
 - 项目提示词路径: `<project>/AGENTS.md`
 
-> [!NOTE] Copilot 特例
+> [!NOTE]
+> Copilot 特例
 > 安装后为什么会多一个 `<project>/.github/copilot-instructions.md` 链接文件？
 > - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；
 > - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `project-init` 会在初始化时自动创建这个链接, 用来保证提示词被注入到会话顶部。
