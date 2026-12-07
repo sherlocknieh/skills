@@ -1,0 +1,22 @@
+---
+name: writing-rules
+description: 写任何文档、代码或注释前自动触发，按场景应用对应的写作规范。
+---
+
+# 写作规范
+
+按产出类型只读一个规范：
+
+- 代码与 UI 样式 → [`code.md`](references/code.md)
+- 注释 → [`comments.md`](references/comments.md)
+- 文档（README / docs / AGENTS.md / SKILL.md）→ [`documents.md`](references/documents.md)
+- 文章与论文 → 先用 [`documents.md`](references/documents.md) 的短而精规则
+
+## 检查
+
+改完运行，要求 0 错误。`<本技能目录>` 全局安装后是 `~/.agents/skills/global-skills/writing-rules`：
+
+```bash
+bash <本技能目录>/scripts/check-docs.sh <仓库目录>
+powershell -File <本技能目录>/scripts/check-docs.ps1 <仓库目录>
+```

@@ -1,0 +1,13 @@
+{
+  "rdp_user": "<登录用户名>",
+  "rdp_domain": "<子域名>.duckdns.org",
+  "rdp_subdomain": "<公网 DuckDNS 子域名，不含 .duckdns.org>",
+  "rdp_lan_domain": "<热点子域名>.duckdns.org",
+  "rdp_lan_subdomain": "<热点 DuckDNS 子域名，不含 .duckdns.org>",
+  "rdp_lan_ip": "<局域网 IP，如 192.168.1.10>",
+  "router_ip": "<路由器管理地址，如 192.168.1.1>",
+  "tailscale_ip": "<Tailscale IPv4，如 100.x.y.z>",
+  "rdp_port": 3389,
+  "rdp_remote_port": 33890,
+  "rdp_lan_remote_port": 33890
+}

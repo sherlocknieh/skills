@@ -1,0 +1,16 @@
+{
+    "name": "userscript-template",
+    "private": true,
+    "type": "module",
+    "description": "通用油猴脚本开发模板",
+    "engines": {
+        "node": ">=20.11"
+    },
+    "scripts": {
+        "dev": "node .dev/dev.mjs",
+        "build": "node .dev/build.mjs"
+    },
+    "devDependencies": {
+        "vite": "^8.0.11"
+    }
+}
