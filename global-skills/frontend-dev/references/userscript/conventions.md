@@ -23,6 +23,11 @@
 - 逻辑放纯 JS 模块，不为测试挂载 UI；改功能跑针对性用例，不只全量看「没红」。
 - 已有共享页面时，构建后注入 `dist/*.user.js` 做只读检查（如 `page.addScriptTag({ path })`），不自行启动浏览器。
 
+## 开发版与正式版
+
+- 两者共用 `@name` / `@namespace`，不加前缀区分；脚本管理器视为同一脚本，安装开发版会顶掉正式版，这是预期取舍。
+- 调试构建只在 `@grant` / `@connect` 与更新地址上有差异（不写 `downloadURL` / `updateURL`），不靠改名区分；按模板改造既有项目时同样适用，不要恢复前缀写法。
+
 ## 提交
 
 - Conventional Commits，一个提交讲清一件行为变化；要加 pre-commit 钩子时复用 `.dev/version.mjs`，不另写升版本逻辑。

@@ -1,15 +1,16 @@
 ---
 name: writing-rules
-description: 写任何文档、代码或注释前自动触发，按场景应用对应的写作规范。
+description: 写任何文档、代码、注释或回答提问前自动触发，按场景应用对应的写作规范。
 ---
 
 # 写作规范
 
-按产出类型只读一个规范：
+按产出类型读取对应规范；写代码时同时读取代码与注释规范：
 
-- 代码与 UI 样式 → [`code.md`](references/code.md)
+- 代码与 UI 样式 → [`code.md`](references/code.md) 和 [`comments.md`](references/comments.md)
 - 注释 → [`comments.md`](references/comments.md)
 - 文档（README / docs / AGENTS.md / SKILL.md）→ [`documents.md`](references/documents.md)
+- 回答提问 → [`answers.md`](references/answers.md)
 - 文章与论文 → 先用 [`documents.md`](references/documents.md) 的短而精规则
 
 ## 检查
