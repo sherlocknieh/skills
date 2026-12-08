@@ -64,7 +64,7 @@ new ElementTracker().track('.item', (el) => {
 
 ## 调试
 
-`npm run dev` 启动 watch 构建和本地安装页，默认 5174 端口：
+`npm run dev` 启动 watch 构建和本地安装页，默认 5174 端口，被占用时自动 +1 顺延（最多 20 次），终端会打印实际地址：
 
 ```bash
 npm run dev -- --port 5180
