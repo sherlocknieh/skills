@@ -10,7 +10,7 @@ description: 写任何文档、代码、注释或回答用户提问时自动触�
 - 代码与 UI 样式 → [`code.md`](references/code.md) 和 [`comments.md`](references/comments.md)
 - 注释 → [`comments.md`](references/comments.md)
 - 文档（README / docs / AGENTS.md / SKILL.md）→ [`documents.md`](references/documents.md)
-- 回答问题 → [`answers.md`](references/answers.md)
+- 回答问题/解释内容 → [`explain.md`](references/explain.md)
 - 文章与论文 → 先用 [`documents.md`](references/documents.md) 的短而精规则
 
 ## 检查
