@@ -20,6 +20,10 @@
 - 新依赖须有必要性，`package.json` 与锁文件保持一致；报告相关改动并区分基线已有失败。
 - 验证 build 与现有 lint/test；改动 Vite 开发配置时验证 `npm run dev` 的打开行为。按仓库发布约定交付，有 release 流程时使用该流程。
 
+## Vue 3 + Vite 应用
+
+检出 Vue 3 + Vite 且数据落本地或自建后端时，分层、持久化、主题、撤销与部署按 [`vue-app.md`](vue-app.md)。
+
 ## 用户脚本
 
-检出 userscript 元数据、`@match` 或 `.user.js` 时改走 [`userscript/`](userscript/scaffold.md) 下的专属流程，不按普通前端处理。
+检出 userscript 元数据、`@match` 或 `.user.js` 时改走 [`userscript/`](userscript/scaffold.md) 下的专属流程，不按普通前端处理。带 `.dev/` 脚本的项目，版本与发布按 [`userscript/release.md`](userscript/release.md)。

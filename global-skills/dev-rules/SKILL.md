@@ -5,12 +5,12 @@ description: 写代码、调试、重构、初始化项目规则或提交时自�
 
 # 开发规范
 
-只管项目开发：写代码、调试、项目规则文档与工程约定。技能与提示词的安装见 `skills-install`，文档与代码写作规范见 `writing-rules`。
+只管项目开发：写代码、调试、项目规则文档与工程约定。技能、提示词与规则文档的安装见 `skills-install`，文档与代码写作规范见 `writing-rules`。
 
 ## 项目规则文档
 
 - 建或替换项目 `AGENTS.md` → [`dev-init.md`](references/dev-init.md)
-- 最小骨架、固定约定、Copilot 链接 → [`project-agents.md`](references/project-agents.md)
+- 最小骨架、固定约定、Copilot 链接 → `skills-install` 的 [`project-agents.md`](../skills-install/references/project-agents.md)
 
 ## 开发流程
 
@@ -20,7 +20,8 @@ description: 写代码、调试、重构、初始化项目规则或提交时自�
 ## 前端工程
 
 - 普通前端项目 → [`web.md`](references/frontend/web.md)
-- 用户脚本项目 → 新建 [`scaffold`](references/frontend/userscript/scaffold.md)、迁移 [`migrate`](references/frontend/userscript/migrate.md)、工程约定 [`conventions`](references/frontend/userscript/conventions.md)、运行环境与动态 DOM [`dom`](references/frontend/userscript/dom.md)、CSP 见 [`csp`](references/frontend/userscript/csp.md)
+- Vue 3 + Vite 数据型应用（store/仓库分层、本地持久化、主题、撤销）→ [`vue-app.md`](references/frontend/vue-app.md)
+- 用户脚本项目 → 新建 [`scaffold`](references/frontend/userscript/scaffold.md)、迁移 [`migrate`](references/frontend/userscript/migrate.md)、工程约定 [`conventions`](references/frontend/userscript/conventions.md)、运行环境与动态 DOM [`dom`](references/frontend/userscript/dom.md)、版本与发布 [`release`](references/frontend/userscript/release.md)、CSP 见 [`csp`](references/frontend/userscript/csp.md)
 - 脚手架命令：`node "$SKILL_DIR/scripts/scaffold-userscript.mjs" <新项目目录>`；模板契约见[模板 README](assets/template/README.md)
 
 ## 定位技能目录
