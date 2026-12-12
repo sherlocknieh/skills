@@ -1,8 +1,8 @@
 # 项目 AGENTS.md
 
-适用：选中 `dev` 且项目缺 `AGENTS.md`，或已有文件需要备份、替换、合并。只写项目 `AGENTS.md`、`docs/` 与 Copilot 链接，不改业务代码和工程配置。在项目根目录执行。
+适用：项目缺 `AGENTS.md`，或已有文件需要备份、替换、合并。只写项目 `AGENTS.md`、`docs/` 与 Copilot 链接，不改业务代码和工程配置。在项目根目录执行。
 
-模板在 [`../assets/AGENTS-example.md`](../assets/AGENTS-example.md)。读本文时记本技能目录为 `$SKILL_DIR`（全局安装后是 `~/.agents/skills/global-skills/dev-rules`），算法见 [`../SKILL.md`](../SKILL.md)「定位源仓库」。
+模板在 [`../assets/AGENTS-example.md`](../assets/AGENTS-example.md)。读本文时记本技能目录为 `$SKILL_DIR`（全局安装后是 `~/.agents/skills/global-skills/dev-rules`），算法见 [`../SKILL.md`](../SKILL.md)「定位技能目录」。
 
 ## 意图路由
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | 没有 `AGENTS.md`，首次接入 | 新建 |
 | 已有 `AGENTS.md`，需备份、替换、合并旧内容 | 替换 |
-| 为 Copilot 建项目指令链接 | 交给 [`project-agents.md`](project-agents.md) |
+| 为 Copilot 建项目指令链接 | 交给 [`project-agents.md`](project-agents.md) 的「Copilot 链接」 |
 
 流程结束后回到本页执行 Copilot 链接；同一任务只读一个流程。
 

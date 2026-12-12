@@ -1,19 +1,18 @@
 # 建 AGENTS.md 与 Copilot 链接
 
-在 `$TARGET` 执行。先定 `AGENTS.md`，再建链接；已有 `AGENTS.md` 不覆盖正文。
+在项目根执行。先定 `AGENTS.md`，再建链接；已有 `AGENTS.md` 不覆盖正文。
 
 ## 何时建骨架
 
 | 情况 | 做法 |
 | --- | --- |
-| 无 `AGENTS.md` 且选中 `dev` | 本步不建文件，交给 [`dev-init.md`](dev-init.md) 复制模板并建链接；提前建会留下悬空链接 |
-| 无 `AGENTS.md` 且未选 `dev` | 建下方最小骨架，再建链接 |
-| 已有 `AGENTS.md` | 只补缺失的三条固定约定，不改正文 |
+| 无 `AGENTS.md` | 建下方最小骨架，再建链接；要完整模板时改走 [`dev-init.md`](dev-init.md) |
+| 已有 `AGENTS.md` | 只补缺失的固定约定，不改正文 |
 
 ## 最小骨架
 
 ```bash
-if [[ ! -e AGENTS.md && ! -L AGENTS.md ]] && [[ " $SCENARIOS " != *" dev "* ]]; then
+if [[ ! -e AGENTS.md && ! -L AGENTS.md ]]; then
   cat > AGENTS.md <<'EOF'
 # <项目名>
 
@@ -46,7 +45,7 @@ EOF
 fi
 ```
 
-`SCENARIOS` 是上一步确认的场景，多个用空格分隔，如 `"dev learn"`。
+已有文件时跳过整段，改用下一节的补约定。
 
 ## 补约定与建链接
 
@@ -55,19 +54,35 @@ fi
 # 缺「## 自动记录」「## 自动提交」或「会话外改动」时，按本文骨架追加
 [[ -e AGENTS.md || -L AGENTS.md ]] && grep -c '^## 自动记录\|^## 自动提交\|会话外改动' AGENTS.md
 
-# AGENTS.md 就绪后再按 install.md 补 .github/copilot-instructions.md 链接
+# AGENTS.md 就绪后再按下方「Copilot 链接」补 .github/copilot-instructions.md 链接
 ```
 
-补建链接用 [`install.md`](install.md)；`AGENTS.md` 缺失时拒绝补链接。
+补建链接用下方「Copilot 链接」的链接原语；`AGENTS.md` 缺失时拒绝补链接。
+
+## Copilot 链接
+
+`${TARGET:-.}/.github/copilot-instructions.md` 指向项目 `AGENTS.md`，只建链接不复制正文。
+
+```bash
+mkdir -p .github
+ln -s ../AGENTS.md .github/copilot-instructions.md          # POSIX
+```
+
+```powershell
+cmd /c mklink /H ".github\copilot-instructions.md" "AGENTS.md"   # Windows 硬链接，需同一卷
+```
+
+- POSIX 用相对软链；Windows 不用符号链接（需要 `SeCreateSymbolicLinkPrivilege`），且不要用 Junction 建文件。
+- 目标已存在且同源时跳过；实体文件内容相同改为链接；内容不同先备份成 `.bak.<日期>`。
 
 - 占位符（`<项目名>`、`<一句话…>`、`[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为「完整」删掉
 - 「自动记录」「自动提交」「会话外改动」是固定约定，不是可选章节；已有自定义提交策略时不改写，只补缺失条目
 - `AGENTS.md` 是链接时，追加到它指向的文件，不替换链接本身
-- 选中 `dev` 时，`AGENTS.md` 由 [`dev-init.md`](dev-init.md) 复制模板后建链接；跳过 `dev-init` 则两者都未创建，报告里要写明
+- 需要完整模板时，`AGENTS.md` 由 [`dev-init.md`](dev-init.md) 复制后建链接；未复制则两者都未创建，报告里要写明
 - 已有正确链接时直接结束；实体文件先备份成 `.bak.<日期>`，报告里转述备份路径
 - 只处理 `.github/copilot-instructions.md`，不动 `*.instructions.md` 等模块化指令
-- 只为已存在的 `AGENTS.md` 补链接；`AGENTS.md` 缺失就停下说明项目未初始化，不自行选场景
-- 用户明确说只要「装技能链接」时跳过本节，并在报告里写明
+- 只为已存在的 `AGENTS.md` 补链接；`AGENTS.md` 缺失就停下说明项目还没有规则文档
+- 本节只建 `AGENTS.md` 与 Copilot 链接；全局技能与提示词安装走 `skills-install`
 
 ## 校验
 

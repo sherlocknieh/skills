@@ -1,24 +1,22 @@
 # 目录角色与写入边界
 
-适用：判断当前会话该不该做项目初始化、该往哪里写文件。项目初始化、按需加载、全局安装都先过这一层。
+适用：判断当前会话该不该建项目 `AGENTS.md`、该往哪里写文件。写规则文档、补 Copilot 链接前先过这一层。
 
 ## 角色
 
 | 角色 | 判定 | 允许的动作 | 不允许 |
 | --- | --- | --- | --- |
-| 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功 | 链接安装项目技能；建 `AGENTS.md` 与 Copilot 链接 | 写仓库外的用户配置 |
-| 非项目目录 | 既不是仓库，也不是特殊目录 | 临时加载；只产出本次任务文件 | 建 `.agents/skills/`、`AGENTS.md` |
+| 项目仓库 | `git -C <dir> rev-parse --show-toplevel` 成功 | 建 `AGENTS.md`、`docs/` 与 Copilot 链接 | 写仓库外的用户配置 |
+| 非项目目录 | 既不是仓库，也不是特殊目录 | 只产出本次任务文件 | 建 `AGENTS.md` |
 | 用户特殊目录 | `$HOME` 本身与 `$HOME` 下点目录（`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、`~/.mozilla`、`~/.ssh`、`~/.vim` 等软件配置目录，含其中的 git 仓库） | 用户明确要求的单点操作；改配置前备份 | 项目初始化 |
-| 一次性任务目录 | `$HOME` 下桌面、下载、文档：优先按 `~/.config/user-dirs.dirs` 的 `XDG_DESKTOP_DIR` / `XDG_DOWNLOAD_DIR` / `XDG_DOCUMENTS_DIR`；缺项回退 `Desktop` / `Downloads` / `Documents`，并额外识别 `桌面` / `下载` / `文档` | 临时加载；只产出本次任务文件 | 项目初始化、建 `.agents/skills` 与 `AGENTS.md`；其中的 git 仓库也默认不自动初始化 |
-| 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、建 `.agents/` |
+| 一次性任务目录 | `$HOME` 下桌面、下载、文档：优先按 `~/.config/user-dirs.dirs` 的 `XDG_DESKTOP_DIR` / `XDG_DOWNLOAD_DIR` / `XDG_DOCUMENTS_DIR`；缺项回退 `Desktop` / `Downloads` / `Documents`，并额外识别 `桌面` / `下载` / `文档` | 只产出本次任务文件 | 建 `AGENTS.md`；其中的 git 仓库也默认不初始化 |
+| 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、写 `AGENTS.md` |
 
-`~/.agents/skills` 是全局技能安装点：只允许把仓库 `global-skills/` 整目录链过去，见 [`install.md`](install.md)。`~/.config/opencode` 等是 Agent 配置目录：全局提示词只按 [`install.md`](install.md) 写，其余配置按 `system-skills/linux-opencode-config` 写。
-
-Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内按 1.2 弹窗确认后按 [`install.md`](install.md) 建链接；特殊目录与系统目录仍只提示、不初始化。
+Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内弹窗确认后按 [`project-agents.md`](project-agents.md) 建链接；特殊目录与系统目录仍只提示、不初始化。
 
 ## 判定顺序
 
-需要单独判某个目录时，直接跑下面的片段，或把它抄进一次性脚本执行；不做常驻自检。
+需要单独判某个目录时，直接跑下面的片段，或把它抄进一次性脚本执行。
 
 先判系统目录、用户特殊目录与一次性任务目录，再看 git：`~/.config`、`~/.dotfiles` 等点目录本身可能是 dotfiles 仓库，仍按配置目录处理；桌面、下载、文档里即使有 git 仓库也按一次性任务处理，不能当项目初始化。
 
@@ -53,12 +51,9 @@ esac
 
 | 场景 | 不要做 | 改为 |
 | --- | --- | --- |
-| 在 `$HOME` 或桌面排障 | 不建 `.agents/`、不建 `AGENTS.md` | 临时加载 `system` 技能 |
-| 在桌面、下载、文档里做一次性任务 | 不为其中的 git 仓库初始化、不建 `.agents/` | 临时加载，只产出本次任务文件 |
-| 在 `~/.config/<软件>` 改配置、备份或迁移 | 不初始化项目 | 临时加载对应技能，改前备份成 `.bak.<日期>` |
-| 在 `~/.mozilla`、`~/.vim`、`~/.ssh` 等点目录做一次性维护 | 不建 `.agents/` | 临时加载对口技能，只动本次任务文件 |
-| 在 `~/.config/opencode` 改配置 | 不初始化项目 | 临时读 `system-skills/linux-opencode-config`，先备份 |
-| 在 `~/.agents/skills` 修全局技能 | 不逐技能建链接 | 把 `global-skills` 整目录重链，见 [`install.md`](install.md) |
+| 在 `$HOME` 或桌面排障 | 不建 `AGENTS.md` | 临时读对应 `system-skills/` 技能 |
+| 在桌面、下载、文档里做一次性任务 | 不为其中的 git 仓库初始化 | 只产出本次任务文件 |
+| 在 `~/.config/<软件>` 改配置、备份或迁移 | 不初始化项目 | 改前备份成 `.bak.<日期>` |
 | 在 `/etc`、`/usr` 改系统 | 不写项目文件 | 按 system 技能，`sudo -A`，最小改动 |
 
 ## 从子目录启动
@@ -76,12 +71,6 @@ TARGET=$(git -C "${START_DIR:-$PWD}" rev-parse --show-toplevel 2>/dev/null \
 
 命中特殊目录或一次性任务目录时只报告一句，不弹初始化选项：
 
-> 当前目录是 <角色>，不按项目初始化；本次改用临时加载，不写任何文件。
+> 当前目录是 <角色>，不按项目初始化；本次不写任何项目文件。
 
 用户明确要求在该目录初始化时，先说明风险。只有用户明确要求才写用户特殊目录；系统目录始终拒绝。
-
-## 相关
-
-- 链接与全局安装：[`install.md`](install.md)
-- 项目初始化：[`init-flow.md`](init-flow.md)
-- 按需加载：[`loading.md`](loading.md)

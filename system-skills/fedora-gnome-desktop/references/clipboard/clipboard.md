@@ -12,7 +12,7 @@
 一键应用（幂等，自动备份，检测不到预期代码会直接报错且不写文件）：
 
 ```bash
-# 项目内安装优先；本技能不装到全局，缺了先让 dev-rules 按需加载，或按其 system 场景链接安装
+# 项目内安装优先；本技能不装到全局，缺了直接读源仓库 `system-skills/fedora-gnome-desktop/SKILL.md`
 SKILL_DIR=$(dirname "$(readlink -f .agents/skills/fedora-gnome-desktop/references/clipboard/clipboard.md 2>/dev/null)")
 python3 "$SKILL_DIR/apply.py"
 ```

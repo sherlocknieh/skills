@@ -1,6 +1,6 @@
 # 链接与全局安装
 
-适用：安装、修复、卸载技能或全局提示词，或修复换机器后的链接。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析。
+适用：安装、修复、卸载全局技能与全局提示词，或修复换机器后的链接。仓库根按 [`../SKILL.md`](../SKILL.md)「定位源仓库」解析。
 
 ## 链接原语
 
@@ -126,7 +126,7 @@ Windows 用 `Get-FileHash` 比对，或读第一条内容确认。卸载后确�
 
 只讲本次真实发生的事：新建、改指、替换（附备份路径）、移除、跳过。
 
-- 只改各 Agent 全局指令路径，不写项目 `AGENTS.md`、`.github/copilot-instructions.md` 或 `.agents/skills/`。
+- 只改各 Agent 全局指令路径与 `~/.agents/skills`，不写项目 `AGENTS.md` 或 `.github/copilot-instructions.md`。
 - 不猜 Agent 路径；官方文档查不到就问用户。
 - 用户未明确要求时不改用户特殊目录里的实体文件。
 - 系统目录一律不写。
