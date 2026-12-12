@@ -15,7 +15,7 @@
 
 | 工作类型 | 目录 | 典型信号 |
 | --- | --- | --- |
-| 软件开发 | `dev-skills/` | 写/改代码、修 bug、调试、测试、重构、脚本、前端后端 |
+| 软件开发 | 全局 `dev-rules`（常驻） | 写/改代码、修 bug、调试、测试、重构、脚本、前端后端 |
 | 系统管理 | `system-skills/` | Fedora/GNOME、输入法、蓝牙、Wi-Fi、驱动、桌面、远程桌面、OpenCode 配置 |
 | 学习 | `learning-skills/` | 学习、讲解、原理、概念、调研、帮我理解 |
 | 内容创作 | `other-skills/` | 视频、PDF、文档、封面、语音、字幕、排版 |
@@ -24,7 +24,7 @@
 
 拿不准时选最接近的一项，在弹窗里说明理由，不要一次列出全部场景让用户做选择题。
 
-常驻技能按产出触发：本轮会写或改文档、代码、注释时，自动加载 `writing-rules`（不弹窗），与上表的场景判断并行。
+常驻技能按产出触发：本轮会写或改文档、代码、注释时自动加载 `writing-rules`，写代码、调试、初始化项目或提交时自动加载 `dev-rules`（都不弹窗），与上表的场景判断并行。
 
 ## 先查已装
 
@@ -35,7 +35,7 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 - 该场景需要的技能已在项目或全局技能目录里：不弹窗，直接继续任务
 - 项目没有 `.agents/skills/`，或缺少该场景的关键技能：进入下一步
-- 例：全局只有 `project-init`、`writing-rules`、`system-fix`，项目又未建 `.agents/skills` → 「学习」缺 `teach`，进入弹窗
+- 例：全局只有 `dev-rules`、`writing-rules`、`system-fix`，项目又未建 `.agents/skills` → 「学习」缺 `teach`，进入弹窗
 - 用户本次会话已选过「跳过」：同一场景不再询问
 
 ## 弹窗
@@ -51,11 +51,11 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 在项目仓库内默认推荐「链接安装」；在桌面、软件配置目录等一次性会话，默认推荐「临时加载」，避免往 `$HOME/Desktop`、`~/.config` 写 `.agents/`。
 
-目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、其它点目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`safety.md`](safety.md)。配置备份、迁移、批量改文件这类一次性维护只临时加载，不转为项目初始化。用户点名 `project-init` 或明确要初始化项目时，直接进入项目初始化流程（点名视为确认）。
+目录角色先于场景判断：`$HOME`、`~/.config`、`~/.local`、`~/.cache`、`~/.agents`、其它点目录与系统目录一律不写 `.agents/`，默认「临时加载」；判定见 [`safety.md`](safety.md)。配置备份、迁移、批量改文件这类一次性维护只临时加载，不转为项目初始化。用户点名 `dev-rules` 或明确要初始化项目时，直接进入项目初始化流程（点名视为确认）。
 
 ## 三种加载
 
-按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT` 后再执行。下面只调用仓库里的脚本，不加载 `project-init` 技能正文。
+按 [`../SKILL.md`](../SKILL.md)「定位源仓库」拿到 `$REPO_ROOT` 后再执行。下面只读源仓库里的技能文件，不加载 `dev-rules` 的流程正文。
 
 ### 临时加载
 
@@ -67,7 +67,7 @@ cat "$REPO_ROOT/system-skills/fedora-rime/SKILL.md"
 
 ### 链接安装
 
-取该场景对应目录下的技能：`dev` → `dev-skills/`、`system` → `system-skills/`、`learn` → `learning-skills/`、`other` → `other-skills/`。逐个按 [`install.md`](install.md) 链到项目 `.agents/skills/<技能名>`，Windows 用 Junction。
+取该场景对应目录下的技能：`system` → `system-skills/`、`learn` → `learning-skills/`、`other` → `other-skills/`。`dev` 无需安装：开发规则已由全局 `dev-rules` 常驻。逐个按 [`install.md`](install.md) 链到项目 `.agents/skills/<技能名>`，Windows 用 Junction。
 
 ### 复制安装
 

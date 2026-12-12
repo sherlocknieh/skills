@@ -66,7 +66,7 @@ fi
 - 选中 `dev` 时，`AGENTS.md` 由 [`dev-init.md`](dev-init.md) 复制模板后建链接；跳过 `dev-init` 则两者都未创建，报告里要写明
 - 已有正确链接时直接结束；实体文件先备份成 `.bak.<日期>`，报告里转述备份路径
 - 只处理 `.github/copilot-instructions.md`，不动 `*.instructions.md` 等模块化指令
-- 自检发现需要补 Copilot 链接时只补链接；`AGENTS.md` 缺失就停下说明项目未初始化，不自行选场景
+- 只为已存在的 `AGENTS.md` 补链接；`AGENTS.md` 缺失就停下说明项目未初始化，不自行选场景
 - 用户明确说只要「装技能链接」时跳过本节，并在报告里写明
 
 ## 校验
@@ -82,7 +82,7 @@ git check-ignore -q .github/copilot-instructions.md && echo '已忽略，未入�
 
 Windows 上是硬链接，没有 `Target`，比对内容：`Get-FileHash` 与 `AGENTS.md` 一致即通过。
 
-## 自检恢复
+## 链接丢失时恢复
 
 仅当会话是 VS Code Copilot（`AI_AGENT` 同时含 `copilot` 与 `vscode`）时执行；其他 Agent 跳过，不检查、不写文件。
 

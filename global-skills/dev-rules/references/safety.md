@@ -18,11 +18,7 @@ Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内按 1.2
 
 ## 判定顺序
 
-`.../project-init/scripts/selfcheck.sh` 的「启动目录」段已按本顺序判好并给出结论，直接读。需要单独判某个目录时：
-
-```bash
-~/.agents/skills/global-skills/project-init/scripts/selfcheck.sh --brief <目录>
-```
+需要单独判某个目录时，直接跑下面的片段，或把它抄进一次性脚本执行；不做常驻自检。
 
 先判系统目录、用户特殊目录与一次性任务目录，再看 git：`~/.config`、`~/.dotfiles` 等点目录本身可能是 dotfiles 仓库，仍按配置目录处理；桌面、下载、文档里即使有 git 仓库也按一次性任务处理，不能当项目初始化。
 

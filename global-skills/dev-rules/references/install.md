@@ -78,7 +78,7 @@ cmd /c mklink /J "$HOME\.agents\skills\global-skills" "$REPO_ROOT\global-skills"
 | `pi` | `~/.pi/agent` | `~/.pi/agent/AGENTS.md` |
 | `dsh` | `~/.dsh` | `~/.dsh/AGENTS.md` |
 
-当前会话用哪个 Agent，看自检「全局提示词」行；识别不出就说「未识别」，不猜。
+当前会话用哪个 Agent，看 `AI_AGENT` 等环境变量与已存在的配置目录；判断不了就说「未识别」，直接问用户，不猜。
 
 ## 询问
 

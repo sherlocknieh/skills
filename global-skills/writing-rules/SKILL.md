@@ -11,13 +11,9 @@ description: 写任何文档、代码、注释或回答用户提问时自动触�
 - 注释 → [`comments.md`](references/comments.md)
 - 文档（README / docs / AGENTS.md / SKILL.md）→ [`documents.md`](references/documents.md)
 - 回答问题/解释内容 → [`explain.md`](references/explain.md)
-- 文章与论文 → 先用 [`documents.md`](references/documents.md) 的短而精规则
+- 文章/论文 →  [`documents.md`](references/documents.md)
 
-## 检查
+## 硬边界
 
-改完运行，要求 0 错误。`<本技能目录>` 全局安装后是 `~/.agents/skills/global-skills/writing-rules`：
-
-```bash
-bash <本技能目录>/scripts/check-docs.sh <仓库目录>
-powershell -File <本技能目录>/scripts/check-docs.ps1 <仓库目录>
-```
+- 解释现有代码时，默认用户缺少其背后的机制知识：先建立模型，不按字面逐行翻译。
+- 解释现有代码时，对话里讲清原理后必须把关键动机写进代码注释；只讲不写算未完成。

@@ -1,6 +1,6 @@
 # 工程约定
 
-代码组织、选择器、验证与提交的取舍。骨架事实见 [模板 README](../../assets/template/README.md)，运行环境见 [dom](./dom.md)，CSP 见 [csp](./csp.md)。
+代码组织、选择器、验证与提交的取舍。骨架事实见 [模板 README](../../../assets/template/README.md)，运行环境见 [dom](./dom.md)，CSP 见 [csp](./csp.md)。
 
 ## 一句话原则
 

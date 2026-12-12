@@ -9,7 +9,7 @@ description: 本机系统故障的统一入口：乱码与编码、locale、换�
 2. 其它通用故障按只读优先定位：权限 → 端口 → 服务 → 代理与环境变量。
 3. 具体子系统（输入法、蓝牙、Wi-Fi、远程桌面、桌面菜单、OpenCode 自身配置）先分诊，再转给 `system-skills/` 下的场景技能：
    - 项目 `.agents/skills/` 已装 → 直接读对应 `SKILL.md`。
-   - 未装 → 按 [`loading.md`](../project-init/references/loading.md) 临时加载源仓库 `system-skills/<技能>/SKILL.md`；源仓库定位见 [`../project-init/SKILL.md`](../project-init/SKILL.md) 的「定位源仓库」。
+   - 未装 → 按 [`loading.md`](../dev-rules/references/loading.md) 临时加载源仓库 `system-skills/<技能>/SKILL.md`；源仓库定位见 [`../dev-rules/SKILL.md`](../dev-rules/SKILL.md) 的「定位源仓库」。
    - 按用户症状与各技能 `description` 匹配；不确定时先列 `system-skills/` 下的目录名，不猜。
 4. 修完复现一次原现象，正常才结束。
 

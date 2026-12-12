@@ -7,7 +7,7 @@
 - 新项目或首次接入 AI，需要决定项目加载哪些技能
 - 项目类型变化，需要增删项目技能
 - 项目缺 `AGENTS.md`、`.github/copilot-instructions.md`，或 `.agents/skills/` 缺失、链接失效
-- 用户说「提交」且自检已确认需要初始化
+- 用户点名 `dev-rules` 或明确要求初始化
 
 会话中首次出现领域任务的按需加载见 [`loading.md`](loading.md)，不在本流程。能正常工作时不要执行；流程幂等。
 
@@ -57,11 +57,11 @@ ls -la "$TARGET/.agents/skills" 2>/dev/null
 
 在 `$TARGET` 执行。默认目标 `$TARGET/.agents/skills`；从子目录启动时先 `cd "$TARGET"`。
 
-场景技能取该场景对应目录：`dev` → `dev-skills/`、`system` → `system-skills/`、`learn` → `learning-skills/`、`other` → `other-skills/`。逐个按 [`install.md`](install.md) 建链接到 `.agents/skills/<技能名>`；需要固定版本时改为复制目录。
+场景技能取该场景对应目录：`system` → `system-skills/`、`learn` → `learning-skills/`、`other` → `other-skills/`；`dev` 不开分组目录，开发规则由全局常驻的 `dev-rules` 覆盖，不再装项目技能（仓库有 `dev-skills/` 时才按名补装）。逐个按 [`install.md`](install.md) 建链接到 `.agents/skills/<技能名>`；需要固定版本时改为复制目录。
 
 - 默认建链接，仓库更新自动生效；复制成项目副本后需手工同步
 - 用户特殊目录与系统目录不写；被拒说明该目录不该初始化
-- `other` 不装默认技能，必须点名；`global` 常驻技能不装进项目
+- `other` 不装默认技能，必须点名；`global` 常驻技能（`dev-rules`、`writing-rules`、`system-fix`）不装进项目
 - 目标同名实体目录不会被覆盖：先和用户确认其中内容，再决定是否备份移走
 - 安装后逐个确认 `.agents/skills/<name>/SKILL.md` 可读
 
@@ -83,10 +83,10 @@ rm .agents/skills/<name>
 - 建 `AGENTS.md`、补三条固定约定、建 Copilot 链接 → [`project-agents.md`](project-agents.md)
 - 选中 `dev` → [`dev-init.md`](dev-init.md) 复制模板并维护项目文档
 - 选中 `system` → [`system-init.md`](system-init.md) 补「系统环境」章节
-- 选中 `dev` 且是前端项目 → 读项目 `.agents/skills/frontend-dev/`，只补缺失配置；用户脚本项目按其入口路由处理
+- 选中 `dev` 且是前端项目 → 按 [`../SKILL.md`](../SKILL.md)「前端工程」读 [`frontend/web.md`](frontend/web.md)，只补缺失配置；用户脚本项目按其中的 `userscript/` 路由处理
 - 目标包含 OpenCode 配置 → 读项目 `.agents/skills/linux-opencode-config/`；配置目录本身不建项目
 
-执行顺序：`dev-init` 先建结构，`frontend-dev` 只补工程配置，`system-init` 最后补环境章节，不重写已有内容。init 技能只建文档骨架，不写业务代码；失败不回滚已建链接，报告原因与下一步。
+执行顺序：`dev-init` 先建结构，前端工程规范只补配置，`system-init` 最后补环境章节，不重写已有内容。init 技能只建文档骨架，不写业务代码；失败不回滚已建链接，报告原因与下一步。
 
 ## 6 校验
 

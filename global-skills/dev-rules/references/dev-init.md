@@ -2,7 +2,7 @@
 
 适用：选中 `dev` 且项目缺 `AGENTS.md`，或已有文件需要备份、替换、合并。只写项目 `AGENTS.md`、`docs/` 与 Copilot 链接，不改业务代码和工程配置。在项目根目录执行。
 
-模板在 [`../assets/AGENTS-example.md`](../assets/AGENTS-example.md)。读本文时记项目技能目录为 `$PROJECT_INIT_DIR`（全局安装后是 `~/.agents/skills/global-skills/project-init`）。
+模板在 [`../assets/AGENTS-example.md`](../assets/AGENTS-example.md)。读本文时记本技能目录为 `$SKILL_DIR`（全局安装后是 `~/.agents/skills/global-skills/dev-rules`），算法见 [`../SKILL.md`](../SKILL.md)「定位源仓库」。
 
 ## 意图路由
 
@@ -40,7 +40,7 @@
 以 `AGENTS-example.md` 为唯一模板，原样复制，不凭记忆另写：
 
 ```bash
-cp "$PROJECT_INIT_DIR/assets/AGENTS-example.md" AGENTS.md
+cp "$SKILL_DIR/assets/AGENTS-example.md" AGENTS.md
 ```
 
 - 保留所有占位符，它们是后续会话的弹窗入口；即使能从配置读到事实，也先向用户确认口径再写，不预填猜测内容。
@@ -74,7 +74,7 @@ cp AGENTS.md docs/AGENTS-legacy.md
 用模板覆盖 `AGENTS.md`，占位符原样保留：
 
 ```bash
-cp "$PROJECT_INIT_DIR/assets/AGENTS-example.md" AGENTS.md
+cp "$SKILL_DIR/assets/AGENTS-example.md" AGENTS.md
 ```
 
 探测并确认过的事实填回，其余继续留给后续会话弹窗。不要逐节补旧文件：旧结构会绕开模板，缺章节和过期约定会一直留着。
