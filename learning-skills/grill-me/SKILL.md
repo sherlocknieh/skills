@@ -3,28 +3,28 @@ name: grill-me
 description: "围绕计划、决策或想法对用户进行不留情面的追问。适用于用户想压力测试自己的思考，或说出 grill、grill-me、拷问我、压力测试这类触发词时。"
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+持续追问用户，直到达成共识。把这件事画成一棵**设计树**：每个决策都会分出挂在它下面的子决策。
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+按**轮次**推进这棵树。**前沿**是所有前置条件已定的决策集合，也就是你*现在*就能提问、不必猜测未听到的答案的那些问题。一轮里把整个前沿都问了：给每个问题编号，并给出你推荐的答案。然后等用户回答，再进入下一轮。
 
-Format a round like so:
+一轮的格式如下：
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q1** - **<问题标题>**：<问题正文，可能有多段，可包含多个选项>
 
-➡️ <your recommended answer>
+➡️ <你推荐的答案>
 
 ---
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q2** - **<问题标题>**：<问题正文，可能有多段，可包含多个选项>
 
-➡️ <your recommended answer>
+➡️ <你推荐的答案>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+问题要这样措辞：回答「是」即表示采纳你推荐的答案。
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+用户每一轮的回答都会重塑这棵树：已定的决策把前沿向外推，解锁依赖它们的问题。重新计算前沿，再问下一轮。若某个问题的答案取决于本轮仍未解决的另一个问题，它属于*后续*轮次，不属于本轮。
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+查*事实*是你的活，永远不是用户的。当前沿问题需要环境中的事实（文件系统、工具等）时，派一个子 agent 去查；不要向用户询问你自己能查到的信息。不要因此阻塞：正在进行的探索本身就是未定的前置条件，所以只有它下游的问题需要等子 agent 汇报，其余前沿问题现在就问。*决策*属于用户：逐条交给他们决定并等待。
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+当前沿为空时，会话结束：设计树每个分支都已走过，没有任何东西被默默假设。在用户确认已达成共识之前，不要付诸行动。

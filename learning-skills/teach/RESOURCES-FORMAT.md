@@ -1,32 +1,32 @@
-# RESOURCES.md Format
+# RESOURCES.md 格式
 
-`RESOURCES.md` is the curated set of trusted sources for this topic. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.
+`RESOURCES.md` 是本主题经筛选的可信资源集合。讲解所用知识应取自这里，而不是来自参数里的猜测。智慧来自这里列出的社群。
 
-## Structure
+## 结构
 
 ```md
-# {Topic} Resources
+# {主题}资源
 
-## Knowledge
+## 知识
 
-- [Book: _The Science and Practice of Strength Training_ by Zatsiorsky & Kraemer](https://example.com)
-  Foundational text on programming and adaptation. Use for: anything to do with periodisation, recovery, intensity zones.
-- [Article: "How Much Should I Train?" by Greg Nuckols (Stronger By Science)](https://example.com)
-  Evidence-based review of volume landmarks. Use for: weekly set targets per muscle group.
+- [书籍：Zatsiorsky 与 Kraemer 著 _The Science and Practice of Strength Training_](https://example.com)
+  关于计划编排与适应的基础读物。用于：与周期化、恢复、强度区间相关的一切。
+- [文章：Greg Nuckols 著《How Much Should I Train?》（Stronger By Science）](https://example.com)
+  对训练量地标的循证综述。用于：每块肌群的每周组数目标。
 
-## Wisdom (Communities)
+## 智慧（社群）
 
 - [r/weightroom](https://reddit.com/r/weightroom)
-  High-signal subreddit, moderated against bro-science. Use for: programme critique, plateau troubleshooting.
-- Local: Tuesday strength class at {gym name}
-  Use for: real-time coaching feedback on lifts.
+  信噪比高的版块，管理严格、抑制伪科学。用于：计划点评、平台期排查。
+- 线下：{健身房名称} 周二的举重课
+  用于：动作的实时教练反馈。
 ```
 
-## Rules
+## 规则
 
-- **High-trust only.** Prefer primary sources, recognised experts, peer-reviewed work, and communities with strong moderation. If a resource is marketing dressed as education, leave it out.
-- **Annotate every entry.** A bare link is useless in three months. Add one line: what it covers and when to reach for it.
-- **Group by Knowledge / Wisdom.** Mirrors the philosophy in [SKILL.md](./SKILL.md). It is fine for a resource to appear in only one group.
-- **Surface gaps explicitly.** If no good resource exists for an area the mission needs, write a `## Gaps` section listing what is missing. This drives future search.
-- **Prune ruthlessly.** A resource that turned out to be wrong, shallow, or off-mission should be removed, not buried. Better five sharp sources than thirty mediocre ones.
-- **Record community preferences.** If the user has opted out of joining communities, note it here so future sessions don't keep proposing them.
+- **只要高可信度。** 优先原始资料、公认专家、同行评议成果，以及管理严格的社群。如果某个资源是披着教学外衣的营销，剔除它。
+- **每条都加注释。** 裸链接三个月后就毫无用处。加一行：覆盖什么、何时去用。
+- **按知识/智慧分组。** 对应 [SKILL.md](./SKILL.md) 中的理念。某个资源只出现一组也没问题。
+- **显式标出缺口。** 如果使命所需的某个领域找不到好资源，写一个 `## 缺口` 小节列出缺什么。这能驱动后续搜索。
+- **果断精简。** 被证明错误、浅薄或偏离使命的资源应删除，而不是埋起来。五个尖锐的资源好过三十个平庸的。
+- **记录社群偏好。** 如果用户已选择不加入社群，记在这里，免得后续会话反复推荐。
