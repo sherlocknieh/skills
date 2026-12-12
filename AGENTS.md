@@ -4,6 +4,11 @@
 
 Agent 技能与提示词库。
 
+## 技能分工
+
+- `skills-install`：全局技能目录与各 Agent 全局提示词的安装/修复/卸载；项目 `AGENTS.md` 最小骨架与 `.github/copilot-instructions.md` 链接（`references/project-agents.md`）。
+- `dev-rules`：项目 `AGENTS.md` 完整模板、替换与合并，以及开发规范；安装类操作一律引用 `skills-install`，不再在本技能内自带副本。
+
 ## 语言约定
 
 - 技能文档正文一律用中文；`name` 字段、路径、链接、代码块内容保留原文。
