@@ -17,7 +17,7 @@ description: "OpenCode 自身的配置与运行维护：改 ~/.config/opencode �
 
 - `~/.config/opencode/` 下的 `opencode.json`、`cli.json`、`plugins/`、askpass 脚本，按 [`references/init.md`](references/init.md) / [`references/askpass.md`](references/askpass.md) 的说明直接改本机文件即可，不要在技能目录里另存配置副本。
 - 例外：`service.json` 含认证 token，不进版本控制，重启服务会自动重建。
-- 改的是全局规则 `GLOBAL.md` 时，注意它是多处分身：真源是仓库根目录的 `GLOBAL.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为硬链接，只改真源，不要在任何技能里另存正文副本。全局提示词安装与修链走 [`skills-install` 的 `install.md`](../../global-skills/skills-install/references/install.md)；项目规则文档由 `dev-rules` 负责。
+- 改的是全局规则 `GLOBAL.md` 时，注意它是多处分身：真源是仓库根目录的 `GLOBAL.md`（`dirname "$(readlink -f ~/.agents/skills/global-skills)"` 即仓库根），`~/.config/opencode/AGENTS.md` 与 `~/.copilot/copilot-instructions.md` 均为硬链接，只改真源，不要在任何技能里另存正文副本。全局提示词安装与修链走 [`skill-installer` 的 `install.md`](../../global-skills/skill-installer/references/install.md)；项目技能安装走同技能的 `project-skills.md`；项目规则文档由 `dev-rules` 负责。
 
 ## 2. 提权
 

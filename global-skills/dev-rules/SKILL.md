@@ -5,12 +5,12 @@ description: 写代码、调试、重构、初始化项目规则或提交时自�
 
 # 开发规范
 
-只管项目开发：写代码、调试、项目规则文档与工程约定。技能、提示词与规则文档的安装见 `skills-install`，文档与代码写作规范见 `writing-rules`。
+只管项目开发：写代码、调试、项目规则文档与工程约定。技能、提示词与规则文档的安装见 `skill-installer`，文档与代码写作规范见 `writing-rules`。
 
 ## 项目规则文档
 
 - 建或替换项目 `AGENTS.md` → [`dev-init.md`](references/dev-init.md)
-- 最小骨架、固定约定、Copilot 链接 → `skills-install` 的 [`project-agents.md`](../skills-install/references/project-agents.md)
+- 最小骨架、固定约定、Copilot 链接 → `skill-installer` 的 [`project-agents.md`](../skill-installer/references/project-agents.md)
 
 ## 开发流程
 

@@ -10,7 +10,7 @@
 | --- | --- |
 | 没有 `AGENTS.md`，首次接入 | 新建 |
 | 已有 `AGENTS.md`，需备份、替换、合并旧内容 | 替换 |
-| 为 Copilot 建项目指令链接 | 交给 `skills-install` 的 [`project-agents.md`](../../skills-install/references/project-agents.md)「Copilot 链接」 |
+| 为 Copilot 建项目指令链接 | 交给 `skill-installer` 的 [`project-agents.md`](../../skill-installer/references/project-agents.md)「Copilot 链接」 |
 
 流程结束后回到本页执行 Copilot 链接；同一任务只读一个流程。
 
@@ -122,4 +122,4 @@ cp "$SKILL_DIR/assets/AGENTS-example.md" AGENTS.md
 - 逐节对照模板；原文件的事实每条都要在新文件有落点，重点抽查站点清单、命令、约定。
 - 占位符保留、无其他项目示例残留；验证命令实际跑过一次，文档导航路径存在或标注何时创建。
 - 备份残留的条目要么已按合并选项落盘，要么在报告里逐条列出并标明待合并。
-- Copilot 链接保持指向 `AGENTS.md`，不复制正文；替换后按 `skills-install` 的 [`project-agents.md`](../../skills-install/references/project-agents.md) 复核。
+- Copilot 链接保持指向 `AGENTS.md`，不复制正文；替换后按 `skill-installer` 的 [`project-agents.md`](../../skill-installer/references/project-agents.md) 复核。
