@@ -9,7 +9,7 @@
 1. 控制台搜脚本自己的标识（banner、`[前缀]` 日志）：一条都没有 → 脚本根本没运行。
 2. Sources / Network 里找脚本请求：被拦时有 `violates the following Content Security Policy directive`，Console 里也可能只留一行 `Refused to load the script`。
 3. 换个站点打开同一份脚本：别的站正常、这个站全无反应 → 是站点 CSP，不是构建或热更坏了。
-4. 把 `npm run build` 的产物装进管理器再打开同一页：能工作 → 锁定为 dev 注入被拦。
+4. 把 `npm run userscript:build` 的产物装进管理器再打开同一页：能工作 → 锁定为 dev 注入被拦。
 5. 管理器里标「语法错误」或装完连一行日志都没有 → 不是 CSP，先 `node --check` 生成的安装脚本。
 
 ## 症状与判定
@@ -24,7 +24,7 @@
 
 ## dev：模板已绕开
 
-- 模板的 `npm run dev` 只在本机提供整份安装脚本，由管理器自己拉取并在其上下文注入，页面不请求 localhost → 不受 `script-src` 约束。
+- 模板的 `npm run userscript:dev` 只在本机提供整份安装脚本，由管理器自己拉取并在其上下文注入，页面不请求 localhost → 不受 `script-src` 约束。
 - 代价是没有 eval 热更：改完代码重新打开安装地址点「更新」，再刷新目标站点。
 - 要 HMR 只有两条路：自建 Chrome 用 CDP 的 `Page.setBypassCSP`，或临时装 Disable-CSP 扩展；两者都让调试期失去 CSP 保护。
 

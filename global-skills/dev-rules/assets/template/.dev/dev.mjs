@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 调试服务：npm run dev
+ * 调试服务：npm run userscript:dev
  *
  * watch 构建到 .dev/build/，并把最新产物原样提供在
  * http://127.0.0.1:<port>/install.user.js ；脚本管理器装一次，之后改完代码
@@ -18,7 +18,7 @@ import path from 'node:path';
 import { build } from 'vite';
 import { buildOptions } from './userscript.mjs';
 import { readVersion } from './version.mjs';
-import project from '../project.config.js';
+import project from '../project.config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const DEV_DIR = path.join(root, '.dev');

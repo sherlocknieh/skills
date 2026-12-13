@@ -3,7 +3,7 @@
 //
 // 注意：disposeAll 是按「本轮脚本执行」的闭包工作的。脚本被重新注入时，
 // 上一轮的 disposeAll 只清理上一轮的登记项，不会误伤新实例。
-import project from '../../project.config.js';
+import project from '../../project.config.mjs';
 import ElementTracker from './ElementTracker.js';
 
 const cleanups = [];

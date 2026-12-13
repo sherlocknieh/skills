@@ -22,22 +22,22 @@
 
 ## 步骤 1：元数据单一来源
 
-- 新建 `project.config.js`，收拢 `name` / `namespace` / `description` / `output` / `sites` / `grant` / `runAt`。
+- 新建 `project.config.mjs`，收拢 `name` / `namespace` / `description` / `output` / `sites` / `grant` / `runAt`。
 - 让现有构建从这份配置读，先不改构建方式；构建产物应无差异。
 - `@match` 只留 `sites` 一处；运行期需要判断站点时引用同一份数据，不再另写 host 列表。
 - 验证：构建后比对 `.user.js` 头部，字段与改动前一致。
 
 ## 步骤 2：替换构建
 
-- 把 `.dev/` 的 `userscript.mjs`、`build.mjs`、`version.mjs` 拷进项目，`scripts` 改为 `node .dev/build.mjs`。
-- 产物文件名对齐 `project.config.js` 的 `output`；旧插件（如 `vite-plugin-monkey`）连同其配置一起删除，不并存两套。
-- 构建产物不压缩，保证 diff 可读；`package.json` 保留 `"type": "module"`。
+- 把 `.dev/` 的 `userscript.mjs`、`build.mjs`、`version.mjs` 拷进项目，新增 `userscript:build` 命令运行 `node .dev/build.mjs`。
+- 产物文件名对齐 `project.config.mjs` 的 `output`；旧插件（如 `vite-plugin-monkey`）连同其配置一起删除，不并存两套。
+- 构建产物不压缩，保证 diff 可读；配置使用 `.mjs`，不改变现有 `package.json` 的模块类型。
 - 验证：产物可装入管理器，目标站点行为与迁移前一致；临时目录构建一次确认没有残留配置被读取。
 
 ## 步骤 3：版本号
 
 - 把当前版本写进 `.dev/version.txt`（首次迁移保持原值，别让版本跳变）。
-- 确认 `npm run build` 升版本、失败还原；`version.txt` 入库，`.dev/build/` 加进 `.gitignore`。
+- 确认 `npm run userscript:build` 升版本、失败还原；`version.txt` 入库，`.dev/build/` 加进 `.gitignore`。
 - 删掉旧的手工版本字段，避免两处维护。
 - 验证：连续构建两次版本严格递增；产物 `@version` 与 `version.txt` 一致。
 
@@ -64,7 +64,7 @@
 
 ## 完成判据
 
-- `project.config.js` 是元数据与 `@match` 的唯一来源，别处无重复定义。
+- `project.config.mjs` 是元数据与 `@match` 的唯一来源，别处无重复定义。
 - 每次构建都升版本，产物 `@version` 与 `version.txt` 一致。
 - 入口只装配，新增 handler 不改入口；清理集中在 `lifecycle.js`。
 - 原有功能、测试、lint 结果与基线一致；目标站点手动验证过一次。

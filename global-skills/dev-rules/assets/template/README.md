@@ -1,3 +1,7 @@
+---
+audience: [user]
+---
+
 # 油猴脚本项目
 
 基于 Vite 的用户脚本骨架：原生 ES Module、单文件产物、watch 调试、时间戳版本号。内置多站点 handler 自动收集、可重复注入的清理机制和动态元素跟踪。
@@ -6,11 +10,11 @@
 
 ## 快速开始
 
-1. 把本目录作为新仓库根，或复制进已有仓库
-2. `npm install`
-3. 修改 `project.config.js` 的 `name`、`namespace`、`description`、`output`、`sites`
-4. 在 `src/handlers/` 写业务代码，删除 `example.js`
-5. `npm run dev` 调试，`npm run build` 发布
+1. `npm install`
+2. 修改 `project.config.mjs` 的 `name`、`namespace`、`description`、`output`、`sites`
+3. 把默认的 `https://example.invalid/*` 换成实际站点
+4. 在 `src/handlers/` 新建业务 handler
+5. `npm run __USERSCRIPT_DEV_SCRIPT__` 调试，`npm run __USERSCRIPT_BUILD_SCRIPT__` 发布
 
 替换 `src/assets/icon.svg` 即可换图标。
 
@@ -20,7 +24,7 @@
 
 ```text
 .
-├── project.config.js        # 脚本元数据与 @match
+├── project.config.mjs       # 脚本元数据与 @match
 ├── .dev/                    # 构建与调试，不需要改
 ├── src/
 │   ├── main.js              # 入口：收集 handler、注册清理
@@ -28,13 +32,11 @@
 │   ├── core/
 │   │   ├── ElementTracker.js
 │   │   └── lifecycle.js
-│   └── handlers/
-│       └── example.js       # 示例 handler
-├── examples/raindrop/       # 真实案例，默认不参与构建
+│   └── handlers/            # 站点业务 handler
 └── package.json
 ```
 
-新增站点或功能，一般只动 `project.config.js` 和 `src/handlers/`。
+新增站点或功能，一般只动 `project.config.mjs` 和 `src/handlers/`。
 
 ## 写一个 handler
 
@@ -58,16 +60,16 @@ new ElementTracker().track('.item', (el) => {
 
 ## 构建与版本
 
-`npm run build` 先按本地时间生成 `YYYY.MM.DD.HHmm` 版本号，再构建到 `dist/`。同一分钟重复构建会顺延，构建失败会还原版本号。
+`npm run __USERSCRIPT_BUILD_SCRIPT__` 先按本地时间生成 `YYYY.MM.DD.HHmm` 版本号，再构建到 `dist/`。同一分钟重复构建会顺延，构建失败会还原版本号。
 
 版本号只维护 `.dev/version.txt`，不要手改。
 
 ## 调试
 
-`npm run dev` 启动 watch 构建和本地安装页，默认 5174 端口，被占用时自动 +1 顺延（最多 20 次），终端会打印实际地址：
+`npm run __USERSCRIPT_DEV_SCRIPT__` 启动 watch 构建和本地安装页，默认 5174 端口，被占用时自动 +1 顺延（最多 20 次），终端会打印实际地址：
 
 ```bash
-npm run dev -- --port 5180
+npm run __USERSCRIPT_DEV_SCRIPT__ -- --port 5180
 ```
 
 开发版与正式版使用相同的 `@name` 和 `@namespace`，脚本管理器会将它们视为同一脚本；安装或更新开发版可能替换正式版。改完代码重新打开安装地址点「更新」，再刷新目标站点。
@@ -76,7 +78,7 @@ npm run dev -- --port 5180
 
 ## 发布
 
-`npm run build` 生成 `dist/`，模板默认把它加入 `.gitignore`。
+`npm run __USERSCRIPT_BUILD_SCRIPT__` 生成 `dist/`，模板默认把它加入 `.gitignore`。
 
 需要 raw 安装链接时，把 `dist/` 从 `.gitignore` 移除并提交构建产物，安装地址形如：
 
@@ -87,7 +89,7 @@ https://raw.githubusercontent.com/<user>/<repo>/main/dist/<output>
 ## 约定
 
 - `manifest = { order, init }`：`order` 小者先初始化。
-- 生产版默认 `@grant none`，不能用 `GM_*`；在 `project.config.js` 把 `grant` 改成数组，插件会扫描产物自动补齐。
+- 生产版默认 `@grant none`，不能用 `GM_*`；在 `project.config.mjs` 把 `grant` 改成数组，插件会扫描产物自动补齐。
 - `runAt` 控制注入时机，默认 `document-idle`；改成 `document-start` 时 handler 要自己等 DOM。
 - 站点 class 常是构建产物，改版后同步 handler 顶部的选择器常量。
 - 新增需要全局清理的 core 模块，在 `src/core/lifecycle.js` 的 `disposeAll()` 里登记。

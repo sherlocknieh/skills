@@ -1,4 +1,4 @@
-import project from '../project.config.js';
+import project from '../project.config.mjs';
 import { disposeAll, registerCleanup } from './core/lifecycle.js';
 
 // handler 入口自动收集：新增站点只要在 src/handlers/ 下放一个导出 manifest 的模块，

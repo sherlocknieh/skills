@@ -7,8 +7,8 @@
         "node": ">=20.11"
     },
     "scripts": {
-        "dev": "node .dev/dev.mjs",
-        "build": "node .dev/build.mjs"
+        "userscript:dev": "node .dev/dev.mjs",
+        "userscript:build": "node .dev/build.mjs"
     },
     "devDependencies": {
         "vite": "^8.0.11"

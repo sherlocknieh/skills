@@ -9,7 +9,7 @@
  * 产物不压缩：dist 的 diff 看得清，便于 review 与热更新对比。
  */
 import { readFileSync } from 'node:fs';
-import project from '../project.config.js';
+import project from '../project.config.mjs';
 
 // 入口固定，换入口只改这里
 const ENTRY = 'src/main.js';
@@ -40,14 +40,14 @@ function renderHeader(meta) {
 function metadata(version) {
     // 默认 @grant none：不建沙箱，脚本直接跑在页面上下文，无 GM_* 与 unsafeWindow。
     // 调试版也是整份脚本注入（站点 CSP 常禁止 eval，loader 拉代码执行不了），所以两者只有名字不同。
-    // 需要 GM_* 时在 project.config.js 把 grant 改成数组，下面的扫描会自动补齐。
+    // 需要 GM_* 时在 project.config.mjs 把 grant 改成数组，下面的扫描会自动补齐。
     return {
         name: project.name,
         namespace: project.namespace,
         version,
         description: project.description,
         icon: ICON,
-        // @match 由 project.config.js 的 sites 表统一生成
+        // @match 由 project.config.mjs 的 sites 表统一生成
         match: project.sites,
         grant: project.grant ?? 'none',
         'run-at': project.runAt ?? 'document-idle',
