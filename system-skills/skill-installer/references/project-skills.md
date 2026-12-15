@@ -7,14 +7,13 @@
 | 分组 | 目录 | 典型场景 |
 | --- | --- | --- |
 | system | `system-skills/` | Fedora/GNOME、输入法、蓝牙、Wi-Fi、远程桌面、OpenCode 配置 |
-| learn | `learning-skills/` | 学习、讲解、原理、调研 |
 | other | `other-skills/` | 视频、PDF、文档、封面、语音、排版 |
 
-`global-skills/` 里的常驻技能（`dev-rules`、`writing-rules`、`system-fix`、`skill-installer`）不装进项目：它们由全局目录常驻，项目内再放副本会分叉。
+`global-skills/` 里的常驻技能（`dev-rules`、`grill-me`、`teach`、`writing-rules`、`system-fix`）不装进项目：它们由全局目录常驻，项目内再放副本会分叉。`system-skills/skill-installer` 本身是仓库维护技能，也不装进项目。
 
 ## 何时安装
 
-先确认目录角色（`dev-rules` 的 [`safety.md`](../../dev-rules/references/safety.md)）：
+先确认目录角色（`dev-rules` 的 [`safety.md`](../../../global-skills/dev-rules/references/safety.md)）：
 
 - 项目仓库：可以安装，推荐链接。
 - `$HOME` 点目录、桌面、下载、文档、系统目录：不写 `.agents/`，改为临时读取源仓库的 `SKILL.md`。
@@ -58,11 +57,11 @@ cmd /c mklink /J ".agents\skills\fedora-rime" "$REPO_ROOT\system-skills\fedora-r
 
 ```bash
 mkdir -p .agents/skills
-cp -r "$REPO_ROOT/learning-skills/teach" .agents/skills/teach
+cp -r "$REPO_ROOT/other-skills/pdf-toc-bookmarks" .agents/skills/pdf-toc-bookmarks
 ```
 
 ```powershell
-Copy-Item -Recurse "$REPO_ROOT\learning-skills\teach" ".agents\skills\teach"
+Copy-Item -Recurse "$REPO_ROOT\other-skills\pdf-toc-bookmarks" ".agents\skills\pdf-toc-bookmarks"
 ```
 
 - 只在目标不存在时复制；同名目录跳过并报告，不覆盖

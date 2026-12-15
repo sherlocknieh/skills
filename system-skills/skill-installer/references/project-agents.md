@@ -1,12 +1,12 @@
 # 建 AGENTS.md 与 Copilot 链接
 
-适用：项目缺规则骨架，或需补 `.github/copilot-instructions.md` 链接。在项目根执行；先定 `AGENTS.md`，再建链接，已有 `AGENTS.md` 不覆盖正文。完整模板与替换合并见 [`dev-init.md`](../../dev-rules/references/dev-init.md)。
+适用：项目缺规则骨架，或需补 `.github/copilot-instructions.md` 链接。在项目根执行；先定 `AGENTS.md`，再建链接，已有 `AGENTS.md` 不覆盖正文。完整模板与替换合并见 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md)。
 
 ## 何时建骨架
 
 | 情况 | 做法 |
 | --- | --- |
-| 无 `AGENTS.md` | 建下方最小骨架，再建链接；要完整模板时改走 [`dev-init.md`](../../dev-rules/references/dev-init.md) |
+| 无 `AGENTS.md` | 建下方最小骨架，再建链接；要完整模板时改走 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md) |
 | 已有 `AGENTS.md` | 只补缺失的固定约定，不改正文 |
 
 ## 最小骨架
@@ -78,7 +78,7 @@ cmd /c mklink /H ".github\copilot-instructions.md" "AGENTS.md"   # Windows 硬�
 - 占位符（`<项目名>`、`<一句话…>`、`[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为「完整」删掉
 - 「自动记录」「自动提交」「会话外改动」是固定约定，不是可选章节；已有自定义提交策略时不改写，只补缺失条目
 - `AGENTS.md` 是链接时，追加到它指向的文件，不替换链接本身
-- 需要完整模板时，`AGENTS.md` 由 [`dev-init.md`](../../dev-rules/references/dev-init.md) 复制后建链接；未复制则两者都未创建，报告里要写明
+- 需要完整模板时，`AGENTS.md` 由 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md) 复制后建链接；未复制则两者都未创建，报告里要写明
 - 已有正确链接时直接结束；实体文件先备份成 `.bak.<日期>`，报告里转述备份路径
 - 只处理 `.github/copilot-instructions.md`，不动 `*.instructions.md` 等模块化指令
 - 骨架与链接同一次任务内完成：`AGENTS.md` 建好后立即补链接，不留下有骨架无链接的中间态

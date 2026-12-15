@@ -4,7 +4,7 @@
 ### 1. 安装全局技能 & 全局提示词
 
 - 把本仓库克隆到本地, 安置到一个固定的目录下, 例如 `~/Projects/skills`;
-- 用任意 Agent 中打开本仓库, 让它使用 `skill-installer` 技能进行安装。
+- 用任意 Agent 打开本仓库, 让它使用 `system-skills/skill-installer` 技能进行安装。
 
 它做了什么?
 
@@ -51,15 +51,18 @@
 | 技能 | 职责 | 触发 |
 | --- | --- | --- |
 | `dev-rules` | 开发规范：项目 `AGENTS.md` 完整模板与合并、开发流程、前端与用户脚本工程 | 写代码、调试、重构、初始化项目规则、提交 |
-| `skill-installer` | 全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载 | 说「安装 / 卸载 / 修复链接 / 装项目技能」 |
+| `grill-me` | 围绕计划、决策或想法进行追问，帮助压力测试思考 | grill、grill-me、拷问我、压力测试 |
+| `teach` | 在当前工作区内教一项新技能或概念，维护学习工作区状态 | 说 `/teach` 或想系统学习某主题 |
 | `writing-rules` | 文档、代码、注释、解释的写作规范 | 写到文档、代码、注释或需要解释时 |
 | `system-fix` | 本机系统故障分诊：编码、locale、权限、端口、服务、代理 | 系统或工具行为不对时 |
+
+`skill-installer` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `system-skills/skill-installer/`，是仓库维护技能，不随 `global-skills/` 常驻安装。
 
 前端工程已并入 `dev-rules`（`references/frontend/`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skill-installer`。
 
 ### 2. 项目提示词
 
-全局固定安装上面 4 个技能；领域技能（`system-skills/`、`learning-skills/`、`other-skills/`）默认按需临时读取，需要固定或留在项目里时由 `skill-installer` 链到或复制到项目 `.agents/skills/`。
+全局固定安装 `global-skills/` 下的 5 个技能；领域技能（`system-skills/`、`other-skills/`）默认按需临时读取，需要固定或留在项目里时由 `skill-installer` 链到或复制到项目 `.agents/skills/`。
 
 > [!TIP]
 > 安装好全局技能后:
