@@ -7,7 +7,7 @@
 - `system-skills/`：Fedora/GNOME、输入法、蓝牙、Wi-Fi、远程桌面、OpenCode 配置
 - `other-skills/`：视频、PDF、文档、封面、语音、排版
 
-`global-skills/` 里的常驻技能（`dev-rules`、`grill-me`、`skills-manager`、`teach`、`writing-rules`、`system-fix`）不装进项目：它们由全局目录常驻，项目内再放副本会分叉。
+`global-skills/` 里的常驻技能（`dev-rules`、`grill-me`、`skills-manager`、`teach-me`、`writing-rules`、`system-fix`）不装进项目：它们由全局目录常驻，项目内再放副本会分叉。
 
 ## 何时安装
 
