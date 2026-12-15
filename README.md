@@ -4,7 +4,7 @@
 ### 1. 安装全局技能 & 全局提示词
 
 - 把本仓库克隆到本地, 安置到一个固定的目录下, 例如 `~/Projects/skills`;
-- 用任意 Agent 打开本仓库, 让它使用 `system-skills/skill-installer` 技能进行安装。
+- 用任意 Agent 打开本仓库, 让它使用 `global-skills/skills-manager` 技能进行安装。
 
 它做了什么?
 
@@ -35,10 +35,11 @@
 | Codex | `~/.codex/AGENTS.md` |
 | ... |... |
 
- `skill-installer` 技能会检查电脑上安装了哪些 Agent, 并把本仓库下的 `GLOBAL.md` 链接到各 Agent 的默认路径下;
+ `skills-manager` 技能会检查电脑上安装了哪些 Agent, 并把本仓库下的 `GLOBAL.md` 链接到各 Agent 的默认路径下;
 
 
-装好后说「安装 / 修复」即可让 `skill-installer` 安装或修复全局提示词；说「初始化」则由 `dev-rules` 建项目规则文档，`skill-installer` 建最小骨架与 Copilot 项目链接。
+
+装好后在任意项目目录下说「安装 / 修复」即可触发 `skills-manager` 技能, 它会检查并报告当前状态。
 
 > [!WARNING]
 > 移动仓库位置
@@ -52,17 +53,18 @@
 | --- | --- | --- |
 | `dev-rules` | 开发规范：项目 `AGENTS.md` 完整模板与合并、开发流程、前端与用户脚本工程 | 写代码、调试、重构、初始化项目规则、提交 |
 | `grill-me` | 围绕计划、决策或想法进行追问，帮助压力测试思考 | grill、grill-me、拷问我、压力测试 |
+| `skills-manager` | 全局技能目录、全局提示词、项目技能与项目规则骨架的安装、修复、卸载 | 安装，卸载，修复链接，GLOBAL.md，项目技能，copilot-instructions，最小骨架 |
 | `teach` | 在当前工作区内教一项新技能或概念，维护学习工作区状态 | 说 `/teach` 或想系统学习某主题 |
 | `writing-rules` | 文档、代码、注释、解释的写作规范 | 写到文档、代码、注释或需要解释时 |
 | `system-fix` | 本机系统故障分诊：编码、locale、权限、端口、服务、代理 | 系统或工具行为不对时 |
 
-`skill-installer` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `system-skills/skill-installer/`，是仓库维护技能，不随 `global-skills/` 常驻安装。
+`skills-manager` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `global-skills/skills-manager/`，随 `global-skills/` 常驻安装。
 
-前端工程已并入 `dev-rules`（`references/frontend/`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skill-installer`。
+前端工程已并入 `dev-rules`（`references/frontend/`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skills-manager`。
 
 ### 2. 项目提示词
 
-全局固定安装 `global-skills/` 下的 5 个技能；领域技能（`system-skills/`、`other-skills/`）默认按需临时读取，需要固定或留在项目里时由 `skill-installer` 链到或复制到项目 `.agents/skills/`。
+全局固定安装 `global-skills/` 下的 6 个技能；领域技能（`system-skills/`、`other-skills/`）默认按需临时读取，需要固定或留在项目里时由 `skills-manager` 链到或复制到项目 `.agents/skills/`。
 
 > [!TIP]
 > 安装好全局技能后:
@@ -71,12 +73,12 @@
 初始化后, 项目里会多出:
 
 - 项目提示词路径: `<project>/AGENTS.md`（规则：流程、约定、命令与记忆落点）
-- 需要长期使用的领域技能时，由 `skill-installer` 在 `<project>/.agents/skills/` 建链接（或按需复制副本）
+- 需要长期使用的领域技能时，由 `skills-manager` 在 `<project>/.agents/skills/` 建链接（或按需复制副本）
 
 > [!NOTE]
 > Copilot 特例
 > 安装后为什么会多一个 `<project>/.github/copilot-instructions.md` 链接文件？
 > - VSCode Copilot 对 `<project>/AGENTS.md` 文件的加载会有延迟，会出现先读代码后读规则的情况；
-> - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `skill-installer` 建项目规则文档时会创建这个链接, 用来保证提示词被注入到会话顶部。
-> - 该链接只在本机生效，会写入项目 `.gitignore`，不要提交；丢失时由 VS Code Copilot 会话按 `skill-installer` 的 `project-agents.md` 链接恢复步骤补建。
+> - Copilot 对 `<project>/.github/copilot-instructions.md` 的加载优先级更高, 所以 `skills-manager` 建项目规则文档时会创建这个链接, 用来保证提示词被注入到会话顶部。
+> - 该链接只在本机生效，会写入项目 `.gitignore`，不要提交；丢失时由 VS Code Copilot 会话按 `skills-manager` 的 `project-agents.md` 链接恢复步骤补建。
 > - 如果你不使用 Copilot, 可以自行删除此文件, 不影响其他 Agent 使用。

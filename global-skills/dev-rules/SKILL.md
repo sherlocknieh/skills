@@ -8,7 +8,7 @@ description: 写代码、调试、重构、初始化项目规则或提交时自�
 ## 路由
 
 - 建或替换项目 `AGENTS.md` → [`dev-init.md`](references/dev-init.md)
-- 最小骨架、固定约定、Copilot 链接 → `skill-installer` 的 [`project-agents.md`](../../system-skills/skill-installer/references/project-agents.md)
+- 最小骨架、固定约定、Copilot 链接 → `skills-manager` 的 [`project-agents.md`](../skills-manager/references/project-agents.md)
 - 目录角色与写入边界 → [`safety.md`](references/safety.md)
 - 编码、调试、提交习惯 → 项目 `AGENTS.md`；缺该文件时先建，不凭空另立一套约定
 - 普通前端项目 → [`web.md`](references/frontend/web.md)

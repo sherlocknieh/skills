@@ -12,7 +12,7 @@
 | 一次性任务目录 | `$HOME` 下桌面、下载、文档：优先按 `~/.config/user-dirs.dirs` 的 `XDG_DESKTOP_DIR` / `XDG_DOWNLOAD_DIR` / `XDG_DOCUMENTS_DIR`；缺项回退 `Desktop` / `Downloads` / `Documents`，并额外识别 `桌面` / `下载` / `文档` | 只产出本次任务文件 | 建 `AGENTS.md`；其中的 git 仓库也默认不初始化 |
 | 系统目录 | `/`、`/etc`、`/usr`、`/opt`、`/boot`、`/sys`、`/proc`、`/dev`、`/run` | 对应 system 技能，最小改动，`sudo -A` | 项目初始化、写 `AGENTS.md` |
 
-Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内弹窗确认后按 `skill-installer` 的 [`project-agents.md`](../../../system-skills/skill-installer/references/project-agents.md) 建链接；特殊目录与系统目录仍只提示、不初始化。
+Copilot 会话缺 `.github/copilot-instructions.md` 时，项目仓库内弹窗确认后按 `skills-manager` 的 [`project-agents.md`](../../skills-manager/references/project-agents.md) 建链接；特殊目录与系统目录仍只提示、不初始化。
 
 ## 判定顺序
 

@@ -1,10 +1,10 @@
 # 建 AGENTS.md 与 Copilot 链接
 
-适用：项目缺规则骨架，或需补 `.github/copilot-instructions.md` 链接。在项目根执行；先定 `AGENTS.md`，再建链接，已有 `AGENTS.md` 不覆盖正文。完整模板与替换合并见 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md)。
+适用：项目缺规则骨架，或需补 `.github/copilot-instructions.md` 链接。在项目根执行；先定 `AGENTS.md`，再建链接，已有 `AGENTS.md` 不覆盖正文。完整模板与替换合并见 [`dev-init.md`](../../dev-rules/references/dev-init.md)。
 
 ## 何时建骨架
 
-- 无 `AGENTS.md` → 建最小骨架并立即建链接（完整模板改走 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md)）；已有 → 只补缺失约定，不改正文
+- 无 `AGENTS.md` → 建最小骨架并立即建链接（完整模板改走 [`dev-init.md`](../../dev-rules/references/dev-init.md)）；已有 → 只补缺失约定，不改正文
 
 ## 最小骨架
 
