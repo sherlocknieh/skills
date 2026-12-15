@@ -56,7 +56,7 @@
 | `skills-manager` | 全局技能目录、全局提示词、项目技能与项目规则骨架的安装、修复、卸载 | 安装，卸载，修复链接，GLOBAL.md，项目技能，copilot-instructions，最小骨架 |
 | `teach-me` | 在当前工作区内教一项新技能或概念，学习文档统一存放在 `.teach/` | 说 `/teach-me` 或想系统学习某主题 |
 | `writing-rules` | 文档、代码、注释、解释的写作规范 | 写到文档、代码、注释或需要解释时 |
-| `system-fix` | 本机系统故障分诊：编码、locale、权限、端口、服务、代理 | 系统或工具行为不对时 |
+| `system-fix` | 本机系统管理统一入口：通用系统问题分诊与修复，子系统转对应技能 | 系统或工具行为不对、需要查看或调整本机系统设置时 |
 
 `skills-manager` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `global-skills/skills-manager/`，随 `global-skills/` 常驻安装。
 
