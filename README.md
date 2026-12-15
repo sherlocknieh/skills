@@ -60,7 +60,7 @@
 
 `skills-manager` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `global-skills/skills-manager/`，随 `global-skills/` 常驻安装。
 
-前端工程已并入 `dev-rules`（`references/frontend/`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skills-manager`。
+前端工程已并入 `dev-rules`（`references/frontend.md`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skills-manager`。
 
 ### 2. 项目提示词
 
