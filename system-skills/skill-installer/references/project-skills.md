@@ -4,10 +4,8 @@
 
 ## 分组
 
-| 分组 | 目录 | 典型场景 |
-| --- | --- | --- |
-| system | `system-skills/` | Fedora/GNOME、输入法、蓝牙、Wi-Fi、远程桌面、OpenCode 配置 |
-| other | `other-skills/` | 视频、PDF、文档、封面、语音、排版 |
+- `system-skills/`：Fedora/GNOME、输入法、蓝牙、Wi-Fi、远程桌面、OpenCode 配置
+- `other-skills/`：视频、PDF、文档、封面、语音、排版
 
 `global-skills/` 里的常驻技能（`dev-rules`、`grill-me`、`teach`、`writing-rules`、`system-fix`）不装进项目：它们由全局目录常驻，项目内再放副本会分叉。`system-skills/skill-installer` 本身是仓库维护技能，也不装进项目。
 
@@ -29,14 +27,10 @@ ls ~/.agents/skills/global-skills 2>/dev/null
 
 用当前 Agent 的提问工具确认，选项标明源技能与目标路径：
 
-| 选项 | 行为 |
-| --- | --- |
-| 链接安装 | 在 `.agents/skills/<技能名>` 建指向仓库的链接，跟随仓库更新 |
-| 复制安装 | 复制成项目自有副本，可修改、可提交 |
-| 临时加载 | 本次只读源仓库 `SKILL.md`，不写文件 |
-| 跳过 | 不安装 |
-
-默认选「链接安装」。需要固定版本或在项目内改技能时选「复制安装」。
+- 链接安装 → 在 `.agents/skills/<技能名>` 建指向仓库的链接，跟随仓库更新（默认）
+- 复制安装 → 复制成项目自有副本，可修改、可提交；需要固定版本或在项目内改技能时选
+- 临时加载 → 本次只读源仓库 `SKILL.md`，不写文件
+- 跳过 → 不安装
 
 ## 链接安装
 

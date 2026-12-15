@@ -4,10 +4,7 @@
 
 ## 何时建骨架
 
-| 情况 | 做法 |
-| --- | --- |
-| 无 `AGENTS.md` | 建下方最小骨架，再建链接；要完整模板时改走 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md) |
-| 已有 `AGENTS.md` | 只补缺失的固定约定，不改正文 |
+- 无 `AGENTS.md` → 建最小骨架并立即建链接（完整模板改走 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md)）；已有 → 只补缺失约定，不改正文
 
 ## 最小骨架
 
@@ -45,23 +42,20 @@ EOF
 fi
 ```
 
-已有文件时跳过整段，改用下一节的补约定。
+## 补约定
 
-## 补约定与建链接
+已有 `AGENTS.md` 时只补缺失项，不改正文；缺整节时照「最小骨架」对应段落追加：
 
 ```bash
-# 已有 AGENTS.md：补缺失的三条固定约定；幂等，不改已有正文
-# 缺「## 自动记录」「## 自动提交」或「会话外改动」时，按本文骨架追加
-[[ -e AGENTS.md || -L AGENTS.md ]] && grep -c '^## 自动记录\|^## 自动提交\|会话外改动' AGENTS.md
-
-# AGENTS.md 就绪后再按下方「Copilot 链接」补 .github/copilot-instructions.md 链接
+grep -q '^## 自动记录' AGENTS.md || echo '缺：自动记录'
+grep -q '^## 自动提交' AGENTS.md || echo '缺：自动提交'
+grep -q '^## 自动提交' AGENTS.md && ! grep -q '会话外改动' AGENTS.md && \
+  sed -i '/^## 自动提交$/a - 提交前确认会话外改动；有则先问用户如何处理（仅本轮 / 一起 / 分批）。' AGENTS.md
 ```
-
-补建链接用下方「Copilot 链接」的链接原语；`AGENTS.md` 缺失时拒绝补链接。
 
 ## Copilot 链接
 
-`${TARGET:-.}/.github/copilot-instructions.md` 指向项目 `AGENTS.md`，只建链接不复制正文。
+`.github/copilot-instructions.md` 指向项目 `AGENTS.md`，只建链接不复制正文。`AGENTS.md` 缺失时拒绝补链接与补约定。
 
 ```bash
 mkdir -p .github
@@ -72,21 +66,23 @@ ln -s ../AGENTS.md .github/copilot-instructions.md          # POSIX
 cmd /c mklink /H ".github\copilot-instructions.md" "AGENTS.md"   # Windows 硬链接，需同一卷
 ```
 
-- POSIX 用相对软链；Windows 不用符号链接（需要 `SeCreateSymbolicLinkPrivilege`），且不要用 Junction 建文件。
-- 目标已存在且同源时跳过；实体文件内容相同改为链接；内容不同先备份成 `.bak.<日期>`。
+- POSIX 用相对软链；Windows 不用符号链接（需 `SeCreateSymbolicLinkPrivilege`），不用 Junction 建文件
+- 目标已存在且同源时跳过；实体文件内容相同改为链接；内容不同先备份成 `.bak.<日期>`
+- 链接建好后把 `.github/copilot-instructions.md` 写入项目 `.gitignore`（只在本机生效，不入库）：
 
-- 占位符（`<项目名>`、`<一句话…>`、`[待定]`）原样保留，它们是后续会话弹窗提问的触发点；不要预填，也不要为「完整」删掉
-- 「自动记录」「自动提交」「会话外改动」是固定约定，不是可选章节；已有自定义提交策略时不改写，只补缺失条目
+```bash
+touch .gitignore
+grep -qxF '.github/copilot-instructions.md' .gitignore || printf '.github/copilot-instructions.md\n' >> .gitignore
+```
+
+- 占位符（`<项目名>`、`<一句话…>`、`[待定]`）原样保留，是后续弹窗提问的触发点，不要预填或删掉
+- 「自动记录」「自动提交」「会话外改动」是固定约定；已有自定义提交策略时只补缺失条目
 - `AGENTS.md` 是链接时，追加到它指向的文件，不替换链接本身
-- 需要完整模板时，`AGENTS.md` 由 [`dev-init.md`](../../../global-skills/dev-rules/references/dev-init.md) 复制后建链接；未复制则两者都未创建，报告里要写明
-- 已有正确链接时直接结束；实体文件先备份成 `.bak.<日期>`，报告里转述备份路径
-- 只处理 `.github/copilot-instructions.md`，不动 `*.instructions.md` 等模块化指令
-- 骨架与链接同一次任务内完成：`AGENTS.md` 建好后立即补链接，不留下有骨架无链接的中间态
-- 本文只写 `AGENTS.md` 与 Copilot 链接；全局技能与提示词安装走 [`../SKILL.md`](../SKILL.md)
+- 骨架与链接同一次任务内完成；已有正确链接时直接结束；先备份成 `.bak.<日期>` 的要在报告里转述路径
 
 ## 校验
 
-`.github/copilot-instructions.md` 必须是指向 `AGENTS.md` 的链接且不入库：
+`.github/copilot-instructions.md` 必须是指向 `AGENTS.md` 的链接且不入库（Windows 硬链接无 `Target`，用 `Get-FileHash` 与 `AGENTS.md` 比对）：
 
 ```bash
 readlink .github/copilot-instructions.md        # 应为 ../AGENTS.md
@@ -95,12 +91,10 @@ git ls-files --error-unmatch .github/copilot-instructions.md 2>/dev/null && echo
 git check-ignore -q .github/copilot-instructions.md && echo '已忽略，未入库'
 ```
 
-Windows 上是硬链接，没有 `Target`，比对内容：`Get-FileHash` 与 `AGENTS.md` 一致即通过。
-
 ## 链接丢失时恢复
 
 仅当会话是 VS Code Copilot（`AI_AGENT` 同时含 `copilot` 与 `vscode`）时执行；其他 Agent 跳过，不检查、不写文件。
 
-- `AGENTS.md` 缺失：不建链接，报告后交给用户。
-- 链接缺失或指向错误：按「补约定与建链接」补建，报告里转述备份路径。
-- 只处理 `.github/copilot-instructions.md`，不要动 `*.instructions.md` 等模块化指令。
+- `AGENTS.md` 缺失 → 不建链接，报告后交给用户
+- 链接缺失或指向错误 → 按「补约定」「Copilot 链接」补建，并在报告里转述备份路径
+- 只处理 `.github/copilot-instructions.md`，不动 `*.instructions.md`
