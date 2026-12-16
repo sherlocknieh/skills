@@ -1,6 +1,6 @@
 ---
 name: fedora-gnome-desktop
-description: 在 Fedora（GNOME/Wayland）桌面上定制与修复桌面行为：桌面图标(DING)、Nautilus/桌面右键菜单、Clipboard Indicator 粘贴与菜单定位补丁、InputActions 鼠标手势 overlay、临时锁键盘(kbdlk)、XDG 用户目录改英文实体名。适用于桌面右键菜单、扩展补丁、鼠标手势、剪贴板、键盘锁、中文目录迁移等场景，以及扩展升级后本地补丁被覆盖需要重打。关键词：DING、nautilus-python、右键菜单、用 VSCode 打开、新建文本文件、Clipboard Indicator、粘贴失败、open-at-cursor、InputActions、鼠标手势、overlay、键盘锁、kbdlk、XDG user dirs、桌面、文档、下载、中文目录、扩展升级重打。
+description: 在 Fedora（GNOME/Wayland）桌面上定制与修复桌面行为：桌面图标(DING)、Nautilus/桌面右键菜单、Clipboard Indicator 粘贴与菜单定位补丁、InputActions 鼠标手势 overlay、临时锁键盘(kbdlk)、XDG 用户目录改英文实体名。适用于桌面右键菜单、扩展补丁、鼠标手势、剪贴板、键盘锁、中文目录迁移等场景，以及扩展升级后本地补丁被覆盖需要重打。关键词：DING、nautilus-python、右键菜单、用 VSCode 打开、用 OpenCode 打开、OpenCode Web UI、新建文本文件、Clipboard Indicator、粘贴失败、open-at-cursor、InputActions、鼠标手势、overlay、键盘锁、kbdlk、XDG user dirs、桌面、文档、下载、中文目录、扩展升级重打。
 ---
 
 # Fedora GNOME 桌面
