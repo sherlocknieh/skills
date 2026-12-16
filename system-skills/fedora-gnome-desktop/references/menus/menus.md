@@ -4,11 +4,11 @@
 
 1. 开启桌面显示图标（安装并启用 DING）
 2. Nautilus（文件管理器）文件夹右键菜单：分析磁盘占用 / 用 VSCode 打开 / 用 OpenCode 打开（单文件合并，顺序可调）
-3. DING 桌面图标/桌面空白右键「用 VSCode 打开」
+3. DING 桌面图标/桌面空白右键「用 VSCode / OpenCode 打开」
 4. 系统模板添加「新建文本文件」（Nautilus 与桌面通用）
 
 验证环境：Fedora 44 Workstation，GNOME Shell 50.5，Wayland，用户 `${RDP_USER}`，`code` 位于 `/usr/bin/code`。
-最后验证：2026-11-01，DING v102（EGO 自动更新后重打补丁 + 重新生成翻译）。
+最后验证：2026-12-16，DING v105（补丁与完整中文翻译已生效）。
 
 > 通用前提：`SUDO_ASKPASS` 已配置（见全局 GLOBAL.md），提权命令用 `sudo --askpass ...`。
 > 所有改动基本都在用户目录，仅 DING 安装来自 EGO，nautilus-python 需 dnf 安装。
@@ -77,8 +77,9 @@ install -Dm755 <本技能目录>/opencode-webui ~/.local/bin/opencode-webui
 - 「分析磁盘占用」以 `baobab <目录>` 打开 GNOME 磁盘占用分析器（多选文件夹会各开一个窗口）。
 - 每次启动 Nautilus 时加载；改脚本后 `nautilus -q` 再打开文件管理器即可。
 - OpenCode 项打开的是 **Web UI**：脚本 `~/.local/bin/opencode-webui` 确保后台服务在跑，
-  用 `opencode api post /api/session` 在目标目录建会话，再以
-  `http://<服务地址>/server/<base64url(服务地址)>/session/<会话 id>` 在浏览器打开该会话。
+  用 `opencode api post /api/session` 在目标目录建会话，再用 `opencode api post /api/pair`
+  取一次性配对码，先打开 `http://<服务地址>/auth/connect/<配对码>` 换取浏览器会话 cookie，
+  随后打开 `http://<服务地址>/server/<base64url(服务地址)>/session/<会话 id>`。
   同一脚本供 Nautilus 扩展与 DING 桌面右键复用。
 - 装脚本：`install -Dm755 <本技能目录>/opencode-webui ~/.local/bin/opencode-webui`。
 
@@ -93,13 +94,13 @@ NAUTILUS_PYTHON_DEBUG=1 timeout 8 nautilus --gapplication-service 2>&1 | grep -i
 
 ---
 
-## 3. DING 桌面右键「用 VSCode 打开」
+## 3. DING 桌面右键「用 VSCode / OpenCode 打开」
 
 DING 没有插件/菜单扩展 API，只能直接改它加载的 JS（`app/fileItemMenu.js`、`app/desktopMenu.js`）。
 DING 是独立进程，改完杀进程即可热生效；但 **EGO 自动更新会覆盖补丁**，更新后需重打。
 重打前先备份原文件（如 `/tmp/opencode/ding-backup/`）。
 
-> 以下补丁代码以 **DING v102**（`shell-version: ["50","51"]`）为准。v102 的 `spawnCommandLine()`
+> 以下补丁代码以 **DING v105**（`shell-version: ["50","51"]`）为准。v105 的 `spawnCommandLine()`
 > 先做 `shell_parse_argv` 再 `trySpawn`，**不经过 shell**，所以路径含空格时用 `shell_quote` 会出错；
 > 统一改成直接拼 argv + `trySpawn()`。旧版（v99 及以前）用 `spawnCommandLine(\`code ...\`)` 也可以。
 
@@ -138,7 +139,7 @@ this._addNewAction('open-in-opencode', null, () => {
 });
 ```
 
-在 `_createMenu()` 中，找到第一段「Open」块（v102 里变量名是 `addedElement`）：
+在 `_createMenu()` 中，找到第一段「Open」块（v105 里变量名是 `addedElement`）：
 
 ```js
         if (!fileItem.isStackMarker) {
@@ -192,8 +193,11 @@ this._newMenuElement('用 OpenCode 打开', "open-in-opencode-desktop", section)
 ### 3.3 OpenCode 项（Web UI）
 
 OpenCode 右键项不启终端，而是调共享脚本 `~/.local/bin/opencode-webui <目录>`：
-确保后台服务在跑 → 按目录建会话 → 浏览器打开 Web UI 会话深链。
+确保后台服务在跑 → 按目录建会话 → 打开一次性配对链接换取浏览器会话 cookie → 打开会话深链。
 Nautilus 扩展也调用同一脚本，两处行为一致。
+
+OpenCode V2 的 Web UI 未配对时只显示「连接到服务器」，直接打开会话深链不会自动登录。
+脚本通过 `opencode api post /api/pair` 取配对码，先打开 `/auth/connect/<code>`，等待 1.5 秒后再打开会话页。
 
 先在 `app/desktopIconsUtil.js`（`launchTerminal()` 之后）加共享助手，供两个菜单文件调用：
 
@@ -276,12 +280,12 @@ touch "$TEMPLATES/新建文本文件.txt"
 Arrange By… / Show Desktop in Files / Change Background… / Desktop Icons Settings /
 Display Settings / New Document / Keep Arranged… / Sort by …` 等仍是英文。
 
-原因：DING 自带的 `locale/zh_CN/LC_MESSAGES/ding.mo` 不全（v99 与 v102 均如此）——`desktopMenu.js`
+原因：DING 自带的 `locale/zh_CN/LC_MESSAGES/ding.mo` 不全（v99 至 v105 均如此）——`desktopMenu.js`
 里用到的这些 `_()` 字符串在 `.mo` 中没有译文，gettext 回退成英文。`locale` 和 `LANG`
 都正常，不是系统区域设置问题（可用 `gjs` + `bindtextdomain` 单测确认）。
 
 修复：基于**已安装**的源码重新生成一份完整的 `zh_CN` 翻译并编译装回。
-本技能目录 `ding-i18n/` 已存好成品（`zh_CN.po`、`ding.mo`、`reinstall.sh`）。
+本技能目录 `ding-i18n/` 已存好覆盖当前 v105 的成品（`zh_CN.po`、`ding.mo`、`reinstall.sh`）。
 
 ```bash
 # 项目内安装优先；本技能不装到全局，缺了直接读源仓库 `system-skills/fedora-gnome-desktop/SKILL.md`
@@ -297,8 +301,8 @@ EXT=~/.local/share/gnome-shell/extensions/ding@rastersoft.com
 cd "$EXT"
 xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=gettext \
   --output=/tmp/ding.pot app/*.js *.js          # 提取本版本实际用到的 msgid
-# 译文来源优先级：已装 .mo → 上游 master po/zh_CN.po（含 #~ obsolete 条目）→ 手工补
-# 用本技能 ding-i18n/build.py 的思路合并后：
+# 译文来源优先级：已装 .mo → 本技能 zh_CN.po（含旧版人工补齐条目）→ 上游 master po → 手工补
+# 合并后编译：
 msgfmt -o /tmp/ding.mo /tmp/zh_CN.po && \
   install -m644 /tmp/ding.mo "$EXT/locale/zh_CN/LC_MESSAGES/ding.mo"
 pkill -f '^gjs .*app/ding\.js'
@@ -308,7 +312,7 @@ pkill -f '^gjs .*app/ding\.js'
 - 上游 `master` 的 `po/zh_CN.po` 里这些串大多还在，只是被标成 `#~`(obsolete)，可直接复用。
 - 注意 v99 及以后源码把占位符从 `${X}` 改成了 `{X}`（见 `fileItem.js`/`autoAr.js`），译文里也要用 `{X}`，否则匹配不上。
 - 未译的还有：`Use sandboxing if available`、`Don't use sandboxing`、`GnomeDesktop-4.0 GIR …`，已在成品里补齐。
-- v102 相比 v99 只多出 1 条新串：`Failed to set metadata::sandbox flag` → 「设置 metadata::sandbox 标志失败」，成品里已含。
+- v105 成品在原有 app 译文基础上补齐了设置界面条目与 `{VisibleName} Group`，当前源码无未译条目；扩展升级后按上面命令重新校验并合并。
 - 校验是否还有漏译（`msgattrib --untranslated` 应只剩空 `msgid` 头）：
 
 ```bash
@@ -331,21 +335,21 @@ msgmerge -q installed.po ding.pot -o merged.po && msgattrib --untranslated --no-
 | Nautilus 扩展 | `~/.local/share/nautilus-python/extensions/custom-folder-menu.py`（三项合一，`ITEMS` 行序即菜单顺序；旧的三个独立文件在 `~/.local/share/nautilus-python/extensions-disabled/`） |
 | Web UI 启动脚本 | `~/.local/bin/opencode-webui`（Nautilus 与 DING 的 OpenCode 项共用） |
 | DING 补丁 | 上述 `app/fileItemMenu.js`、`app/desktopMenu.js`、`app/desktopIconsUtil.js`（备份建议存 `/tmp/opencode/ding-backup/`） |
-| DING 中文翻译 | `.../ding@rastersoft.com/locale/zh_CN/LC_MESSAGES/ding.mo`（成品在技能 `ding-i18n/`，原文件备份 `ding-i18n/ding.mo.orig.bak`） |
-| 文本模板 | `~/模板/新建文本文件.txt` |
+| DING 中文翻译 | `.../ding@rastersoft.com/locale/zh_CN/LC_MESSAGES/ding.mo`（成品在技能 `ding-i18n/`，缺了直接跑 `reinstall.sh` 装回） |
+| 文本模板 | `$(xdg-user-dir TEMPLATES)/新建文本文件.txt` |
 
 恢复：
 - 去掉 Nautilus 项：`rm ~/.local/share/nautilus-python/extensions/custom-folder-menu.py && nautilus -q`（旧文件在 `extensions-disabled/`，需要还原时移回上一级目录）
 - 去掉桌面 VSCode/OpenCode 项：还原 `fileItemMenu.js`/`desktopMenu.js`/`desktopIconsUtil.js` 备份，杀 DING 进程。
-- 去掉文本模板：`rm ~/模板/新建文本文件.txt`
-- 还原中文翻译：`cp .../ding-i18n/ding.mo.orig.bak <扩展>/locale/zh_CN/LC_MESSAGES/ding.mo`
+- 去掉文本模板：`rm "$(xdg-user-dir TEMPLATES)/新建文本文件.txt"`
+- 还原中文翻译：重装 DING 扩展（EGO 包会覆盖为原始 `ding.mo`）
 - 彻底移除 DING：`gnome-extensions uninstall ding@rastersoft.com`，并从 `enabled-extensions` 移除该 uuid。
 
 ---
 
 ## 7. 扩展被 EGO 自动更新覆盖后的重打清单
 
-EGO 会在后台静默把 DING 升到新版本（如 v99 → v102），**新装的文件会盖掉所有 JS 补丁和 `ding.mo`**。
+EGO 会在后台静默把 DING 升到新版本（如 v102 → v105），**新装的文件会盖掉所有 JS 补丁和 `ding.mo`**。
 Nautilus 扩展与文本模板在用户目录、不受影响。发现右键菜单里 VSCode/OpenCode 项消失时，按顺序做：
 
 ```bash
@@ -363,7 +367,7 @@ grep -n "open-with'\|keep-stacked')" "$EXT/app/fileItemMenu.js"
 grep -n "open-in-terminal-desktop" "$EXT/app/desktopMenu.js"
 grep -n "export function launchTerminal" "$EXT/app/desktopIconsUtil.js"
 
-# 4) 按第 3 节重打补丁（注意 v102 用 trySpawn + argv，不要用 shell_quote）
+# 4) 按第 3 节重打补丁（注意 v105 用 trySpawn + argv，不要用 shell_quote）
 
 # 5) 重装翻译并热重启（项目内安装优先，缺了直接读源仓库 `system-skills/fedora-gnome-desktop/SKILL.md`）
 SKILL_DIR=$(dirname "$(readlink -f .agents/skills/fedora-gnome-desktop/references/menus/menus.md 2>/dev/null)")

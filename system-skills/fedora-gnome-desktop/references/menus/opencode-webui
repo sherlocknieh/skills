@@ -22,11 +22,20 @@ fi
 # 在目标目录建一个空会话，拿到会话 id；失败则只打开 Web UI 首页
 body="$(python3 -c 'import json,sys;print(json.dumps({"location":{"directory":sys.argv[1]}}))' "$dir")"
 sid="$(opencode api post /api/session -d "$body" 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["data"]["id"])' 2>/dev/null)"
-if [ -z "$sid" ]; then
-    xdg-open "$base/" >/dev/null 2>&1 &
-    exit 0
+
+# OpenCode V2 的 Web UI 需要先通过一次性配对链接换取浏览器会话 cookie；
+# 直接打开会话深链只会停在「连接到服务器」页面。先打开配对链接完成登录，再打开会话页。
+pair_code="$(opencode api post /api/pair 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("code",""))' 2>/dev/null)"
+if [ -n "$pair_code" ]; then
+    xdg-open "$base/auth/connect/$pair_code" >/dev/null 2>&1 &
+    [ -z "$sid" ] && exit 0
+    sleep 1.5
 fi
 
-# Web UI 把服务地址的 base64url 当 server key，会话页路由是 /server/<key>/session/<id>
-key="$(printf '%s' "$base" | base64 -w0 | tr '+/' '-_' | tr -d '=')"
-xdg-open "$base/server/$key/session/$sid" >/dev/null 2>&1 &
+if [ -n "$sid" ]; then
+    # Web UI 把服务地址的 base64url 当 server key，会话页路由是 /server/<key>/session/<id>
+    key="$(printf '%s' "$base" | base64 -w0 | tr '+/' '-_' | tr -d '=')"
+    xdg-open "$base/server/$key/session/$sid" >/dev/null 2>&1 &
+else
+    xdg-open "$base/" >/dev/null 2>&1 &
+fi
