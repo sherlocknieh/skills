@@ -36,7 +36,7 @@ $REPO_ROOT = (Get-Item -Force $SKILL_DIR).Parent.Parent.FullName
 ## 硬边界
 
 - 建链接前确认 `$REPO_ROOT` 有 `GLOBAL.md` 与 `global-skills/`；对不上就问用户仓库位置，不猜。
-- 全局流程只写各 Agent 全局指令路径与 `~/.agents/skills`；项目内只写 `AGENTS.md`、`.github/copilot-instructions.md`、`.gitignore` 与 `.agents/skills/`，不写业务代码或工程配置。
+- 全局流程只写各 Agent 全局指令路径与全局技能路径（`~/.agents/skills`、`~/.copilot/skills`）；项目内只写 `AGENTS.md`、`.github/copilot-instructions.md`、`.gitignore` 与 `.agents/skills/`，不写业务代码或工程配置。
 - 项目技能只装在项目仓库内；`$HOME` 点目录、桌面、下载、文档与系统目录一律不写 `.agents/`，这类场景临时读源仓库技能即可。
 - 只为已存在的 `AGENTS.md` 补链接；`AGENTS.md` 缺失时按 [`project-agents.md`](references/project-agents.md)「何时建骨架」处理。
 - 只删指向本仓库的链接；实体文件始终不删，指向别处的链接与实体目录不自动删。

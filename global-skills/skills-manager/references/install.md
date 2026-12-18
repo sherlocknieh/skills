@@ -57,11 +57,12 @@ ln -sfn "$REPO_ROOT/global-skills" ~/.agents/skills/global-skills
 cmd /c mklink /J "$HOME\.agents\skills\global-skills" "$REPO_ROOT\global-skills"
 ```
 
-- 只产出这一条目录链接；旧版留下的逐技能散链接先删掉
+- VS Code Copilot 不扫描 `~/.agents/skills`，只读用户级 `~/.copilot/skills`、`~/.claude/skills`（工作区 `.github/skills`、`.claude/skills`）→ 再补整目录链接 `ln -sfn "$REPO_ROOT/global-skills" ~/.copilot/skills`（Windows `cmd /c mklink /J "$HOME\.copilot\skills" "$REPO_ROOT\global-skills"`）；不想加链接时也可在设置 `chat.agentSkillsLocations` 里指向 `~/.agents/skills`
+- 只产出这两条目录链接；旧版留下的逐技能散链接先删掉
 - 仓库换路径后重建该链接，不要逐个修技能链接
-- 链前确认 `~/.agents/skills` 存在；同名实体目录不覆盖，先问用户
+- 链前确认 `~/.agents/skills`、`~/.copilot` 存在；同名实体目录不覆盖，先问用户
 - 全局只暴露 `global-skills` 这一层，领域技能装到项目
 
-复核：`readlink ~/.agents/skills/global-skills`（Windows `(Get-Item -Force).Target`）应指向仓库。
+复核：`readlink ~/.agents/skills/global-skills` 与 `readlink ~/.copilot/skills`（Windows `(Get-Item -Force).Target`）应指向仓库。
 
 全局提示词（检测、安装、卸载）见 [`global-prompts.md`](global-prompts.md)。
