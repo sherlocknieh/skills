@@ -7,23 +7,9 @@ description: 管理本仓库的技能与规则：安装、修复、卸载、更�
 
 ## 定位源仓库
 
-`$REPO_ROOT` 为仓库根；本技能在仓库 `global-skills/skills-manager/`，展开全局链接后从本 `SKILL.md` 所在目录上溯两级。
+技能仓库路径 `$REPO_ROOT` 当前为 `~/Projects/skills`。
 
-POSIX：
-
-```bash
-SKILL_DIR=$(dirname -- "$(readlink -f "<本技能目录>/SKILL.md")")
-REPO_ROOT=$(cd "$SKILL_DIR/../.." && pwd)
-```
-
-Windows PowerShell:
-
-```powershell
-$SKILL_DIR = (Get-Item -Force "<本技能目录>").FullName
-$item = Get-Item -Force $SKILL_DIR
-if ($item.LinkType) { $SKILL_DIR = (Get-Item -Force $item.Target).FullName }
-$REPO_ROOT = (Get-Item -Force $SKILL_DIR).Parent.Parent.FullName
-```
+路径失效时，展开全局链接后从本技能所在目录上溯两级找到仓库根，并立即把上面记录的路径改为新值。
 
 ## 流程
 
