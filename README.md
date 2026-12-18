@@ -39,7 +39,7 @@
 
 
 
-装好后在任意项目目录下说「安装 / 修复」即可触发 `skills-manager` 技能, 它会检查并报告当前状态。
+装好后在任意项目目录下说「安装 / 修复 / 更新」即可触发 `skills-manager` 技能, 它会检查并报告当前状态。
 
 > [!WARNING]
 > 移动仓库位置
@@ -53,12 +53,12 @@
 | --- | --- | --- |
 | `dev-rules` | 开发规范：项目 `AGENTS.md` 完整模板与合并、开发流程、前端与用户脚本工程 | 写代码、调试、重构、初始化项目规则、提交 |
 | `grill-me` | 围绕计划、决策或想法进行追问，帮助压力测试思考 | grill、grill-me、拷问我、压力测试 |
-| `skills-manager` | 全局技能目录、全局提示词、项目技能与项目规则骨架的安装、修复、卸载 | 安装，卸载，修复链接，GLOBAL.md，项目技能，copilot-instructions，最小骨架 |
+| `skills-manager` | 全局技能目录、全局提示词、项目技能与项目规则骨架的安装、修复、卸载，以及技能更新时的定位 | 安装，卸载，更新，修改技能，定位技能，修复链接，GLOBAL.md，项目技能，copilot-instructions，最小骨架 |
 | `teach-me` | 在当前工作区内教一项新技能或概念，学习文档统一存放在 `.teach/` | 说 `/teach-me` 或想系统学习某主题 |
 | `writing-rules` | 文档、代码、注释、解释的写作规范 | 写到文档、代码、注释或需要解释时 |
 | `system-fix` | 本机系统管理统一入口：通用系统问题分诊与修复，子系统转对应技能 | 系统或工具行为不对、需要查看或调整本机系统设置时 |
 
-`skills-manager` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载；它位于仓库 `global-skills/skills-manager/`，随 `global-skills/` 常驻安装。
+`skills-manager` 负责全局技能目录、各 Agent 全局提示词、项目技能（`.agents/skills/`），以及项目 `AGENTS.md` 最小骨架与 Copilot 项目链接的安装、修复、卸载与更新时的技能定位；它位于仓库 `global-skills/skills-manager/`，随 `global-skills/` 常驻安装。
 
 前端工程已并入 `dev-rules`（`references/frontend/`、`assets/template/`），不再单独安装 `frontend-dev`；会话自检、项目技能安装与项目规则文档骨架已从 `dev-rules` 移出，安装类操作专归 `skills-manager`。
 
