@@ -57,7 +57,9 @@ ln -sfn "$REPO_ROOT/global-skills" ~/.agents/skills/global-skills
 cmd /c mklink /J "$HOME\.agents\skills\global-skills" "$REPO_ROOT\global-skills"
 ```
 
-- VS Code Copilot 不扫描 `~/.agents/skills`，只读用户级 `~/.copilot/skills`、`~/.claude/skills`（工作区 `.github/skills`、`.claude/skills`）→ 再补整目录链接 `ln -sfn "$REPO_ROOT/global-skills" ~/.copilot/skills`（Windows `cmd /c mklink /J "$HOME\.copilot\skills" "$REPO_ROOT\global-skills"`）；不想加链接时也可在设置 `chat.agentSkillsLocations` 里指向 `~/.agents/skills`
+- 扫描器把 `<扫描根>/<skill>/SKILL.md` 的第一段目录当 skill 名；`~/.agents/skills/global-skills/<skill>/` 多一层，嵌套链接能否识别取决于 harness
+- VS Code Copilot Chat 扩展只扫用户级 `~/.copilot/skills`、`~/.claude/skills` 与工作区 `.github/skills`、`.claude/skills`（上游 main 相同）；VS Code 核心清单与 Codex/Local harness 含 `.agents/skills`、`~/.agents/skills`
+- Copilot 再补整目录链接 `ln -sfn "$REPO_ROOT/global-skills" ~/.copilot/skills`（Windows `cmd /c mklink /J "$HOME\.copilot\skills" "$REPO_ROOT\global-skills"`）；或设置 `chat.agentSkillsLocations` 指向 `~/.agents/skills`
 - 只产出这两条目录链接；旧版留下的逐技能散链接先删掉
 - 仓库换路径后重建该链接，不要逐个修技能链接
 - 链前确认 `~/.agents/skills`、`~/.copilot` 存在；同名实体目录不覆盖，先问用户
